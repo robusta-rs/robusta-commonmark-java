@@ -3,7 +3,10 @@
 use std::fmt::{self, Write};
 
 use robusta_commonmark_java::{
-    ext::gfm::tables::{Alignment, TableBlock, TableBody, TableCell, TableHead, TableRow},
+    ext::gfm::{
+        strikethrough::Strikethrough,
+        tables::{Alignment, TableBlock, TableBody, TableCell, TableHead, TableRow},
+    },
     node::{Delimited, Node, NodeData},
 };
 
@@ -108,13 +111,20 @@ fn dump_data<'a>(node: &'a Node<'a>, sb: &mut String) {
             quote(Some(definition.get_destination())),
             quote(definition.get_title())
         ),
-        NodeData::CustomBlock(_) | NodeData::CustomNode(_) => dump_table_data(node, sb),
+        NodeData::CustomBlock(_) | NodeData::CustomNode(_) => dump_custom_data(node, sb),
     }
     .unwrap();
 }
 
-fn dump_table_data<'a>(node: &'a Node<'a>, sb: &mut String) -> fmt::Result {
-    if as_custom::<TableBlock>(node).is_some() {
+fn dump_custom_data<'a>(node: &'a Node<'a>, sb: &mut String) -> fmt::Result {
+    if let Some(strikethrough) = as_custom::<Strikethrough>(node) {
+        write!(
+            sb,
+            "Strikethrough openingDelimiter={} closingDelimiter={}",
+            quote(strikethrough.get_opening_delimiter()),
+            quote(strikethrough.get_closing_delimiter())
+        )
+    } else if as_custom::<TableBlock>(node).is_some() {
         write!(sb, "TableBlock")
     } else if as_custom::<TableHead>(node).is_some() {
         write!(sb, "TableHead")
@@ -132,7 +142,7 @@ fn dump_table_data<'a>(node: &'a Node<'a>, sb: &mut String) -> fmt::Result {
         let (header, width) = (cell.is_header(), cell.get_width());
         write!(sb, "TableCell header={header} alignment={alignment} width={width}")
     } else {
-        unreachable!("not a node of the tables extension")
+        unreachable!("not a node of a ported extension")
     }
 }
 

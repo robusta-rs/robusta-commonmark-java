@@ -1,6 +1,6 @@
 use robusta_commonmark_java::{
     Arena,
-    ext::gfm::tables::TablesExtension,
+    ext::gfm::{strikethrough::StrikethroughExtension, tables::TablesExtension},
     parser::{Builder, IncludeSourceSpans, Parser},
 };
 
@@ -10,7 +10,8 @@ use crate::common::{example_reader::read_examples, read_fixture, tree_dump::dump
 #[track_caller]
 fn assert_trees(name: &str, info: &str, parser_builder: Builder) {
     let parser = parser_builder.include_source_spans(IncludeSourceSpans::BlocksAndInlines).build();
-    let expected = read_fixture(&format!("{name}.tree.txt"));
+    let suffix = if info.is_empty() { String::new() } else { format!(".{info}") };
+    let expected = read_fixture(&format!("{name}{suffix}.tree.txt"));
     let mut expected = expected.split_inclusive('\n').peekable();
     let examples = read_examples(&read_fixture(&format!("{name}.txt")));
     for (i, example) in examples.iter().filter(|example| example.info.contains(info)).enumerate() {
@@ -43,4 +44,10 @@ fn regressions() {
 fn gfm_spec_tables() {
     let parser_builder = Parser::builder().extensions([&TablesExtension::create() as _]);
     assert_trees("gfm-spec", "table", parser_builder);
+}
+
+#[test]
+fn gfm_spec_strikethrough() {
+    let parser_builder = Parser::builder().extensions([&StrikethroughExtension::create() as _]);
+    assert_trees("gfm-spec", "strikethrough", parser_builder);
 }
