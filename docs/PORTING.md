@@ -74,8 +74,8 @@ Rust has no overloading. The first overload keeps the name, and the others add w
   units. They are the same for ASCII. `Scanner` steps by `char`, so it never stops between two halves of a surrogate pair.
 - What decides the tree still counts as Java does: the 999 characters of a link label and the columns of
   `ParserState.getColumn()` are UTF-16 code units.
-- Java's regular expressions match `\s`, `\w` and case-insensitive letters in ASCII only, and `$` also before a final line
-  terminator. The Rust patterns spell that out.
+- Java's regular expressions match `\s`, `\w` and case-insensitive letters in ASCII only, `$` also before a final line
+  terminator, and `.` no line terminator, of which Java has more than `\n`. The Rust patterns spell that out.
 
 ## Exceptions
 

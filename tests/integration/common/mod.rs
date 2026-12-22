@@ -6,6 +6,7 @@ pub mod nodes;
 pub mod source_span_renderer;
 pub mod strikethrough_html_node_renderer;
 pub mod table_html_node_renderer;
+pub mod task_list_item_html_node_renderer;
 pub mod tree_dump;
 
 use std::{fs, path::Path};
