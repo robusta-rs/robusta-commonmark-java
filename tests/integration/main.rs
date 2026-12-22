@@ -6,6 +6,7 @@ mod delimiter_processor_test;
 mod fenced_code_block_parser_test;
 mod heading_parser_test;
 mod html_inline_parser_test;
+mod ins_test;
 mod link_reference_definition_node_test;
 mod list_block_parser_test;
 mod list_tight_loose_test;
