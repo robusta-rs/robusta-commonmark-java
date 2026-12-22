@@ -1,5 +1,6 @@
 //! The extensions that commonmark-java publishes
 
+pub mod front;
 pub mod gfm;
 pub mod image;
 pub mod ins;
