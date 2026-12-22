@@ -21,12 +21,12 @@ impl<'a> StrongEmphasis<'a> {
     }
 }
 
-impl<'a> Delimited<'a> for StrongEmphasis<'a> {
-    fn get_opening_delimiter(&self) -> Option<&'a str> {
+impl Delimited for StrongEmphasis<'_> {
+    fn get_opening_delimiter(&self) -> Option<&str> {
         self.delimiter.get()
     }
 
-    fn get_closing_delimiter(&self) -> Option<&'a str> {
+    fn get_closing_delimiter(&self) -> Option<&str> {
         self.delimiter.get()
     }
 }

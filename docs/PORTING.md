@@ -108,8 +108,8 @@ The examples in `tests/fixtures/` are commonmark-java's copies of `spec.txt` fro
 those repositories.
 
 `tree_dump_test.rs` compares node trees, attributes and source spans included, with those of commonmark-java for each
-example, of `gfm-spec.txt` only for the table examples. `tools/oracle/tree_dump/TreeDump.java` prints commonmark-java's
-trees. To write them again, which needs JDK 17 or later:
+example, of `gfm-spec.txt` only for the table and strikethrough examples. `tools/oracle/tree_dump/TreeDump.java` prints
+commonmark-java's trees. To write them again, which needs JDK 17 or later:
 
 ```bash
 tools/oracle/tree_dump/run.sh path/to/commonmark-java # a clone, at the pinned commit

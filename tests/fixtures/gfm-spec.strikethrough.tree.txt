@@ -1,0 +1,12 @@
+example 1
+  Document
+    Paragraph @ 0:0+20
+      Strikethrough openingDelimiter="~~" closingDelimiter="~~" @ 0:0+6
+        Text literal="Hi" @ 0:2+2
+      Text literal=" Hello, world!" @ 0:6+14
+example 2
+  Document
+    Paragraph @ 0:0+12
+      Text literal="This ~~has a" @ 0:0+12
+    Paragraph @ 2:0+16
+      Text literal="new paragraph~~." @ 2:0+16

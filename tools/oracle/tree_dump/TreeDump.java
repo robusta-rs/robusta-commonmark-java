@@ -5,6 +5,8 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 
+import org.commonmark.Extension;
+import org.commonmark.ext.gfm.strikethrough.StrikethroughExtension;
 import org.commonmark.ext.gfm.tables.TableCell;
 import org.commonmark.ext.gfm.tables.TablesExtension;
 import org.commonmark.node.*;
@@ -24,7 +26,7 @@ public class TreeDump {
         var out = new PrintStream(System.out, false, StandardCharsets.UTF_8);
         String info = args.length > 1 ? args[1] : "";
         Parser parser = Parser.builder()
-                .extensions(info.equals("table") ? List.of(TablesExtension.create()) : List.of())
+                .extensions(extensions(info))
                 .includeSourceSpans(IncludeSourceSpans.BLOCKS_AND_INLINES)
                 .build();
         List<Example> examples = ExampleReader.readExamples(Path.of(args[0]).toUri().toURL()).stream()
@@ -35,6 +37,14 @@ public class TreeDump {
             out.print(dump(parser.parse(examples.get(i).getSource()), examples.get(i).getSource()));
         }
         out.flush();
+    }
+
+    private static List<Extension> extensions(String info) {
+        return switch (info) {
+            case "table" -> List.of(TablesExtension.create());
+            case "strikethrough" -> List.of(StrikethroughExtension.create());
+            default -> List.of();
+        };
     }
 
     public static String dump(Node document, String source) {

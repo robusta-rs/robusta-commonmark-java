@@ -2,6 +2,7 @@ pub mod example_reader;
 pub mod html_renderer;
 pub mod nodes;
 pub mod source_span_renderer;
+pub mod strikethrough_html_node_renderer;
 pub mod table_html_node_renderer;
 pub mod tree_dump;
 

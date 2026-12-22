@@ -6,7 +6,7 @@ use robusta_commonmark_java::{
 
 #[derive(Default)]
 struct DelimitedVisitor<'a> {
-    list: Vec<&'a dyn Delimited<'a>>,
+    list: Vec<&'a dyn Delimited>,
 }
 
 impl<'a> AbstractVisitor<'a> for DelimitedVisitor<'a> {
