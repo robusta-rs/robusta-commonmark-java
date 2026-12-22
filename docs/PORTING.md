@@ -28,6 +28,11 @@ renderers is left out.
 An extension is in the module that its Java package names: `commonmark-ext-gfm-tables` is ported to
 `src/ext/gfm/tables/`.
 
+`commonmark-ext-autolink` finds links with [autolink-java](https://github.com/robinst/autolink-java), at the version
+that its `pom.xml` names. What it uses of that library is ported by the same rules to `src/ext/autolink/nibor/`: finding
+URLs, and email addresses whose domain has a dot. The crate [linkify](https://github.com/robinst/linkify), by the same
+author, finds other links than autolink-java.
+
 `parser/block/AbstractBlockParserFactory.java` declares no methods and has no Rust file: implement
 `BlockParserFactory`. `Escaping.escapeHtml` and `Escaping.percentEncodeUrl` only serve the renderers.
 `src/internal/util/entities.properties` is commonmark-java's own file. `src/arena.rs` has no Java original.
@@ -60,6 +65,7 @@ Rust has no overloading. The first overload keeps the name, and the others add w
   `dyn Any` is the cast.
 - **An abstract class that implements an interface** is a second trait with a blanket implementation of the first:
   implement `AbstractBlockParser` to get `BlockParser`, and `AbstractVisitor` to get `Visitor`.
+- **`Span` and `LinkSpan`** of autolink-java are the `Span` enum, and matching on it is `instanceof LinkSpan`.
 - **Block parsers** are shared (`Rc`) between the list of open ones and the list of all, so their methods take `&self`.
   `as_list_block_parser` and `as_paragraph_parser` stand for the two `instanceof` checks on them.
 - **`null`** is `Option`, and so is a `-1` that means "none".
@@ -98,6 +104,11 @@ In a table cell, commonmark-java counts the spans of inline nodes on the cell's 
 character shorter than in the line. The port does the same, but in bytes, so when the cell also has a character that is
 not ASCII, or U+0000, a span after the escaped pipe can differ from commonmark-java's.
 
+When the autolink extension splits a text, commonmark-java counts the spans of the parts from the start of the text's
+literal, not of the line. The port does the same, but in bytes, so when the literal has a character that is not ASCII,
+such as one from an entity, the span of the part with that character and those of the parts after it can differ from
+commonmark-java's.
+
 ## Tests
 
 `tests/integration/` has one file per commonmark-java test class that tests parsing. Where a class renders to HTML, the
@@ -120,4 +131,5 @@ tools/oracle/tree_dump/run.sh path/to/commonmark-java # a clone, at the pinned c
 ## Updating commonmark-java
 
 A new commonmark-java release is ported by applying its changes since the pinned release, file by file, then moving
-the pin to the new release's version and commit and writing the trees in `tests/fixtures/` again.
+the pin to the new release's version and commit and writing the trees in `tests/fixtures/` again. When the new release
+uses a newer autolink-java, its changes are ported too, and the commits in `src/ext/autolink/nibor/mod.rs` are moved.

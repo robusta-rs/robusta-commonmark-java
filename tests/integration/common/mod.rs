@@ -1,4 +1,5 @@
 pub mod example_reader;
+pub mod extensions;
 pub mod html_renderer;
 pub mod image_attributes_attribute_provider;
 pub mod ins_html_node_renderer;

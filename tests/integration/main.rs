@@ -1,8 +1,11 @@
 mod common;
 
 mod abstract_visitor_test;
+mod autolink_test;
+mod bounds_integration_test;
 mod delimited_test;
 mod delimiter_processor_test;
+mod extensions_integration_test;
 mod fenced_code_block_parser_test;
 mod heading_parser_test;
 mod html_inline_parser_test;
@@ -15,9 +18,11 @@ mod parser_test;
 mod pathological_test;
 mod regression_test;
 mod source_line_test;
+mod source_span_integration_test;
 mod source_spans_test;
 mod spec_core_test;
 mod spec_cr_lf_core_test;
+mod spec_integration_test;
 mod special_input_test;
 mod strikethrough_spec_test;
 mod strikethrough_test;
