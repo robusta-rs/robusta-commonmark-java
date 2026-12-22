@@ -63,6 +63,7 @@ Rust has no overloading. The first overload keeps the name, and the others add w
 - **Block parsers** are shared (`Rc`) between the list of open ones and the list of all, so their methods take `&self`.
   `as_list_block_parser` and `as_paragraph_parser` stand for the two `instanceof` checks on them.
 - **`null`** is `Option`, and so is a `-1` that means "none".
+- **`LinkedHashMap`** is `IndexMap` with `FxBuildHasher`, which keeps the order of insertion too.
 - **An exception for a wrong argument or configuration** is a panic. `parse_reader` returns an `io::Result`.
 - **`Set<Class<? extends Block>>`** in `Builder.enabledBlockTypes` is the `BlockType` enum, so there is no unknown class
   to reject.

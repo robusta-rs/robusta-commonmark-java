@@ -1,15 +1,18 @@
 //! What the ported tests need of commonmark-java's `HtmlRenderer`, which the port leaves out.
 
-use robusta_commonmark_java::node::{Node, NodeData};
+use indexmap::IndexMap;
+use robusta_commonmark_java::node::{Image, Node, NodeData};
 
 use super::nodes::get_children;
 
 type CustomNodeRenderer = for<'a> fn(&HtmlRenderer, &'a Node<'a>, &mut String);
+type AttributeProvider = for<'a> fn(&'a Node<'a>, &mut IndexMap<String, String>);
 
 #[derive(Default)]
 pub struct HtmlRenderer {
     pub percent_encode_urls: bool,
     pub custom_node_renderer: Option<CustomNodeRenderer>,
+    pub image_attribute_provider: Option<AttributeProvider>,
 }
 
 impl HtmlRenderer {
@@ -77,14 +80,7 @@ impl HtmlRenderer {
                 self.render_children(node, html);
                 html.push_str("</a>");
             }
-            NodeData::Image(image) => {
-                let src = self.encode_url(image.get_destination());
-                let mut alt = String::new();
-                push_alt_text(node, &mut alt);
-                let alt = escape_html(&alt);
-                let title = title(image.get_title());
-                html.push_str(&format!("<img src=\"{src}\" alt=\"{alt}\"{title} />"));
-            }
+            NodeData::Image(image) => self.render_image(image, node, html),
             NodeData::Emphasis(_) => self.render_element("em", node, html),
             NodeData::StrongEmphasis(_) => self.render_element("strong", node, html),
             NodeData::Text(text) => html.push_str(&escape_html(text.get_literal())),
@@ -127,6 +123,23 @@ impl HtmlRenderer {
         self.render_children(node, html);
         line(html);
         html.push_str(&format!("</{tag}>\n"));
+    }
+
+    fn render_image<'a>(&self, image: &Image<'a>, node: &'a Node<'a>, html: &mut String) {
+        let src = self.encode_url(image.get_destination());
+        let mut alt = String::new();
+        push_alt_text(node, &mut alt);
+        let alt = escape_html(&alt);
+        let title = title(image.get_title());
+        html.push_str(&format!("<img src=\"{src}\" alt=\"{alt}\"{title}"));
+        if let Some(set_attributes) = self.image_attribute_provider {
+            let mut attributes = IndexMap::new();
+            set_attributes(node, &mut attributes);
+            for (name, value) in attributes {
+                html.push_str(&format!(" {name}=\"{}\"", escape_html(&value)));
+            }
+        }
+        html.push_str(" />");
     }
 
     fn encode_url(&self, url: &str) -> String {
