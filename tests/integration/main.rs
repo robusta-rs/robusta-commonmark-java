@@ -23,6 +23,7 @@ mod strikethrough_spec_test;
 mod strikethrough_test;
 mod tables_spec_test;
 mod tables_test;
+mod task_list_items_test;
 mod thematic_break_parser_test;
 mod tree_dump_test;
 mod usage_example_test;
