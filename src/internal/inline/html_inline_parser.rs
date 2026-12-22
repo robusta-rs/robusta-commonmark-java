@@ -1,0 +1,208 @@
+use crate::{
+    Arena,
+    node::HtmlInline,
+    parser::beta::{Position, Scanner},
+    text::{AsciiMatcher, CharMatcher},
+};
+
+use super::{
+    inline_content_parser::InlineContentParser, inline_parser_state::InlineParserState,
+    parsed_inline::ParsedInline,
+};
+
+const ASCII_LETTER: AsciiMatcher = AsciiMatcher::builder().range('A', 'Z').range('a', 'z').build();
+
+// spec: A tag name consists of an ASCII letter followed by zero or more ASCII letters, digits, or hyphens (-).
+const TAG_NAME_START: AsciiMatcher = ASCII_LETTER;
+const TAG_NAME_CONTINUE: AsciiMatcher = TAG_NAME_START.new_builder().range('0', '9').c('-').build();
+
+// spec: An attribute name consists of an ASCII letter, _, or :, followed by zero or more ASCII letters, digits,
+// _, ., :, or -. (Note: This is the XML specification restricted to ASCII. HTML5 is laxer.)
+const ATTRIBUTE_START: AsciiMatcher = ASCII_LETTER.new_builder().c('_').c(':').build();
+const ATTRIBUTE_CONTINUE: AsciiMatcher =
+    ATTRIBUTE_START.new_builder().range('0', '9').c('.').c('-').build();
+
+// spec: An unquoted attribute value is a nonempty string of characters not including whitespace, ", ', =, <, >, or `.
+#[rustfmt::skip]
+const ATTRIBUTE_VALUE_END: AsciiMatcher = AsciiMatcher::builder()
+    .c(' ').c('\t').c('\n').c('\x0B').c('\x0C').c('\r')
+    .c('"').c('\'').c('=').c('<').c('>').c('`')
+    .build();
+
+/// Attempt to parse inline HTML.
+pub struct HtmlInlineParser;
+
+impl InlineContentParser for HtmlInlineParser {
+    fn try_parse<'a>(
+        &self,
+        inline_parser_state: &mut dyn InlineParserState<'a>,
+    ) -> Option<ParsedInline<'a>> {
+        let arena = inline_parser_state.arena();
+        let scanner = inline_parser_state.scanner();
+        let start = scanner.position();
+        // Skip over `<`
+        scanner.next();
+
+        let c = scanner.peek();
+        if TAG_NAME_START.matches(c) {
+            if Self::try_open_tag(scanner) {
+                return Self::html_inline(arena, start, scanner);
+            }
+        } else if c == '/' {
+            if Self::try_closing_tag(scanner) {
+                return Self::html_inline(arena, start, scanner);
+            }
+        } else if c == '?' {
+            if Self::try_processing_instruction(scanner) {
+                return Self::html_inline(arena, start, scanner);
+            }
+        } else if c == '!' {
+            // comment, declaration or CDATA
+            scanner.next();
+            let c = scanner.peek();
+            if c == '-' {
+                if Self::try_comment(scanner) {
+                    return Self::html_inline(arena, start, scanner);
+                }
+            } else if c == '[' {
+                if Self::try_cdata(scanner) {
+                    return Self::html_inline(arena, start, scanner);
+                }
+            } else if ASCII_LETTER.matches(c) && Self::try_declaration(scanner) {
+                return Self::html_inline(arena, start, scanner);
+            }
+        }
+
+        ParsedInline::none()
+    }
+}
+
+impl HtmlInlineParser {
+    fn html_inline<'a>(
+        arena: &'a Arena<'a>,
+        start: Position,
+        scanner: &Scanner<'a>,
+    ) -> Option<ParsedInline<'a>> {
+        let text = arena.alloc_str(scanner.get_source(start, scanner.position()).get_content());
+        let node = HtmlInline::default();
+        node.set_literal(text);
+        ParsedInline::of(arena.alloc(node), scanner.position())
+    }
+
+    fn try_open_tag(scanner: &mut Scanner<'_>) -> bool {
+        // spec: An open tag consists of a < character, a tag name, zero or more attributes, optional whitespace,
+        // an optional / character, and a > character.
+        scanner.next();
+        scanner.match_(&TAG_NAME_CONTINUE);
+        let mut whitespace = scanner.whitespace() >= 1;
+        // spec: An attribute consists of whitespace, an attribute name, and an optional attribute value specification.
+        while whitespace && scanner.match_(&ATTRIBUTE_START) >= 1 {
+            scanner.match_(&ATTRIBUTE_CONTINUE);
+            // spec: An attribute value specification consists of optional whitespace, a = character,
+            // optional whitespace, and an attribute value.
+            whitespace = scanner.whitespace() >= 1;
+            if scanner.next_char('=') {
+                scanner.whitespace();
+                let value_start = scanner.peek();
+                if value_start == '\'' || value_start == '"' {
+                    scanner.next();
+                    if scanner.find(value_start).is_none() {
+                        return false;
+                    }
+                    scanner.next();
+                } else if scanner.find_matcher(&ATTRIBUTE_VALUE_END).is_none_or(|count| count == 0)
+                {
+                    return false;
+                }
+
+                // Whitespace is required between attributes
+                whitespace = scanner.whitespace() >= 1;
+            }
+        }
+
+        scanner.next_char('/');
+        scanner.next_char('>')
+    }
+
+    fn try_closing_tag(scanner: &mut Scanner<'_>) -> bool {
+        // spec: A closing tag consists of the string </, a tag name, optional whitespace, and the character >.
+        scanner.next();
+        if scanner.match_(&TAG_NAME_START) >= 1 {
+            scanner.match_(&TAG_NAME_CONTINUE);
+            scanner.whitespace();
+            return scanner.next_char('>');
+        }
+        false
+    }
+
+    fn try_processing_instruction(scanner: &mut Scanner<'_>) -> bool {
+        // spec: A processing instruction consists of the string <?, a string of characters not including the string ?>,
+        // and the string ?>.
+        scanner.next();
+        while scanner.find('?').is_some_and(|count| count > 0) {
+            scanner.next();
+            if scanner.next_char('>') {
+                return true;
+            }
+        }
+        false
+    }
+
+    fn try_comment(scanner: &mut Scanner<'_>) -> bool {
+        // spec: An [HTML comment](@) consists of `<!-->`, `<!--->`, or  `<!--`, a string of
+        // characters not including the string `-->`, and `-->` (see the
+        // [HTML spec](https://html.spec.whatwg.org/multipage/parsing.html#markup-declaration-open-state)).
+
+        // Skip first `-`
+        scanner.next();
+        if !scanner.next_char('-') {
+            return false;
+        }
+
+        if scanner.next_char('>') || scanner.next_str("->") {
+            return true;
+        }
+
+        while scanner.find('-').is_some() {
+            if scanner.next_str("-->") {
+                return true;
+            }
+            scanner.next();
+        }
+
+        false
+    }
+
+    fn try_cdata(scanner: &mut Scanner<'_>) -> bool {
+        // spec: A CDATA section consists of the string <![CDATA[, a string of characters not including the string ]]>,
+        // and the string ]]>.
+
+        // Skip `[`
+        scanner.next();
+
+        if scanner.next_str("CDATA[") {
+            while scanner.find(']').is_some() {
+                if scanner.next_str("]]>") {
+                    return true;
+                }
+                scanner.next();
+            }
+        }
+
+        false
+    }
+
+    fn try_declaration(scanner: &mut Scanner<'_>) -> bool {
+        // spec: A declaration consists of the string <!, an ASCII letter, zero or more characters not including
+        // the character >, and the character >.
+        scanner.match_(&ASCII_LETTER);
+        if scanner.whitespace() == 0 {
+            return false;
+        }
+        if scanner.find('>').is_some() {
+            scanner.next();
+            return true;
+        }
+        false
+    }
+}

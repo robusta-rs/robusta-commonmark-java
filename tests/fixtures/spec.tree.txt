@@ -1,0 +1,4046 @@
+example 1
+  Document
+    IndentedCodeBlock literal="foo\tbaz\t\tbim\n" @ 0:0+13
+example 2
+  Document
+    IndentedCodeBlock literal="foo\tbaz\t\tbim\n" @ 0:0+15
+example 3
+  Document
+    IndentedCodeBlock literal="a\ta\nὐ\ta\n" @ 0:0+7 1:0+9
+example 4
+  Document
+    BulletList tight=false marker="-" @ 0:0+7 2:0+4
+      ListItem markerIndent=2 contentIndent=4 @ 0:0+7 2:0+4
+        Paragraph @ 0:4+3
+          Text literal="foo" @ 0:4+3
+        Paragraph @ 2:1+3
+          Text literal="bar" @ 2:1+3
+example 5
+  Document
+    BulletList tight=false marker="-" @ 0:0+5 2:0+5
+      ListItem markerIndent=0 contentIndent=2 @ 0:0+5 2:0+5
+        Paragraph @ 0:2+3
+          Text literal="foo" @ 0:2+3
+        IndentedCodeBlock literal="  bar\n" @ 2:0+5
+example 6
+  Document
+    BlockQuote @ 0:0+6
+      IndentedCodeBlock literal="  foo\n" @ 0:1+5
+example 7
+  Document
+    BulletList tight=true marker="-" @ 0:0+6
+      ListItem markerIndent=0 contentIndent=2 @ 0:0+6
+        IndentedCodeBlock literal="  foo\n" @ 0:1+5
+example 8
+  Document
+    IndentedCodeBlock literal="foo\nbar\n" @ 0:0+7 1:0+4
+example 9
+  Document
+    BulletList tight=true marker="-" @ 0:0+6 1:0+8 2:0+7
+      ListItem markerIndent=1 contentIndent=3 @ 0:0+6 1:0+8 2:0+7
+        Paragraph @ 0:3+3
+          Text literal="foo" @ 0:3+3
+        BulletList tight=true marker="-" @ 1:3+5 2:0+7
+          ListItem markerIndent=0 contentIndent=2 @ 1:3+5 2:0+7
+            Paragraph @ 1:5+3
+              Text literal="bar" @ 1:5+3
+            BulletList tight=true marker="-" @ 2:2+5
+              ListItem markerIndent=0 contentIndent=2 @ 2:2+5
+                Paragraph @ 2:4+3
+                  Text literal="baz" @ 2:4+3
+example 10
+  Document
+    Heading level=1 @ 0:0+5
+      Text literal="Foo" @ 0:2+3
+example 11
+  Document
+    ThematicBreak literal="*\t*\t*\t" @ 0:0+6
+example 12
+  Document
+    Paragraph @ 0:0+64
+      Text literal="!\"#$%&'()*+,-./:;<=>?@[\\]^_`{|}~" @ 0:0+64
+example 13
+  Document
+    Paragraph @ 0:0+16
+      Text literal="\\\t\\A\\a\\ \\3\\φ\\«" @ 0:0+16
+example 14
+  Document
+    Paragraph @ 0:0+17 1:0+16 2:0+19 3:0+11 4:0+14 5:0+13 6:0+16 7:0+30 8:0+30
+      Text literal="*not emphasized*" @ 0:0+17
+      SoftLineBreak
+      Text literal="<br/> not a tag" @ 1:0+16
+      SoftLineBreak
+      Text literal="[not a link](/foo)" @ 2:0+19
+      SoftLineBreak
+      Text literal="`not code`" @ 3:0+11
+      SoftLineBreak
+      Text literal="1. not a list" @ 4:0+14
+      SoftLineBreak
+      Text literal="* not a list" @ 5:0+13
+      SoftLineBreak
+      Text literal="# not a heading" @ 6:0+16
+      SoftLineBreak
+      Text literal="[foo]: /url \"not a reference\"" @ 7:0+30
+      SoftLineBreak
+      Text literal="&ouml; not a character entity" @ 8:0+30
+example 15
+  Document
+    Paragraph @ 0:0+12
+      Text literal="\\" @ 0:0+2
+      Emphasis openingDelimiter="*" closingDelimiter="*" @ 0:2+10
+        Text literal="emphasis" @ 0:3+8
+example 16
+  Document
+    Paragraph @ 0:0+4 1:0+3
+      Text literal="foo" @ 0:0+3
+      HardLineBreak @ 0:3+1
+      Text literal="bar" @ 1:0+3
+example 17
+  Document
+    Paragraph @ 0:0+10
+      Code literal="\\[\\`" @ 0:0+10
+example 18
+  Document
+    IndentedCodeBlock literal="\\[\\]\n" @ 0:0+8
+example 19
+  Document
+    FencedCodeBlock fenceCharacter="~" openingFenceLength=3 closingFenceLength=3 fenceIndent=0 info="" literal="\\[\\]\n" @ 0:0+3 1:0+4 2:0+3
+example 20
+  Document
+    Paragraph @ 0:0+29
+      Link destination="https://example.com?find=\\*" title=null @ 0:0+29
+        Text literal="https://example.com?find=\\*" @ 0:1+27
+example 21
+  Document
+    HtmlBlock literal="<a href=\"/bar\\/)\">" @ 0:0+18
+example 22
+  Document
+    Paragraph @ 0:0+23
+      Link destination="/bar*" title="ti*tle" @ 0:0+23
+        Text literal="foo" @ 0:1+3
+example 23
+  Document
+    Paragraph @ 0:0+5
+      Link destination="/bar*" title="ti*tle" @ 0:0+5
+        Text literal="foo" @ 0:1+3
+    LinkReferenceDefinition label="foo" destination="/bar*" title="ti*tle" @ 2:0+23
+example 24
+  Document
+    FencedCodeBlock fenceCharacter="`" openingFenceLength=3 closingFenceLength=3 fenceIndent=0 info="foo+bar" literal="foo\n" @ 0:0+12 1:0+3 2:0+3
+example 25
+  Document
+    Paragraph @ 0:0+36 1:0+39 2:0+32
+      Text literal="  & © Æ Ď" @ 0:0+36
+      SoftLineBreak
+      Text literal="¾ ℋ ⅆ" @ 1:0+39
+      SoftLineBreak
+      Text literal="∲ ≧̸" @ 2:0+32
+example 26
+  Document
+    Paragraph @ 0:0+25
+      Text literal="# Ӓ Ϡ �" @ 0:0+25
+example 27
+  Document
+    Paragraph @ 0:0+22
+      Text literal="\" ആ ಫ" @ 0:0+22
+example 28
+  Document
+    Paragraph @ 0:0+18 1:0+11 2:0+10 3:0+24
+      Text literal="&nbsp &x; &#; &#x;" @ 0:0+18
+      SoftLineBreak
+      Text literal="&#87654321;" @ 1:0+11
+      SoftLineBreak
+      Text literal="&#abcdef0;" @ 2:0+10
+      SoftLineBreak
+      Text literal="&ThisIsNotDefined; &hi?;" @ 3:0+24
+example 29
+  Document
+    Paragraph @ 0:0+5
+      Text literal="&copy" @ 0:0+5
+example 30
+  Document
+    Paragraph @ 0:0+14
+      Text literal="&MadeUpEntity;" @ 0:0+14
+example 31
+  Document
+    HtmlBlock literal="<a href=\"&ouml;&ouml;.html\">" @ 0:0+28
+example 32
+  Document
+    Paragraph @ 0:0+37
+      Link destination="/föö" title="föö" @ 0:0+37
+        Text literal="foo" @ 0:1+3
+example 33
+  Document
+    Paragraph @ 0:0+5
+      Link destination="/föö" title="föö" @ 0:0+5
+        Text literal="foo" @ 0:1+3
+    LinkReferenceDefinition label="foo" destination="/föö" title="föö" @ 2:0+37
+example 34
+  Document
+    FencedCodeBlock fenceCharacter="`" openingFenceLength=3 closingFenceLength=3 fenceIndent=0 info="föö" literal="foo\n" @ 0:0+17 1:0+3 2:0+3
+example 35
+  Document
+    Paragraph @ 0:0+15
+      Code literal="f&ouml;&ouml;" @ 0:0+15
+example 36
+  Document
+    IndentedCodeBlock literal="f&ouml;f&ouml;\n" @ 0:0+18
+example 37
+  Document
+    Paragraph @ 0:0+13 1:0+5
+      Text literal="*foo*" @ 0:0+13
+      SoftLineBreak
+      Emphasis openingDelimiter="*" closingDelimiter="*" @ 1:0+5
+        Text literal="foo" @ 1:1+3
+example 38
+  Document
+    Paragraph @ 0:0+9
+      Text literal="* foo" @ 0:0+9
+    BulletList tight=true marker="*" @ 2:0+5
+      ListItem markerIndent=0 contentIndent=2 @ 2:0+5
+        Paragraph @ 2:2+3
+          Text literal="foo" @ 2:2+3
+example 39
+  Document
+    Paragraph @ 0:0+16
+      Text literal="foo\n\nbar" @ 0:0+16
+example 40
+  Document
+    Paragraph @ 0:0+7
+      Text literal="\tfoo" @ 0:0+7
+example 41
+  Document
+    Paragraph @ 0:0+24
+      Text literal="[a](url \"tit\")" @ 0:0+24
+example 42
+  Document
+    BulletList tight=true marker="-" @ 0:0+6 1:0+6
+      ListItem markerIndent=0 contentIndent=2 @ 0:0+6
+        Paragraph @ 0:2+4
+          Text literal="`one" @ 0:2+4
+      ListItem markerIndent=0 contentIndent=2 @ 1:0+6
+        Paragraph @ 1:2+4
+          Text literal="two`" @ 1:2+4
+example 43
+  Document
+    ThematicBreak literal="***" @ 0:0+3
+    ThematicBreak literal="---" @ 1:0+3
+    ThematicBreak literal="___" @ 2:0+3
+example 44
+  Document
+    Paragraph @ 0:0+3
+      Text literal="+++" @ 0:0+3
+example 45
+  Document
+    Paragraph @ 0:0+3
+      Text literal="===" @ 0:0+3
+example 46
+  Document
+    Paragraph @ 0:0+2 1:0+2 2:0+2
+      Text literal="--" @ 0:0+2
+      SoftLineBreak
+      Text literal="**" @ 1:0+2
+      SoftLineBreak
+      Text literal="__" @ 2:0+2
+example 47
+  Document
+    ThematicBreak literal=" ***" @ 0:0+4
+    ThematicBreak literal="  ***" @ 1:0+5
+    ThematicBreak literal="   ***" @ 2:0+6
+example 48
+  Document
+    IndentedCodeBlock literal="***\n" @ 0:0+7
+example 49
+  Document
+    Paragraph @ 0:0+3 1:0+7
+      Text literal="Foo" @ 0:0+3
+      SoftLineBreak
+      Text literal="***" @ 1:4+3
+example 50
+  Document
+    ThematicBreak literal="_____________________________________" @ 0:0+37
+example 51
+  Document
+    ThematicBreak literal=" - - -" @ 0:0+6
+example 52
+  Document
+    ThematicBreak literal=" **  * ** * ** * **" @ 0:0+19
+example 53
+  Document
+    ThematicBreak literal="-     -      -      -" @ 0:0+21
+example 54
+  Document
+    ThematicBreak literal="- - - -    " @ 0:0+11
+example 55
+  Document
+    Paragraph @ 0:0+9
+      Text literal="_ _ _ _ a" @ 0:0+9
+    Paragraph @ 2:0+7
+      Text literal="a------" @ 2:0+7
+    Paragraph @ 4:0+7
+      Text literal="---a---" @ 4:0+7
+example 56
+  Document
+    Paragraph @ 0:0+4
+      Emphasis openingDelimiter="*" closingDelimiter="*" @ 0:1+3
+        Text literal="-" @ 0:2+1
+example 57
+  Document
+    BulletList tight=true marker="-" @ 0:0+5
+      ListItem markerIndent=0 contentIndent=2 @ 0:0+5
+        Paragraph @ 0:2+3
+          Text literal="foo" @ 0:2+3
+    ThematicBreak literal="***" @ 1:0+3
+    BulletList tight=true marker="-" @ 2:0+5
+      ListItem markerIndent=0 contentIndent=2 @ 2:0+5
+        Paragraph @ 2:2+3
+          Text literal="bar" @ 2:2+3
+example 58
+  Document
+    Paragraph @ 0:0+3
+      Text literal="Foo" @ 0:0+3
+    ThematicBreak literal="***" @ 1:0+3
+    Paragraph @ 2:0+3
+      Text literal="bar" @ 2:0+3
+example 59
+  Document
+    Heading level=2 @ 0:0+3 1:0+3
+      Text literal="Foo" @ 0:0+3
+    Paragraph @ 2:0+3
+      Text literal="bar" @ 2:0+3
+example 60
+  Document
+    BulletList tight=true marker="*" @ 0:0+5
+      ListItem markerIndent=0 contentIndent=2 @ 0:0+5
+        Paragraph @ 0:2+3
+          Text literal="Foo" @ 0:2+3
+    ThematicBreak literal="* * *" @ 1:0+5
+    BulletList tight=true marker="*" @ 2:0+5
+      ListItem markerIndent=0 contentIndent=2 @ 2:0+5
+        Paragraph @ 2:2+3
+          Text literal="Bar" @ 2:2+3
+example 61
+  Document
+    BulletList tight=true marker="-" @ 0:0+5 1:0+7
+      ListItem markerIndent=0 contentIndent=2 @ 0:0+5
+        Paragraph @ 0:2+3
+          Text literal="Foo" @ 0:2+3
+      ListItem markerIndent=0 contentIndent=2 @ 1:0+7
+        ThematicBreak literal="* * *" @ 1:2+5
+example 62
+  Document
+    Heading level=1 @ 0:0+5
+      Text literal="foo" @ 0:2+3
+    Heading level=2 @ 1:0+6
+      Text literal="foo" @ 1:3+3
+    Heading level=3 @ 2:0+7
+      Text literal="foo" @ 2:4+3
+    Heading level=4 @ 3:0+8
+      Text literal="foo" @ 3:5+3
+    Heading level=5 @ 4:0+9
+      Text literal="foo" @ 4:6+3
+    Heading level=6 @ 5:0+10
+      Text literal="foo" @ 5:7+3
+example 63
+  Document
+    Paragraph @ 0:0+11
+      Text literal="####### foo" @ 0:0+11
+example 64
+  Document
+    Paragraph @ 0:0+7
+      Text literal="#5 bolt" @ 0:0+7
+    Paragraph @ 2:0+8
+      Text literal="#hashtag" @ 2:0+8
+example 65
+  Document
+    Paragraph @ 0:0+7
+      Text literal="## foo" @ 0:0+7
+example 66
+  Document
+    Heading level=1 @ 0:0+19
+      Text literal="foo " @ 0:2+4
+      Emphasis openingDelimiter="*" closingDelimiter="*" @ 0:6+5
+        Text literal="bar" @ 0:7+3
+      Text literal=" *baz*" @ 0:11+8
+example 67
+  Document
+    Heading level=1 @ 0:0+43
+      Text literal="foo" @ 0:19+3
+example 68
+  Document
+    Heading level=3 @ 0:0+8
+      Text literal="foo" @ 0:5+3
+    Heading level=2 @ 1:0+8
+      Text literal="foo" @ 1:5+3
+    Heading level=1 @ 2:0+8
+      Text literal="foo" @ 2:5+3
+example 69
+  Document
+    IndentedCodeBlock literal="# foo\n" @ 0:0+9
+example 70
+  Document
+    Paragraph @ 0:0+3 1:0+9
+      Text literal="foo" @ 0:0+3
+      SoftLineBreak
+      Text literal="# bar" @ 1:4+5
+example 71
+  Document
+    Heading level=2 @ 0:0+9
+      Text literal="foo" @ 0:3+3
+    Heading level=3 @ 1:0+18
+      Text literal="bar" @ 1:8+3
+example 72
+  Document
+    Heading level=1 @ 0:0+40
+      Text literal="foo" @ 0:2+3
+    Heading level=5 @ 1:0+12
+      Text literal="foo" @ 1:6+3
+example 73
+  Document
+    Heading level=3 @ 0:0+16
+      Text literal="foo" @ 0:4+3
+example 74
+  Document
+    Heading level=3 @ 0:0+13
+      Text literal="foo ### b" @ 0:4+9
+example 75
+  Document
+    Heading level=1 @ 0:0+6
+      Text literal="foo#" @ 0:2+4
+example 76
+  Document
+    Heading level=3 @ 0:0+12
+      Text literal="foo ###" @ 0:4+8
+    Heading level=2 @ 1:0+11
+      Text literal="foo ###" @ 1:3+8
+    Heading level=1 @ 2:0+8
+      Text literal="foo #" @ 2:2+6
+example 77
+  Document
+    ThematicBreak literal="****" @ 0:0+4
+    Heading level=2 @ 1:0+6
+      Text literal="foo" @ 1:3+3
+    ThematicBreak literal="****" @ 2:0+4
+example 78
+  Document
+    Paragraph @ 0:0+7
+      Text literal="Foo bar" @ 0:0+7
+    Heading level=1 @ 1:0+5
+      Text literal="baz" @ 1:2+3
+    Paragraph @ 2:0+7
+      Text literal="Bar foo" @ 2:0+7
+example 79
+  Document
+    Heading level=2 @ 0:0+3
+    Heading level=1 @ 1:0+1
+    Heading level=3 @ 2:0+7
+example 80
+  Document
+    Heading level=1 @ 0:0+9 1:0+9
+      Text literal="Foo " @ 0:0+4
+      Emphasis openingDelimiter="*" closingDelimiter="*" @ 0:4+5
+        Text literal="bar" @ 0:5+3
+    Heading level=2 @ 3:0+9 4:0+9
+      Text literal="Foo " @ 3:0+4
+      Emphasis openingDelimiter="*" closingDelimiter="*" @ 3:4+5
+        Text literal="bar" @ 3:5+3
+example 81
+  Document
+    Heading level=1 @ 0:0+8 1:0+4 2:0+4
+      Text literal="Foo " @ 0:0+4
+      Emphasis openingDelimiter="*" closingDelimiter="*" @ 0:4+4 1:0+4
+        Text literal="bar" @ 0:5+3
+        SoftLineBreak
+        Text literal="baz" @ 1:0+3
+example 82
+  Document
+    Heading level=1 @ 0:0+10 1:0+5 2:0+4
+      Text literal="Foo " @ 0:2+4
+      Emphasis openingDelimiter="*" closingDelimiter="*" @ 0:6+4 1:0+4
+        Text literal="bar" @ 0:7+3
+        SoftLineBreak
+        Text literal="baz" @ 1:0+3
+      Text literal="" @ 1:4+1
+example 83
+  Document
+    Heading level=2 @ 0:0+3 1:0+25
+      Text literal="Foo" @ 0:0+3
+    Heading level=1 @ 3:0+3 4:0+1
+      Text literal="Foo" @ 3:0+3
+example 84
+  Document
+    Heading level=2 @ 0:0+6 1:0+3
+      Text literal="Foo" @ 0:3+3
+    Heading level=2 @ 3:0+5 4:0+5
+      Text literal="Foo" @ 3:2+3
+    Heading level=1 @ 6:0+5 7:0+5
+      Text literal="Foo" @ 6:2+3
+example 85
+  Document
+    IndentedCodeBlock literal="Foo\n---\n\nFoo\n" @ 0:0+7 1:0+7 3:0+7
+    ThematicBreak literal="---" @ 4:0+3
+example 86
+  Document
+    Heading level=2 @ 0:0+3 1:0+13
+      Text literal="Foo" @ 0:0+3
+example 87
+  Document
+    Paragraph @ 0:0+3 1:0+7
+      Text literal="Foo" @ 0:0+3
+      SoftLineBreak
+      Text literal="---" @ 1:4+3
+example 88
+  Document
+    Paragraph @ 0:0+3 1:0+3
+      Text literal="Foo" @ 0:0+3
+      SoftLineBreak
+      Text literal="= =" @ 1:0+3
+    Paragraph @ 3:0+3
+      Text literal="Foo" @ 3:0+3
+    ThematicBreak literal="--- -" @ 4:0+5
+example 89
+  Document
+    Heading level=2 @ 0:0+5 1:0+5
+      Text literal="Foo" @ 0:0+5
+example 90
+  Document
+    Heading level=2 @ 0:0+4 1:0+4
+      Text literal="Foo\\" @ 0:0+4
+example 91
+  Document
+    Heading level=2 @ 0:0+4 1:0+4
+      Text literal="`Foo" @ 0:0+4
+    Paragraph @ 2:0+1
+      Text literal="`" @ 2:0+1
+    Heading level=2 @ 4:0+15 5:0+3
+      Text literal="<a title=\"a lot" @ 4:0+15
+    Paragraph @ 6:0+12
+      Text literal="of dashes\"/>" @ 6:0+12
+example 92
+  Document
+    BlockQuote @ 0:0+5
+      Paragraph @ 0:2+3
+        Text literal="Foo" @ 0:2+3
+    ThematicBreak literal="---" @ 1:0+3
+example 93
+  Document
+    BlockQuote @ 0:0+5 1:0+3 2:0+3
+      Paragraph @ 0:2+3 1:0+3 2:0+3
+        Text literal="foo" @ 0:2+3
+        SoftLineBreak
+        Text literal="bar" @ 1:0+3
+        SoftLineBreak
+        Text literal="===" @ 2:0+3
+example 94
+  Document
+    BulletList tight=true marker="-" @ 0:0+5
+      ListItem markerIndent=0 contentIndent=2 @ 0:0+5
+        Paragraph @ 0:2+3
+          Text literal="Foo" @ 0:2+3
+    ThematicBreak literal="---" @ 1:0+3
+example 95
+  Document
+    Heading level=2 @ 0:0+3 1:0+3 2:0+3
+      Text literal="Foo" @ 0:0+3
+      SoftLineBreak
+      Text literal="Bar" @ 1:0+3
+example 96
+  Document
+    ThematicBreak literal="---" @ 0:0+3
+    Heading level=2 @ 1:0+3 2:0+3
+      Text literal="Foo" @ 1:0+3
+    Heading level=2 @ 3:0+3 4:0+3
+      Text literal="Bar" @ 3:0+3
+    Paragraph @ 5:0+3
+      Text literal="Baz" @ 5:0+3
+example 97
+  Document
+    Paragraph @ 1:0+4
+      Text literal="====" @ 1:0+4
+example 98
+  Document
+    ThematicBreak literal="---" @ 0:0+3
+    ThematicBreak literal="---" @ 1:0+3
+example 99
+  Document
+    BulletList tight=true marker="-" @ 0:0+5
+      ListItem markerIndent=0 contentIndent=2 @ 0:0+5
+        Paragraph @ 0:2+3
+          Text literal="foo" @ 0:2+3
+    ThematicBreak literal="-----" @ 1:0+5
+example 100
+  Document
+    IndentedCodeBlock literal="foo\n" @ 0:0+7
+    ThematicBreak literal="---" @ 1:0+3
+example 101
+  Document
+    BlockQuote @ 0:0+5
+      Paragraph @ 0:2+3
+        Text literal="foo" @ 0:2+3
+    ThematicBreak literal="-----" @ 1:0+5
+example 102
+  Document
+    Heading level=2 @ 0:0+6 1:0+6
+      Text literal="> foo" @ 0:0+6
+example 103
+  Document
+    Paragraph @ 0:0+3
+      Text literal="Foo" @ 0:0+3
+    Heading level=2 @ 2:0+3 3:0+3
+      Text literal="bar" @ 2:0+3
+    Paragraph @ 4:0+3
+      Text literal="baz" @ 4:0+3
+example 104
+  Document
+    Paragraph @ 0:0+3 1:0+3
+      Text literal="Foo" @ 0:0+3
+      SoftLineBreak
+      Text literal="bar" @ 1:0+3
+    ThematicBreak literal="---" @ 3:0+3
+    Paragraph @ 5:0+3
+      Text literal="baz" @ 5:0+3
+example 105
+  Document
+    Paragraph @ 0:0+3 1:0+3
+      Text literal="Foo" @ 0:0+3
+      SoftLineBreak
+      Text literal="bar" @ 1:0+3
+    ThematicBreak literal="* * *" @ 2:0+5
+    Paragraph @ 3:0+3
+      Text literal="baz" @ 3:0+3
+example 106
+  Document
+    Paragraph @ 0:0+3 1:0+3 2:0+4 3:0+3
+      Text literal="Foo" @ 0:0+3
+      SoftLineBreak
+      Text literal="bar" @ 1:0+3
+      SoftLineBreak
+      Text literal="---" @ 2:0+4
+      SoftLineBreak
+      Text literal="baz" @ 3:0+3
+example 107
+  Document
+    IndentedCodeBlock literal="a simple\n  indented code block\n" @ 0:0+12 1:0+25
+example 108
+  Document
+    BulletList tight=false marker="-" @ 0:0+7 2:0+7
+      ListItem markerIndent=2 contentIndent=4 @ 0:0+7 2:0+7
+        Paragraph @ 0:4+3
+          Text literal="foo" @ 0:4+3
+        Paragraph @ 2:4+3
+          Text literal="bar" @ 2:4+3
+example 109
+  Document
+    OrderedList tight=false markerStartNumber=1 markerDelimiter="." @ 0:0+7 2:0+9
+      ListItem markerIndent=0 contentIndent=4 @ 0:0+7 2:0+9
+        Paragraph @ 0:4+3
+          Text literal="foo" @ 0:4+3
+        BulletList tight=true marker="-" @ 2:4+5
+          ListItem markerIndent=0 contentIndent=2 @ 2:4+5
+            Paragraph @ 2:6+3
+              Text literal="bar" @ 2:6+3
+example 110
+  Document
+    IndentedCodeBlock literal="<a/>\n*hi*\n\n- one\n" @ 0:0+8 1:0+8 3:0+9
+example 111
+  Document
+    IndentedCodeBlock literal="chunk1\n\nchunk2\n\n\n\nchunk3\n" @ 0:0+10 2:0+10 3:0+2 4:0+1 5:0+1 6:0+10
+example 112
+  Document
+    IndentedCodeBlock literal="chunk1\n  \n  chunk2\n" @ 0:0+10 1:0+6 2:0+12
+example 113
+  Document
+    Paragraph @ 0:0+3 1:0+7
+      Text literal="Foo" @ 0:0+3
+      SoftLineBreak
+      Text literal="bar" @ 1:4+3
+example 114
+  Document
+    IndentedCodeBlock literal="foo\n" @ 0:0+7
+    Paragraph @ 1:0+3
+      Text literal="bar" @ 1:0+3
+example 115
+  Document
+    Heading level=1 @ 0:0+9
+      Text literal="Heading" @ 0:2+7
+    IndentedCodeBlock literal="foo\n" @ 1:0+7
+    Heading level=2 @ 2:0+7 3:0+6
+      Text literal="Heading" @ 2:0+7
+    IndentedCodeBlock literal="foo\n" @ 4:0+7
+    ThematicBreak literal="----" @ 5:0+4
+example 116
+  Document
+    IndentedCodeBlock literal="    foo\nbar\n" @ 0:0+11 1:0+7
+example 117
+  Document
+    IndentedCodeBlock literal="foo\n" @ 2:0+7 3:0+4
+example 118
+  Document
+    IndentedCodeBlock literal="foo  \n" @ 0:0+9
+example 119
+  Document
+    FencedCodeBlock fenceCharacter="`" openingFenceLength=3 closingFenceLength=3 fenceIndent=0 info="" literal="<\n >\n" @ 0:0+3 1:0+1 2:0+2 3:0+3
+example 120
+  Document
+    FencedCodeBlock fenceCharacter="~" openingFenceLength=3 closingFenceLength=3 fenceIndent=0 info="" literal="<\n >\n" @ 0:0+3 1:0+1 2:0+2 3:0+3
+example 121
+  Document
+    Paragraph @ 0:0+2 1:0+3 2:0+2
+      Code literal="foo" @ 0:0+2 1:0+3 2:0+2
+example 122
+  Document
+    FencedCodeBlock fenceCharacter="`" openingFenceLength=3 closingFenceLength=3 fenceIndent=0 info="" literal="aaa\n~~~\n" @ 0:0+3 1:0+3 2:0+3 3:0+3
+example 123
+  Document
+    FencedCodeBlock fenceCharacter="~" openingFenceLength=3 closingFenceLength=3 fenceIndent=0 info="" literal="aaa\n```\n" @ 0:0+3 1:0+3 2:0+3 3:0+3
+example 124
+  Document
+    FencedCodeBlock fenceCharacter="`" openingFenceLength=4 closingFenceLength=6 fenceIndent=0 info="" literal="aaa\n```\n" @ 0:0+4 1:0+3 2:0+3 3:0+6
+example 125
+  Document
+    FencedCodeBlock fenceCharacter="~" openingFenceLength=4 closingFenceLength=4 fenceIndent=0 info="" literal="aaa\n~~~\n" @ 0:0+4 1:0+3 2:0+3 3:0+4
+example 126
+  Document
+    FencedCodeBlock fenceCharacter="`" openingFenceLength=3 closingFenceLength=null fenceIndent=0 info="" literal="" @ 0:0+3
+example 127
+  Document
+    FencedCodeBlock fenceCharacter="`" openingFenceLength=5 closingFenceLength=null fenceIndent=0 info="" literal="\n```\naaa\n" @ 0:0+5 2:0+3 3:0+3
+example 128
+  Document
+    BlockQuote @ 0:0+5 1:0+5
+      FencedCodeBlock fenceCharacter="`" openingFenceLength=3 closingFenceLength=null fenceIndent=0 info="" literal="aaa\n" @ 0:2+3 1:2+3
+    Paragraph @ 3:0+3
+      Text literal="bbb" @ 3:0+3
+example 129
+  Document
+    FencedCodeBlock fenceCharacter="`" openingFenceLength=3 closingFenceLength=3 fenceIndent=0 info="" literal="\n  \n" @ 0:0+3 2:0+2 3:0+3
+example 130
+  Document
+    FencedCodeBlock fenceCharacter="`" openingFenceLength=3 closingFenceLength=3 fenceIndent=0 info="" literal="" @ 0:0+3 1:0+3
+example 131
+  Document
+    FencedCodeBlock fenceCharacter="`" openingFenceLength=3 closingFenceLength=3 fenceIndent=1 info="" literal="aaa\naaa\n" @ 0:0+4 1:0+4 2:0+3 3:0+3
+example 132
+  Document
+    FencedCodeBlock fenceCharacter="`" openingFenceLength=3 closingFenceLength=3 fenceIndent=2 info="" literal="aaa\naaa\naaa\n" @ 0:0+5 1:0+3 2:0+5 3:0+3 4:0+5
+example 133
+  Document
+    FencedCodeBlock fenceCharacter="`" openingFenceLength=3 closingFenceLength=3 fenceIndent=3 info="" literal="aaa\n aaa\naaa\n" @ 0:0+6 1:0+6 2:0+7 3:0+5 4:0+6
+example 134
+  Document
+    IndentedCodeBlock literal="```\naaa\n```\n" @ 0:0+7 1:0+7 2:0+7
+example 135
+  Document
+    FencedCodeBlock fenceCharacter="`" openingFenceLength=3 closingFenceLength=3 fenceIndent=0 info="" literal="aaa\n" @ 0:0+3 1:0+3 2:0+5
+example 136
+  Document
+    FencedCodeBlock fenceCharacter="`" openingFenceLength=3 closingFenceLength=3 fenceIndent=3 info="" literal="aaa\n" @ 0:0+6 1:0+3 2:0+5
+example 137
+  Document
+    FencedCodeBlock fenceCharacter="`" openingFenceLength=3 closingFenceLength=null fenceIndent=0 info="" literal="aaa\n    ```\n" @ 0:0+3 1:0+3 2:0+7
+example 138
+  Document
+    Paragraph @ 0:0+7 1:0+3
+      Code literal=" " @ 0:0+7
+      SoftLineBreak
+      Text literal="aaa" @ 1:0+3
+example 139
+  Document
+    FencedCodeBlock fenceCharacter="~" openingFenceLength=6 closingFenceLength=null fenceIndent=0 info="" literal="aaa\n~~~ ~~\n" @ 0:0+6 1:0+3 2:0+6
+example 140
+  Document
+    Paragraph @ 0:0+3
+      Text literal="foo" @ 0:0+3
+    FencedCodeBlock fenceCharacter="`" openingFenceLength=3 closingFenceLength=3 fenceIndent=0 info="" literal="bar\n" @ 1:0+3 2:0+3 3:0+3
+    Paragraph @ 4:0+3
+      Text literal="baz" @ 4:0+3
+example 141
+  Document
+    Heading level=2 @ 0:0+3 1:0+3
+      Text literal="foo" @ 0:0+3
+    FencedCodeBlock fenceCharacter="~" openingFenceLength=3 closingFenceLength=3 fenceIndent=0 info="" literal="bar\n" @ 2:0+3 3:0+3 4:0+3
+    Heading level=1 @ 5:0+5
+      Text literal="baz" @ 5:2+3
+example 142
+  Document
+    FencedCodeBlock fenceCharacter="`" openingFenceLength=3 closingFenceLength=3 fenceIndent=0 info="ruby" literal="def foo(x)\n  return 3\nend\n" @ 0:0+7 1:0+10 2:0+10 3:0+3 4:0+3
+example 143
+  Document
+    FencedCodeBlock fenceCharacter="~" openingFenceLength=4 closingFenceLength=7 fenceIndent=0 info="ruby startline=3 $%@#$" literal="def foo(x)\n  return 3\nend\n" @ 0:0+30 1:0+10 2:0+10 3:0+3 4:0+7
+example 144
+  Document
+    FencedCodeBlock fenceCharacter="`" openingFenceLength=4 closingFenceLength=4 fenceIndent=0 info=";" literal="" @ 0:0+5 1:0+4
+example 145
+  Document
+    Paragraph @ 0:0+10 1:0+3
+      Code literal="aa" @ 0:0+10
+      SoftLineBreak
+      Text literal="foo" @ 1:0+3
+example 146
+  Document
+    FencedCodeBlock fenceCharacter="~" openingFenceLength=3 closingFenceLength=3 fenceIndent=0 info="aa ``` ~~~" literal="foo\n" @ 0:0+14 1:0+3 2:0+3
+example 147
+  Document
+    FencedCodeBlock fenceCharacter="`" openingFenceLength=3 closingFenceLength=3 fenceIndent=0 info="" literal="``` aaa\n" @ 0:0+3 1:0+7 2:0+3
+example 148
+  Document
+    HtmlBlock literal="<table><tr><td>\n<pre>\n**Hello**," @ 0:0+15 1:0+5 2:0+10
+    Paragraph @ 4:0+8 5:0+6
+      Emphasis openingDelimiter="_" closingDelimiter="_" @ 4:0+7
+        Text literal="world" @ 4:1+5
+      Text literal="." @ 4:7+1
+      SoftLineBreak
+      HtmlInline literal="</pre>" @ 5:0+6
+    HtmlBlock literal="</td></tr></table>" @ 6:0+18
+example 149
+  Document
+    HtmlBlock literal="<table>\n  <tr>\n    <td>\n           hi\n    </td>\n  </tr>\n</table>" @ 0:0+7 1:0+6 2:0+8 3:0+13 4:0+9 5:0+7 6:0+8
+    Paragraph @ 8:0+5
+      Text literal="okay." @ 8:0+5
+example 150
+  Document
+    HtmlBlock literal=" <div>\n  *hello*\n         <foo><a>" @ 0:0+6 1:0+9 2:0+17
+example 151
+  Document
+    HtmlBlock literal="</div>\n*foo*" @ 0:0+6 1:0+5
+example 152
+  Document
+    HtmlBlock literal="<DIV CLASS=\"foo\">" @ 0:0+17
+    Paragraph @ 2:0+10
+      Emphasis openingDelimiter="*" closingDelimiter="*" @ 2:0+10
+        Text literal="Markdown" @ 2:1+8
+    HtmlBlock literal="</DIV>" @ 4:0+6
+example 153
+  Document
+    HtmlBlock literal="<div id=\"foo\"\n  class=\"bar\">\n</div>" @ 0:0+13 1:0+14 2:0+6
+example 154
+  Document
+    HtmlBlock literal="<div id=\"foo\" class=\"bar\n  baz\">\n</div>" @ 0:0+24 1:0+7 2:0+6
+example 155
+  Document
+    HtmlBlock literal="<div>\n*foo*" @ 0:0+5 1:0+5
+    Paragraph @ 3:0+5
+      Emphasis openingDelimiter="*" closingDelimiter="*" @ 3:0+5
+        Text literal="bar" @ 3:1+3
+example 156
+  Document
+    HtmlBlock literal="<div id=\"foo\"\n*hi*" @ 0:0+13 1:0+4
+example 157
+  Document
+    HtmlBlock literal="<div class\nfoo" @ 0:0+10 1:0+3
+example 158
+  Document
+    HtmlBlock literal="<div *???-&&&-<---\n*foo*" @ 0:0+18 1:0+5
+example 159
+  Document
+    HtmlBlock literal="<div><a href=\"bar\">*foo*</a></div>" @ 0:0+34
+example 160
+  Document
+    HtmlBlock literal="<table><tr><td>\nfoo\n</td></tr></table>" @ 0:0+15 1:0+3 2:0+18
+example 161
+  Document
+    HtmlBlock literal="<div></div>\n``` c\nint x = 33;\n```" @ 0:0+11 1:0+5 2:0+11 3:0+3
+example 162
+  Document
+    HtmlBlock literal="<a href=\"foo\">\n*bar*\n</a>" @ 0:0+14 1:0+5 2:0+4
+example 163
+  Document
+    HtmlBlock literal="<Warning>\n*bar*\n</Warning>" @ 0:0+9 1:0+5 2:0+10
+example 164
+  Document
+    HtmlBlock literal="<i class=\"foo\">\n*bar*\n</i>" @ 0:0+15 1:0+5 2:0+4
+example 165
+  Document
+    HtmlBlock literal="</ins>\n*bar*" @ 0:0+6 1:0+5
+example 166
+  Document
+    HtmlBlock literal="<del>\n*foo*\n</del>" @ 0:0+5 1:0+5 2:0+6
+example 167
+  Document
+    HtmlBlock literal="<del>" @ 0:0+5
+    Paragraph @ 2:0+5
+      Emphasis openingDelimiter="*" closingDelimiter="*" @ 2:0+5
+        Text literal="foo" @ 2:1+3
+    HtmlBlock literal="</del>" @ 4:0+6
+example 168
+  Document
+    Paragraph @ 0:0+16
+      HtmlInline literal="<del>" @ 0:0+5
+      Emphasis openingDelimiter="*" closingDelimiter="*" @ 0:5+5
+        Text literal="foo" @ 0:6+3
+      HtmlInline literal="</del>" @ 0:10+6
+example 169
+  Document
+    HtmlBlock literal="<pre language=\"haskell\"><code>\nimport Text.HTML.TagSoup\n\nmain :: IO ()\nmain = print $ parseTags tags\n</code></pre>" @ 0:0+30 1:0+24 3:0+13 4:0+29 5:0+13
+    Paragraph @ 6:0+4
+      Text literal="okay" @ 6:0+4
+example 170
+  Document
+    HtmlBlock literal="<script type=\"text/javascript\">\n// JavaScript example\n\ndocument.getElementById(\"demo\").innerHTML = \"Hello JavaScript!\";\n</script>" @ 0:0+31 1:0+21 3:0+64 4:0+9
+    Paragraph @ 5:0+4
+      Text literal="okay" @ 5:0+4
+example 171
+  Document
+    HtmlBlock literal="<textarea>\n\n*foo*\n\n_bar_\n\n</textarea>" @ 0:0+10 2:0+5 4:0+5 6:0+11
+example 172
+  Document
+    HtmlBlock literal="<style\n  type=\"text/css\">\nh1 {color:red;}\n\np {color:blue;}\n</style>" @ 0:0+6 1:0+18 2:0+15 4:0+15 5:0+8
+    Paragraph @ 6:0+4
+      Text literal="okay" @ 6:0+4
+example 173
+  Document
+    HtmlBlock literal="<style\n  type=\"text/css\">\n\nfoo" @ 0:0+6 1:0+18 3:0+3
+example 174
+  Document
+    BlockQuote @ 0:0+7 1:0+5
+      HtmlBlock literal="<div>\nfoo" @ 0:2+5 1:2+3
+    Paragraph @ 3:0+3
+      Text literal="bar" @ 3:0+3
+example 175
+  Document
+    BulletList tight=true marker="-" @ 0:0+7 1:0+5
+      ListItem markerIndent=0 contentIndent=2 @ 0:0+7
+        HtmlBlock literal="<div>" @ 0:2+5
+      ListItem markerIndent=0 contentIndent=2 @ 1:0+5
+        Paragraph @ 1:2+3
+          Text literal="foo" @ 1:2+3
+example 176
+  Document
+    HtmlBlock literal="<style>p{color:red;}</style>" @ 0:0+28
+    Paragraph @ 1:0+5
+      Emphasis openingDelimiter="*" closingDelimiter="*" @ 1:0+5
+        Text literal="foo" @ 1:1+3
+example 177
+  Document
+    HtmlBlock literal="<!-- foo -->*bar*" @ 0:0+17
+    Paragraph @ 1:0+5
+      Emphasis openingDelimiter="*" closingDelimiter="*" @ 1:0+5
+        Text literal="baz" @ 1:1+3
+example 178
+  Document
+    HtmlBlock literal="<script>\nfoo\n</script>1. *bar*" @ 0:0+8 1:0+3 2:0+17
+example 179
+  Document
+    HtmlBlock literal="<!-- Foo\n\nbar\n   baz -->" @ 0:0+8 2:0+3 3:0+10
+    Paragraph @ 4:0+4
+      Text literal="okay" @ 4:0+4
+example 180
+  Document
+    HtmlBlock literal="<?php\n\n  echo '>';\n\n?>" @ 0:0+5 2:0+11 4:0+2
+    Paragraph @ 5:0+4
+      Text literal="okay" @ 5:0+4
+example 181
+  Document
+    HtmlBlock literal="<!DOCTYPE html>" @ 0:0+15
+example 182
+  Document
+    HtmlBlock literal="<![CDATA[\nfunction matchwo(a,b)\n{\n  if (a < b && a < 0) then {\n    return 1;\n\n  } else {\n\n    return 0;\n  }\n}\n]]>" @ 0:0+9 1:0+21 2:0+1 3:0+28 4:0+13 6:0+10 8:0+13 9:0+3 10:0+1 11:0+3
+    Paragraph @ 12:0+4
+      Text literal="okay" @ 12:0+4
+example 183
+  Document
+    HtmlBlock literal="  <!-- foo -->" @ 0:0+14
+    IndentedCodeBlock literal="<!-- foo -->\n" @ 2:0+16
+example 184
+  Document
+    HtmlBlock literal="  <div>" @ 0:0+7
+    IndentedCodeBlock literal="<div>\n" @ 2:0+9
+example 185
+  Document
+    Paragraph @ 0:0+3
+      Text literal="Foo" @ 0:0+3
+    HtmlBlock literal="<div>\nbar\n</div>" @ 1:0+5 2:0+3 3:0+6
+example 186
+  Document
+    HtmlBlock literal="<div>\nbar\n</div>\n*foo*" @ 0:0+5 1:0+3 2:0+6 3:0+5
+example 187
+  Document
+    Paragraph @ 0:0+3 1:0+14 2:0+3
+      Text literal="Foo" @ 0:0+3
+      SoftLineBreak
+      HtmlInline literal="<a href=\"bar\">" @ 1:0+14
+      SoftLineBreak
+      Text literal="baz" @ 2:0+3
+example 188
+  Document
+    HtmlBlock literal="<div>" @ 0:0+5
+    Paragraph @ 2:0+18
+      Emphasis openingDelimiter="*" closingDelimiter="*" @ 2:0+12
+        Text literal="Emphasized" @ 2:1+10
+      Text literal=" text." @ 2:12+6
+    HtmlBlock literal="</div>" @ 4:0+6
+example 189
+  Document
+    HtmlBlock literal="<div>\n*Emphasized* text.\n</div>" @ 0:0+5 1:0+18 2:0+6
+example 190
+  Document
+    HtmlBlock literal="<table>" @ 0:0+7
+    HtmlBlock literal="<tr>" @ 2:0+4
+    HtmlBlock literal="<td>\nHi\n</td>" @ 4:0+4 5:0+2 6:0+5
+    HtmlBlock literal="</tr>" @ 8:0+5
+    HtmlBlock literal="</table>" @ 10:0+8
+example 191
+  Document
+    HtmlBlock literal="<table>" @ 0:0+7
+    HtmlBlock literal="  <tr>" @ 2:0+6
+    IndentedCodeBlock literal="<td>\n  Hi\n</td>\n" @ 4:0+8 5:0+8 6:0+9
+    HtmlBlock literal="  </tr>" @ 8:0+7
+    HtmlBlock literal="</table>" @ 10:0+8
+example 192
+  Document
+    LinkReferenceDefinition label="foo" destination="/url" title="title" @ 0:0+19
+    Paragraph @ 2:0+5
+      Link destination="/url" title="title" @ 2:0+5
+        Text literal="foo" @ 2:1+3
+example 193
+  Document
+    LinkReferenceDefinition label="foo" destination="/url" title="the title" @ 0:0+10 1:0+12 2:0+24
+    Paragraph @ 4:0+5
+      Link destination="/url" title="the title" @ 4:0+5
+        Text literal="foo" @ 4:1+3
+example 194
+  Document
+    LinkReferenceDefinition label="Foo*bar\\]" destination="my_(url)" title="title (with parens)" @ 0:0+42
+    Paragraph @ 2:0+11
+      Link destination="my_(url)" title="title (with parens)" @ 2:0+11
+        Text literal="Foo*bar]" @ 2:1+9
+example 195
+  Document
+    LinkReferenceDefinition label="Foo bar" destination="my url" title="title" @ 0:0+10 1:0+8 2:0+7
+    Paragraph @ 4:0+9
+      Link destination="my url" title="title" @ 4:0+9
+        Text literal="Foo bar" @ 4:1+7
+example 196
+  Document
+    LinkReferenceDefinition label="foo" destination="/url" title="\ntitle\nline1\nline2\n" @ 0:0+13 1:0+5 2:0+5 3:0+5 4:0+1
+    Paragraph @ 6:0+5
+      Link destination="/url" title="\ntitle\nline1\nline2\n" @ 6:0+5
+        Text literal="foo" @ 6:1+3
+example 197
+  Document
+    Paragraph @ 0:0+18
+      Text literal="[foo]: /url 'title" @ 0:0+18
+    Paragraph @ 2:0+16
+      Text literal="with blank line'" @ 2:0+16
+    Paragraph @ 4:0+5
+      Text literal="[foo]" @ 4:0+5
+example 198
+  Document
+    LinkReferenceDefinition label="foo" destination="/url" title=null @ 0:0+6 1:0+4
+    Paragraph @ 3:0+5
+      Link destination="/url" title=null @ 3:0+5
+        Text literal="foo" @ 3:1+3
+example 199
+  Document
+    Paragraph @ 0:0+6
+      Text literal="[foo]:" @ 0:0+6
+    Paragraph @ 2:0+5
+      Text literal="[foo]" @ 2:0+5
+example 200
+  Document
+    LinkReferenceDefinition label="foo" destination="" title=null @ 0:0+9
+    Paragraph @ 2:0+5
+      Link destination="" title=null @ 2:0+5
+        Text literal="foo" @ 2:1+3
+example 201
+  Document
+    Paragraph @ 0:0+17
+      Text literal="[foo]: " @ 0:0+7
+      HtmlInline literal="<bar>" @ 0:7+5
+      Text literal="(baz)" @ 0:12+5
+    Paragraph @ 2:0+5
+      Text literal="[foo]" @ 2:0+5
+example 202
+  Document
+    LinkReferenceDefinition label="foo" destination="/url\\bar*baz" title="foo\"bar\\baz" @ 0:0+35
+    Paragraph @ 2:0+5
+      Link destination="/url\\bar*baz" title="foo\"bar\\baz" @ 2:0+5
+        Text literal="foo" @ 2:1+3
+example 203
+  Document
+    Paragraph @ 0:0+5
+      Link destination="url" title=null @ 0:0+5
+        Text literal="foo" @ 0:1+3
+    LinkReferenceDefinition label="foo" destination="url" title=null @ 2:0+10
+example 204
+  Document
+    Paragraph @ 0:0+5
+      Link destination="first" title=null @ 0:0+5
+        Text literal="foo" @ 0:1+3
+    LinkReferenceDefinition label="foo" destination="first" title=null @ 2:0+12
+    LinkReferenceDefinition label="foo" destination="second" title=null @ 3:0+13
+example 205
+  Document
+    LinkReferenceDefinition label="FOO" destination="/url" title=null @ 0:0+11
+    Paragraph @ 2:0+5
+      Link destination="/url" title=null @ 2:0+5
+        Text literal="Foo" @ 2:1+3
+example 206
+  Document
+    LinkReferenceDefinition label="ΑΓΩ" destination="/φου" title=null @ 0:0+17
+    Paragraph @ 2:0+8
+      Link destination="/φου" title=null @ 2:0+8
+        Text literal="αγω" @ 2:1+6
+example 207
+  Document
+    LinkReferenceDefinition label="foo" destination="/url" title=null @ 0:0+11
+example 208
+  Document
+    LinkReferenceDefinition label="\nfoo\n" destination="/url" title=null @ 0:0+1 1:0+3 2:0+7
+    Paragraph @ 3:0+3
+      Text literal="bar" @ 3:0+3
+example 209
+  Document
+    Paragraph @ 0:0+22
+      Text literal="[foo]: /url \"title\" ok" @ 0:0+22
+example 210
+  Document
+    LinkReferenceDefinition label="foo" destination="/url" title="title" @ 0:0+11 1:0+10
+    Paragraph
+      Text literal="\"title\" ok" @ 1:0+10
+example 211
+  Document
+    IndentedCodeBlock literal="[foo]: /url \"title\"\n" @ 0:0+23
+    Paragraph @ 2:0+5
+      Text literal="[foo]" @ 2:0+5
+example 212
+  Document
+    FencedCodeBlock fenceCharacter="`" openingFenceLength=3 closingFenceLength=3 fenceIndent=0 info="" literal="[foo]: /url\n" @ 0:0+3 1:0+11 2:0+3
+    Paragraph @ 4:0+5
+      Text literal="[foo]" @ 4:0+5
+example 213
+  Document
+    Paragraph @ 0:0+3 1:0+11
+      Text literal="Foo" @ 0:0+3
+      SoftLineBreak
+      Text literal="[bar]: /baz" @ 1:0+11
+    Paragraph @ 3:0+5
+      Text literal="[bar]" @ 3:0+5
+example 214
+  Document
+    Heading level=1 @ 0:0+7
+      Link destination="/url" title=null @ 0:2+5
+        Text literal="Foo" @ 0:3+3
+    LinkReferenceDefinition label="foo" destination="/url" title=null @ 1:0+11
+    BlockQuote @ 2:0+5
+      Paragraph @ 2:2+3
+        Text literal="bar" @ 2:2+3
+example 215
+  Document
+    LinkReferenceDefinition label="foo" destination="/url" title=null @ 0:0+11
+    Heading level=1 @ 1:0+3 2:0+3
+      Text literal="bar" @ 1:0+3
+    Paragraph @ 3:0+5
+      Link destination="/url" title=null @ 3:0+5
+        Text literal="foo" @ 3:1+3
+example 216
+  Document
+    LinkReferenceDefinition label="foo" destination="/url" title=null @ 0:0+11
+    Paragraph @ 1:0+3 2:0+5
+      Text literal="===" @ 1:0+3
+      SoftLineBreak
+      Link destination="/url" title=null @ 2:0+5
+        Text literal="foo" @ 2:1+3
+example 217
+  Document
+    LinkReferenceDefinition label="foo" destination="/foo-url" title="foo" @ 0:0+21
+    LinkReferenceDefinition label="bar" destination="/bar-url" title="bar" @ 1:0+15 2:0+7
+    LinkReferenceDefinition label="baz" destination="/baz-url" title=null @ 3:0+15
+    Paragraph @ 5:0+6 6:0+6 7:0+5
+      Link destination="/foo-url" title="foo" @ 5:0+5
+        Text literal="foo" @ 5:1+3
+      Text literal="," @ 5:5+1
+      SoftLineBreak
+      Link destination="/bar-url" title="bar" @ 6:0+5
+        Text literal="bar" @ 6:1+3
+      Text literal="," @ 6:5+1
+      SoftLineBreak
+      Link destination="/baz-url" title=null @ 7:0+5
+        Text literal="baz" @ 7:1+3
+example 218
+  Document
+    Paragraph @ 0:0+5
+      Link destination="/url" title=null @ 0:0+5
+        Text literal="foo" @ 0:1+3
+    BlockQuote @ 2:0+13
+      LinkReferenceDefinition label="foo" destination="/url" title=null @ 2:2+11
+example 219
+  Document
+    Paragraph @ 0:0+3
+      Text literal="aaa" @ 0:0+3
+    Paragraph @ 2:0+3
+      Text literal="bbb" @ 2:0+3
+example 220
+  Document
+    Paragraph @ 0:0+3 1:0+3
+      Text literal="aaa" @ 0:0+3
+      SoftLineBreak
+      Text literal="bbb" @ 1:0+3
+    Paragraph @ 3:0+3 4:0+3
+      Text literal="ccc" @ 3:0+3
+      SoftLineBreak
+      Text literal="ddd" @ 4:0+3
+example 221
+  Document
+    Paragraph @ 0:0+3
+      Text literal="aaa" @ 0:0+3
+    Paragraph @ 3:0+3
+      Text literal="bbb" @ 3:0+3
+example 222
+  Document
+    Paragraph @ 0:0+5 1:0+4
+      Text literal="aaa" @ 0:2+3
+      SoftLineBreak
+      Text literal="bbb" @ 1:1+3
+example 223
+  Document
+    Paragraph @ 0:0+3 1:0+16 2:0+42
+      Text literal="aaa" @ 0:0+3
+      SoftLineBreak
+      Text literal="bbb" @ 1:13+3
+      SoftLineBreak
+      Text literal="ccc" @ 2:39+3
+example 224
+  Document
+    Paragraph @ 0:0+6 1:0+3
+      Text literal="aaa" @ 0:3+3
+      SoftLineBreak
+      Text literal="bbb" @ 1:0+3
+example 225
+  Document
+    IndentedCodeBlock literal="aaa\n" @ 0:0+7
+    Paragraph @ 1:0+3
+      Text literal="bbb" @ 1:0+3
+example 226
+  Document
+    Paragraph @ 0:0+8 1:0+8
+      Text literal="aaa" @ 0:0+8
+      HardLineBreak
+      Text literal="bbb" @ 1:0+8
+example 227
+  Document
+    Paragraph @ 2:0+3
+      Text literal="aaa" @ 2:0+3
+    Heading level=1 @ 5:0+5
+      Text literal="aaa" @ 5:2+3
+example 228
+  Document
+    BlockQuote @ 0:0+7 1:0+5 2:0+5
+      Heading level=1 @ 0:2+5
+        Text literal="Foo" @ 0:4+3
+      Paragraph @ 1:2+3 2:2+3
+        Text literal="bar" @ 1:2+3
+        SoftLineBreak
+        Text literal="baz" @ 2:2+3
+example 229
+  Document
+    BlockQuote @ 0:0+6 1:0+4 2:0+5
+      Heading level=1 @ 0:1+5
+        Text literal="Foo" @ 0:3+3
+      Paragraph @ 1:1+3 2:2+3
+        Text literal="bar" @ 1:1+3
+        SoftLineBreak
+        Text literal="baz" @ 2:2+3
+example 230
+  Document
+    BlockQuote @ 0:0+10 1:0+8 2:0+6
+      Heading level=1 @ 0:5+5
+        Text literal="Foo" @ 0:7+3
+      Paragraph @ 1:5+3 2:3+3
+        Text literal="bar" @ 1:5+3
+        SoftLineBreak
+        Text literal="baz" @ 2:3+3
+example 231
+  Document
+    IndentedCodeBlock literal="> # Foo\n> bar\n> baz\n" @ 0:0+11 1:0+9 2:0+9
+example 232
+  Document
+    BlockQuote @ 0:0+7 1:0+5 2:0+3
+      Heading level=1 @ 0:2+5
+        Text literal="Foo" @ 0:4+3
+      Paragraph @ 1:2+3 2:0+3
+        Text literal="bar" @ 1:2+3
+        SoftLineBreak
+        Text literal="baz" @ 2:0+3
+example 233
+  Document
+    BlockQuote @ 0:0+5 1:0+3 2:0+5
+      Paragraph @ 0:2+3 1:0+3 2:2+3
+        Text literal="bar" @ 0:2+3
+        SoftLineBreak
+        Text literal="baz" @ 1:0+3
+        SoftLineBreak
+        Text literal="foo" @ 2:2+3
+example 234
+  Document
+    BlockQuote @ 0:0+5
+      Paragraph @ 0:2+3
+        Text literal="foo" @ 0:2+3
+    ThematicBreak literal="---" @ 1:0+3
+example 235
+  Document
+    BlockQuote @ 0:0+7
+      BulletList tight=true marker="-" @ 0:2+5
+        ListItem markerIndent=0 contentIndent=2 @ 0:2+5
+          Paragraph @ 0:4+3
+            Text literal="foo" @ 0:4+3
+    BulletList tight=true marker="-" @ 1:0+5
+      ListItem markerIndent=0 contentIndent=2 @ 1:0+5
+        Paragraph @ 1:2+3
+          Text literal="bar" @ 1:2+3
+example 236
+  Document
+    BlockQuote @ 0:0+9
+      IndentedCodeBlock literal="foo\n" @ 0:2+7
+    IndentedCodeBlock literal="bar\n" @ 1:0+7
+example 237
+  Document
+    BlockQuote @ 0:0+5
+      FencedCodeBlock fenceCharacter="`" openingFenceLength=3 closingFenceLength=null fenceIndent=0 info="" literal="" @ 0:2+3
+    Paragraph @ 1:0+3
+      Text literal="foo" @ 1:0+3
+    FencedCodeBlock fenceCharacter="`" openingFenceLength=3 closingFenceLength=null fenceIndent=0 info="" literal="" @ 2:0+3
+example 238
+  Document
+    BlockQuote @ 0:0+5 1:0+9
+      Paragraph @ 0:2+3 1:0+9
+        Text literal="foo" @ 0:2+3
+        SoftLineBreak
+        Text literal="- bar" @ 1:4+5
+example 239
+  Document
+    BlockQuote @ 0:0+1
+example 240
+  Document
+    BlockQuote @ 0:0+1 1:0+3 2:0+2
+example 241
+  Document
+    BlockQuote @ 0:0+1 1:0+5 2:0+3
+      Paragraph @ 1:2+3
+        Text literal="foo" @ 1:2+3
+example 242
+  Document
+    BlockQuote @ 0:0+5
+      Paragraph @ 0:2+3
+        Text literal="foo" @ 0:2+3
+    BlockQuote @ 2:0+5
+      Paragraph @ 2:2+3
+        Text literal="bar" @ 2:2+3
+example 243
+  Document
+    BlockQuote @ 0:0+5 1:0+5
+      Paragraph @ 0:2+3 1:2+3
+        Text literal="foo" @ 0:2+3
+        SoftLineBreak
+        Text literal="bar" @ 1:2+3
+example 244
+  Document
+    BlockQuote @ 0:0+5 1:0+1 2:0+5
+      Paragraph @ 0:2+3
+        Text literal="foo" @ 0:2+3
+      Paragraph @ 2:2+3
+        Text literal="bar" @ 2:2+3
+example 245
+  Document
+    Paragraph @ 0:0+3
+      Text literal="foo" @ 0:0+3
+    BlockQuote @ 1:0+5
+      Paragraph @ 1:2+3
+        Text literal="bar" @ 1:2+3
+example 246
+  Document
+    BlockQuote @ 0:0+5
+      Paragraph @ 0:2+3
+        Text literal="aaa" @ 0:2+3
+    ThematicBreak literal="***" @ 1:0+3
+    BlockQuote @ 2:0+5
+      Paragraph @ 2:2+3
+        Text literal="bbb" @ 2:2+3
+example 247
+  Document
+    BlockQuote @ 0:0+5 1:0+3
+      Paragraph @ 0:2+3 1:0+3
+        Text literal="bar" @ 0:2+3
+        SoftLineBreak
+        Text literal="baz" @ 1:0+3
+example 248
+  Document
+    BlockQuote @ 0:0+5
+      Paragraph @ 0:2+3
+        Text literal="bar" @ 0:2+3
+    Paragraph @ 2:0+3
+      Text literal="baz" @ 2:0+3
+example 249
+  Document
+    BlockQuote @ 0:0+5 1:0+1
+      Paragraph @ 0:2+3
+        Text literal="bar" @ 0:2+3
+    Paragraph @ 2:0+3
+      Text literal="baz" @ 2:0+3
+example 250
+  Document
+    BlockQuote @ 0:0+9 1:0+3
+      BlockQuote @ 0:2+7 1:2+1
+        BlockQuote @ 0:4+5 1:4+-1
+          Paragraph @ 0:6+3 1:0+3
+            Text literal="foo" @ 0:6+3
+            SoftLineBreak
+            Text literal="bar" @ 1:0+3
+example 251
+  Document
+    BlockQuote @ 0:0+7 1:0+5 2:0+5
+      BlockQuote @ 0:1+6 1:1+4 2:1+4
+        BlockQuote @ 0:2+5 1:2+3 2:2+3
+          Paragraph @ 0:4+3 1:2+3 2:2+3
+            Text literal="foo" @ 0:4+3
+            SoftLineBreak
+            Text literal="bar" @ 1:2+3
+            SoftLineBreak
+            Text literal="baz" @ 2:2+3
+example 252
+  Document
+    BlockQuote @ 0:0+10
+      IndentedCodeBlock literal="code\n" @ 0:2+8
+    BlockQuote @ 2:0+13
+      Paragraph @ 2:2+11
+        Text literal="not code" @ 2:5+8
+example 253
+  Document
+    Paragraph @ 0:0+11 1:0+15
+      Text literal="A paragraph" @ 0:0+11
+      SoftLineBreak
+      Text literal="with two lines." @ 1:0+15
+    IndentedCodeBlock literal="indented code\n" @ 3:0+17
+    BlockQuote @ 5:0+16
+      Paragraph @ 5:2+14
+        Text literal="A block quote." @ 5:2+14
+example 254
+  Document
+    OrderedList tight=false markerStartNumber=1 markerDelimiter="." @ 0:0+15 1:0+19 3:0+21 5:0+20
+      ListItem markerIndent=0 contentIndent=4 @ 0:0+15 1:0+19 3:0+21 5:0+20
+        Paragraph @ 0:4+11 1:4+15
+          Text literal="A paragraph" @ 0:4+11
+          SoftLineBreak
+          Text literal="with two lines." @ 1:4+15
+        IndentedCodeBlock literal="indented code\n" @ 3:4+17
+        BlockQuote @ 5:4+16
+          Paragraph @ 5:6+14
+            Text literal="A block quote." @ 5:6+14
+example 255
+  Document
+    BulletList tight=true marker="-" @ 0:0+5
+      ListItem markerIndent=0 contentIndent=2 @ 0:0+5
+        Paragraph @ 0:2+3
+          Text literal="one" @ 0:2+3
+    Paragraph @ 2:0+4
+      Text literal="two" @ 2:1+3
+example 256
+  Document
+    BulletList tight=false marker="-" @ 0:0+5 2:0+5
+      ListItem markerIndent=0 contentIndent=2 @ 0:0+5 2:0+5
+        Paragraph @ 0:2+3
+          Text literal="one" @ 0:2+3
+        Paragraph @ 2:2+3
+          Text literal="two" @ 2:2+3
+example 257
+  Document
+    BulletList tight=true marker="-" @ 0:0+9
+      ListItem markerIndent=1 contentIndent=6 @ 0:0+9
+        Paragraph @ 0:6+3
+          Text literal="one" @ 0:6+3
+    IndentedCodeBlock literal=" two\n" @ 2:0+8
+example 258
+  Document
+    BulletList tight=false marker="-" @ 0:0+9 2:0+9
+      ListItem markerIndent=1 contentIndent=6 @ 0:0+9 2:0+9
+        Paragraph @ 0:6+3
+          Text literal="one" @ 0:6+3
+        Paragraph @ 2:6+3
+          Text literal="two" @ 2:6+3
+example 259
+  Document
+    BlockQuote @ 0:0+14 1:0+2 2:0+10
+      BlockQuote @ 0:5+9 1:1+1 2:1+9
+        OrderedList tight=false markerStartNumber=1 markerDelimiter="." @ 0:7+7 2:3+7
+          ListItem markerIndent=0 contentIndent=4 @ 0:7+7 2:3+7
+            Paragraph @ 0:11+3
+              Text literal="one" @ 0:11+3
+            Paragraph @ 2:7+3
+              Text literal="two" @ 2:7+3
+example 260
+  Document
+    BlockQuote @ 0:0+7 1:0+2 2:0+10
+      BlockQuote @ 0:1+6 1:1+1 2:4+6
+        BulletList tight=true marker="-" @ 0:2+5
+          ListItem markerIndent=0 contentIndent=2 @ 0:2+5
+            Paragraph @ 0:4+3
+              Text literal="one" @ 0:4+3
+        Paragraph @ 2:7+3
+          Text literal="two" @ 2:7+3
+example 261
+  Document
+    Paragraph @ 0:0+4
+      Text literal="-one" @ 0:0+4
+    Paragraph @ 2:0+5
+      Text literal="2.two" @ 2:0+5
+example 262
+  Document
+    BulletList tight=false marker="-" @ 0:0+5 3:0+5
+      ListItem markerIndent=0 contentIndent=2 @ 0:0+5 3:0+5
+        Paragraph @ 0:2+3
+          Text literal="foo" @ 0:2+3
+        Paragraph @ 3:2+3
+          Text literal="bar" @ 3:2+3
+example 263
+  Document
+    OrderedList tight=false markerStartNumber=1 markerDelimiter="." @ 0:0+7 2:0+7 3:0+7 4:0+7 6:0+7 8:0+9
+      ListItem markerIndent=0 contentIndent=4 @ 0:0+7 2:0+7 3:0+7 4:0+7 6:0+7 8:0+9
+        Paragraph @ 0:4+3
+          Text literal="foo" @ 0:4+3
+        FencedCodeBlock fenceCharacter="`" openingFenceLength=3 closingFenceLength=3 fenceIndent=0 info="" literal="bar\n" @ 2:4+3 3:4+3 4:4+3
+        Paragraph @ 6:4+3
+          Text literal="baz" @ 6:4+3
+        BlockQuote @ 8:4+5
+          Paragraph @ 8:6+3
+            Text literal="bam" @ 8:6+3
+example 264
+  Document
+    BulletList tight=false marker="-" @ 0:0+5 2:0+9 5:0+9
+      ListItem markerIndent=0 contentIndent=2 @ 0:0+5 2:0+9 5:0+9
+        Paragraph @ 0:2+3
+          Text literal="Foo" @ 0:2+3
+        IndentedCodeBlock literal="bar\n\n\nbaz\n" @ 2:2+7 5:2+7
+example 265
+  Document
+    OrderedList tight=true markerStartNumber=123456789 markerDelimiter="." @ 0:0+13
+      ListItem markerIndent=0 contentIndent=11 @ 0:0+13
+        Paragraph @ 0:11+2
+          Text literal="ok" @ 0:11+2
+example 266
+  Document
+    Paragraph @ 0:0+18
+      Text literal="1234567890. not ok" @ 0:0+18
+example 267
+  Document
+    OrderedList tight=true markerStartNumber=0 markerDelimiter="." @ 0:0+5
+      ListItem markerIndent=0 contentIndent=3 @ 0:0+5
+        Paragraph @ 0:3+2
+          Text literal="ok" @ 0:3+2
+example 268
+  Document
+    OrderedList tight=true markerStartNumber=3 markerDelimiter="." @ 0:0+7
+      ListItem markerIndent=0 contentIndent=5 @ 0:0+7
+        Paragraph @ 0:5+2
+          Text literal="ok" @ 0:5+2
+example 269
+  Document
+    Paragraph @ 0:0+10
+      Text literal="-1. not ok" @ 0:0+10
+example 270
+  Document
+    BulletList tight=false marker="-" @ 0:0+5 2:0+9
+      ListItem markerIndent=0 contentIndent=2 @ 0:0+5 2:0+9
+        Paragraph @ 0:2+3
+          Text literal="foo" @ 0:2+3
+        IndentedCodeBlock literal="bar\n" @ 2:2+7
+example 271
+  Document
+    OrderedList tight=false markerStartNumber=10 markerDelimiter="." @ 0:0+10 2:0+14
+      ListItem markerIndent=2 contentIndent=7 @ 0:0+10 2:0+14
+        Paragraph @ 0:7+3
+          Text literal="foo" @ 0:7+3
+        IndentedCodeBlock literal="bar\n" @ 2:7+7
+example 272
+  Document
+    IndentedCodeBlock literal="indented code\n" @ 0:0+17
+    Paragraph @ 2:0+9
+      Text literal="paragraph" @ 2:0+9
+    IndentedCodeBlock literal="more code\n" @ 4:0+13
+example 273
+  Document
+    OrderedList tight=false markerStartNumber=1 markerDelimiter="." @ 0:0+20 2:0+12 4:0+16
+      ListItem markerIndent=0 contentIndent=3 @ 0:0+20 2:0+12 4:0+16
+        IndentedCodeBlock literal="indented code\n" @ 0:3+17
+        Paragraph @ 2:3+9
+          Text literal="paragraph" @ 2:3+9
+        IndentedCodeBlock literal="more code\n" @ 4:3+13
+example 274
+  Document
+    OrderedList tight=false markerStartNumber=1 markerDelimiter="." @ 0:0+21 2:0+12 4:0+16
+      ListItem markerIndent=0 contentIndent=3 @ 0:0+21 2:0+12 4:0+16
+        IndentedCodeBlock literal=" indented code\n" @ 0:3+18
+        Paragraph @ 2:3+9
+          Text literal="paragraph" @ 2:3+9
+        IndentedCodeBlock literal="more code\n" @ 4:3+13
+example 275
+  Document
+    Paragraph @ 0:0+6
+      Text literal="foo" @ 0:3+3
+    Paragraph @ 2:0+3
+      Text literal="bar" @ 2:0+3
+example 276
+  Document
+    BulletList tight=true marker="-" @ 0:0+8
+      ListItem markerIndent=0 contentIndent=5 @ 0:0+8
+        Paragraph @ 0:5+3
+          Text literal="foo" @ 0:5+3
+    Paragraph @ 2:0+5
+      Text literal="bar" @ 2:2+3
+example 277
+  Document
+    BulletList tight=false marker="-" @ 0:0+6 2:0+6
+      ListItem markerIndent=0 contentIndent=3 @ 0:0+6 2:0+6
+        Paragraph @ 0:3+3
+          Text literal="foo" @ 0:3+3
+        Paragraph @ 2:3+3
+          Text literal="bar" @ 2:3+3
+example 278
+  Document
+    BulletList tight=true marker="-" @ 0:0+1 1:0+5 2:0+1 3:0+5 4:0+5 5:0+5 6:0+1 7:0+9
+      ListItem markerIndent=0 contentIndent=2 @ 0:0+1 1:0+5
+        Paragraph @ 1:2+3
+          Text literal="foo" @ 1:2+3
+      ListItem markerIndent=0 contentIndent=2 @ 2:0+1 3:0+5 4:0+5 5:0+5
+        FencedCodeBlock fenceCharacter="`" openingFenceLength=3 closingFenceLength=3 fenceIndent=0 info="" literal="bar\n" @ 3:2+3 4:2+3 5:2+3
+      ListItem markerIndent=0 contentIndent=2 @ 6:0+1 7:0+9
+        IndentedCodeBlock literal="baz\n" @ 7:2+7
+example 279
+  Document
+    BulletList tight=true marker="-" @ 0:0+4 1:0+5
+      ListItem markerIndent=0 contentIndent=2 @ 0:0+4 1:0+5
+        Paragraph @ 1:2+3
+          Text literal="foo" @ 1:2+3
+example 280
+  Document
+    BulletList tight=true marker="-" @ 0:0+1
+      ListItem markerIndent=0 contentIndent=2 @ 0:0+1
+    Paragraph @ 2:0+5
+      Text literal="foo" @ 2:2+3
+example 281
+  Document
+    BulletList tight=true marker="-" @ 0:0+5 1:0+1 2:0+5
+      ListItem markerIndent=0 contentIndent=2 @ 0:0+5
+        Paragraph @ 0:2+3
+          Text literal="foo" @ 0:2+3
+      ListItem markerIndent=0 contentIndent=2 @ 1:0+1
+      ListItem markerIndent=0 contentIndent=2 @ 2:0+5
+        Paragraph @ 2:2+3
+          Text literal="bar" @ 2:2+3
+example 282
+  Document
+    BulletList tight=true marker="-" @ 0:0+5 1:0+4 2:0+5
+      ListItem markerIndent=0 contentIndent=2 @ 0:0+5
+        Paragraph @ 0:2+3
+          Text literal="foo" @ 0:2+3
+      ListItem markerIndent=0 contentIndent=2 @ 1:0+4
+      ListItem markerIndent=0 contentIndent=2 @ 2:0+5
+        Paragraph @ 2:2+3
+          Text literal="bar" @ 2:2+3
+example 283
+  Document
+    OrderedList tight=true markerStartNumber=1 markerDelimiter="." @ 0:0+6 1:0+2 2:0+6
+      ListItem markerIndent=0 contentIndent=3 @ 0:0+6
+        Paragraph @ 0:3+3
+          Text literal="foo" @ 0:3+3
+      ListItem markerIndent=0 contentIndent=3 @ 1:0+2
+      ListItem markerIndent=0 contentIndent=3 @ 2:0+6
+        Paragraph @ 2:3+3
+          Text literal="bar" @ 2:3+3
+example 284
+  Document
+    BulletList tight=true marker="*" @ 0:0+1
+      ListItem markerIndent=0 contentIndent=2 @ 0:0+1
+example 285
+  Document
+    Paragraph @ 0:0+3 1:0+1
+      Text literal="foo" @ 0:0+3
+      SoftLineBreak
+      Text literal="*" @ 1:0+1
+    Paragraph @ 3:0+3 4:0+2
+      Text literal="foo" @ 3:0+3
+      SoftLineBreak
+      Text literal="1." @ 4:0+2
+example 286
+  Document
+    OrderedList tight=false markerStartNumber=1 markerDelimiter="." @ 0:0+16 1:0+20 3:0+22 5:0+21
+      ListItem markerIndent=1 contentIndent=5 @ 0:0+16 1:0+20 3:0+22 5:0+21
+        Paragraph @ 0:5+11 1:5+15
+          Text literal="A paragraph" @ 0:5+11
+          SoftLineBreak
+          Text literal="with two lines." @ 1:5+15
+        IndentedCodeBlock literal="indented code\n" @ 3:5+17
+        BlockQuote @ 5:5+16
+          Paragraph @ 5:7+14
+            Text literal="A block quote." @ 5:7+14
+example 287
+  Document
+    OrderedList tight=false markerStartNumber=1 markerDelimiter="." @ 0:0+17 1:0+21 3:0+23 5:0+22
+      ListItem markerIndent=2 contentIndent=6 @ 0:0+17 1:0+21 3:0+23 5:0+22
+        Paragraph @ 0:6+11 1:6+15
+          Text literal="A paragraph" @ 0:6+11
+          SoftLineBreak
+          Text literal="with two lines." @ 1:6+15
+        IndentedCodeBlock literal="indented code\n" @ 3:6+17
+        BlockQuote @ 5:6+16
+          Paragraph @ 5:8+14
+            Text literal="A block quote." @ 5:8+14
+example 288
+  Document
+    OrderedList tight=false markerStartNumber=1 markerDelimiter="." @ 0:0+18 1:0+22 3:0+24 5:0+23
+      ListItem markerIndent=3 contentIndent=7 @ 0:0+18 1:0+22 3:0+24 5:0+23
+        Paragraph @ 0:7+11 1:7+15
+          Text literal="A paragraph" @ 0:7+11
+          SoftLineBreak
+          Text literal="with two lines." @ 1:7+15
+        IndentedCodeBlock literal="indented code\n" @ 3:7+17
+        BlockQuote @ 5:7+16
+          Paragraph @ 5:9+14
+            Text literal="A block quote." @ 5:9+14
+example 289
+  Document
+    IndentedCodeBlock literal="1.  A paragraph\n    with two lines.\n\n        indented code\n\n    > A block quote.\n" @ 0:0+19 1:0+23 3:0+25 5:0+24
+example 290
+  Document
+    OrderedList tight=false markerStartNumber=1 markerDelimiter="." @ 0:0+17 1:0+15 3:0+23 5:0+22
+      ListItem markerIndent=2 contentIndent=6 @ 0:0+17 1:0+15 3:0+23 5:0+22
+        Paragraph @ 0:6+11 1:0+15
+          Text literal="A paragraph" @ 0:6+11
+          SoftLineBreak
+          Text literal="with two lines." @ 1:0+15
+        IndentedCodeBlock literal="indented code\n" @ 3:6+17
+        BlockQuote @ 5:6+16
+          Paragraph @ 5:8+14
+            Text literal="A block quote." @ 5:8+14
+example 291
+  Document
+    OrderedList tight=true markerStartNumber=1 markerDelimiter="." @ 0:0+17 1:0+19
+      ListItem markerIndent=2 contentIndent=6 @ 0:0+17 1:0+19
+        Paragraph @ 0:6+11 1:0+19
+          Text literal="A paragraph" @ 0:6+11
+          SoftLineBreak
+          Text literal="with two lines." @ 1:4+15
+example 292
+  Document
+    BlockQuote @ 0:0+17 1:0+15
+      OrderedList tight=true markerStartNumber=1 markerDelimiter="." @ 0:2+15 1:2+13
+        ListItem markerIndent=0 contentIndent=3 @ 0:2+15 1:2+13
+          BlockQuote @ 0:5+12 1:5+10
+            Paragraph @ 0:7+10 1:0+15
+              Text literal="Blockquote" @ 0:7+10
+              SoftLineBreak
+              Text literal="continued here." @ 1:0+15
+example 293
+  Document
+    BlockQuote @ 0:0+17 1:0+17
+      OrderedList tight=true markerStartNumber=1 markerDelimiter="." @ 0:2+15 1:2+15
+        ListItem markerIndent=0 contentIndent=3 @ 0:2+15 1:2+15
+          BlockQuote @ 0:5+12 1:5+12
+            Paragraph @ 0:7+10 1:2+15
+              Text literal="Blockquote" @ 0:7+10
+              SoftLineBreak
+              Text literal="continued here." @ 1:2+15
+example 294
+  Document
+    BulletList tight=true marker="-" @ 0:0+5 1:0+7 2:0+9 3:0+11
+      ListItem markerIndent=0 contentIndent=2 @ 0:0+5 1:0+7 2:0+9 3:0+11
+        Paragraph @ 0:2+3
+          Text literal="foo" @ 0:2+3
+        BulletList tight=true marker="-" @ 1:2+5 2:2+7 3:2+9
+          ListItem markerIndent=0 contentIndent=2 @ 1:2+5 2:2+7 3:2+9
+            Paragraph @ 1:4+3
+              Text literal="bar" @ 1:4+3
+            BulletList tight=true marker="-" @ 2:4+5 3:4+7
+              ListItem markerIndent=0 contentIndent=2 @ 2:4+5 3:4+7
+                Paragraph @ 2:6+3
+                  Text literal="baz" @ 2:6+3
+                BulletList tight=true marker="-" @ 3:6+5
+                  ListItem markerIndent=0 contentIndent=2 @ 3:6+5
+                    Paragraph @ 3:8+3
+                      Text literal="boo" @ 3:8+3
+example 295
+  Document
+    BulletList tight=true marker="-" @ 0:0+5 1:0+6 2:0+7 3:0+8
+      ListItem markerIndent=0 contentIndent=2 @ 0:0+5
+        Paragraph @ 0:2+3
+          Text literal="foo" @ 0:2+3
+      ListItem markerIndent=1 contentIndent=3 @ 1:0+6
+        Paragraph @ 1:3+3
+          Text literal="bar" @ 1:3+3
+      ListItem markerIndent=2 contentIndent=4 @ 2:0+7
+        Paragraph @ 2:4+3
+          Text literal="baz" @ 2:4+3
+      ListItem markerIndent=3 contentIndent=5 @ 3:0+8
+        Paragraph @ 3:5+3
+          Text literal="boo" @ 3:5+3
+example 296
+  Document
+    OrderedList tight=true markerStartNumber=10 markerDelimiter=")" @ 0:0+7 1:0+9
+      ListItem markerIndent=0 contentIndent=4 @ 0:0+7 1:0+9
+        Paragraph @ 0:4+3
+          Text literal="foo" @ 0:4+3
+        BulletList tight=true marker="-" @ 1:4+5
+          ListItem markerIndent=0 contentIndent=2 @ 1:4+5
+            Paragraph @ 1:6+3
+              Text literal="bar" @ 1:6+3
+example 297
+  Document
+    OrderedList tight=true markerStartNumber=10 markerDelimiter=")" @ 0:0+7
+      ListItem markerIndent=0 contentIndent=4 @ 0:0+7
+        Paragraph @ 0:4+3
+          Text literal="foo" @ 0:4+3
+    BulletList tight=true marker="-" @ 1:0+8
+      ListItem markerIndent=3 contentIndent=5 @ 1:0+8
+        Paragraph @ 1:5+3
+          Text literal="bar" @ 1:5+3
+example 298
+  Document
+    BulletList tight=true marker="-" @ 0:0+7
+      ListItem markerIndent=0 contentIndent=2 @ 0:0+7
+        BulletList tight=true marker="-" @ 0:2+5
+          ListItem markerIndent=0 contentIndent=2 @ 0:2+5
+            Paragraph @ 0:4+3
+              Text literal="foo" @ 0:4+3
+example 299
+  Document
+    OrderedList tight=true markerStartNumber=1 markerDelimiter="." @ 0:0+11
+      ListItem markerIndent=0 contentIndent=3 @ 0:0+11
+        BulletList tight=true marker="-" @ 0:3+8
+          ListItem markerIndent=0 contentIndent=2 @ 0:3+8
+            OrderedList tight=true markerStartNumber=2 markerDelimiter="." @ 0:5+6
+              ListItem markerIndent=0 contentIndent=3 @ 0:5+6
+                Paragraph @ 0:8+3
+                  Text literal="foo" @ 0:8+3
+example 300
+  Document
+    BulletList tight=true marker="-" @ 0:0+7 1:0+5 2:0+5 3:0+5
+      ListItem markerIndent=0 contentIndent=2 @ 0:0+7
+        Heading level=1 @ 0:2+5
+          Text literal="Foo" @ 0:4+3
+      ListItem markerIndent=0 contentIndent=2 @ 1:0+5 2:0+5 3:0+5
+        Heading level=2 @ 1:2+3 2:2+3
+          Text literal="Bar" @ 1:2+3
+        Paragraph @ 3:2+3
+          Text literal="baz" @ 3:2+3
+example 301
+  Document
+    BulletList tight=true marker="-" @ 0:0+5 1:0+5
+      ListItem markerIndent=0 contentIndent=2 @ 0:0+5
+        Paragraph @ 0:2+3
+          Text literal="foo" @ 0:2+3
+      ListItem markerIndent=0 contentIndent=2 @ 1:0+5
+        Paragraph @ 1:2+3
+          Text literal="bar" @ 1:2+3
+    BulletList tight=true marker="+" @ 2:0+5
+      ListItem markerIndent=0 contentIndent=2 @ 2:0+5
+        Paragraph @ 2:2+3
+          Text literal="baz" @ 2:2+3
+example 302
+  Document
+    OrderedList tight=true markerStartNumber=1 markerDelimiter="." @ 0:0+6 1:0+6
+      ListItem markerIndent=0 contentIndent=3 @ 0:0+6
+        Paragraph @ 0:3+3
+          Text literal="foo" @ 0:3+3
+      ListItem markerIndent=0 contentIndent=3 @ 1:0+6
+        Paragraph @ 1:3+3
+          Text literal="bar" @ 1:3+3
+    OrderedList tight=true markerStartNumber=3 markerDelimiter=")" @ 2:0+6
+      ListItem markerIndent=0 contentIndent=3 @ 2:0+6
+        Paragraph @ 2:3+3
+          Text literal="baz" @ 2:3+3
+example 303
+  Document
+    Paragraph @ 0:0+3
+      Text literal="Foo" @ 0:0+3
+    BulletList tight=true marker="-" @ 1:0+5 2:0+5
+      ListItem markerIndent=0 contentIndent=2 @ 1:0+5
+        Paragraph @ 1:2+3
+          Text literal="bar" @ 1:2+3
+      ListItem markerIndent=0 contentIndent=2 @ 2:0+5
+        Paragraph @ 2:2+3
+          Text literal="baz" @ 2:2+3
+example 304
+  Document
+    Paragraph @ 0:0+36 1:0+30
+      Text literal="The number of windows in my house is" @ 0:0+36
+      SoftLineBreak
+      Text literal="14.  The number of doors is 6." @ 1:0+30
+example 305
+  Document
+    Paragraph @ 0:0+36
+      Text literal="The number of windows in my house is" @ 0:0+36
+    OrderedList tight=true markerStartNumber=1 markerDelimiter="." @ 1:0+29
+      ListItem markerIndent=0 contentIndent=4 @ 1:0+29
+        Paragraph @ 1:4+25
+          Text literal="The number of doors is 6." @ 1:4+25
+example 306
+  Document
+    BulletList tight=false marker="-" @ 0:0+5 2:0+5 5:0+5
+      ListItem markerIndent=0 contentIndent=2 @ 0:0+5
+        Paragraph @ 0:2+3
+          Text literal="foo" @ 0:2+3
+      ListItem markerIndent=0 contentIndent=2 @ 2:0+5
+        Paragraph @ 2:2+3
+          Text literal="bar" @ 2:2+3
+      ListItem markerIndent=0 contentIndent=2 @ 5:0+5
+        Paragraph @ 5:2+3
+          Text literal="baz" @ 5:2+3
+example 307
+  Document
+    BulletList tight=true marker="-" @ 0:0+5 1:0+7 2:0+9 5:0+9
+      ListItem markerIndent=0 contentIndent=2 @ 0:0+5 1:0+7 2:0+9 5:0+9
+        Paragraph @ 0:2+3
+          Text literal="foo" @ 0:2+3
+        BulletList tight=true marker="-" @ 1:2+5 2:2+7 5:2+7
+          ListItem markerIndent=0 contentIndent=2 @ 1:2+5 2:2+7 5:2+7
+            Paragraph @ 1:4+3
+              Text literal="bar" @ 1:4+3
+            BulletList tight=false marker="-" @ 2:4+5 5:4+5
+              ListItem markerIndent=0 contentIndent=2 @ 2:4+5 5:4+5
+                Paragraph @ 2:6+3
+                  Text literal="baz" @ 2:6+3
+                Paragraph @ 5:6+3
+                  Text literal="bim" @ 5:6+3
+example 308
+  Document
+    BulletList tight=true marker="-" @ 0:0+5 1:0+5
+      ListItem markerIndent=0 contentIndent=2 @ 0:0+5
+        Paragraph @ 0:2+3
+          Text literal="foo" @ 0:2+3
+      ListItem markerIndent=0 contentIndent=2 @ 1:0+5
+        Paragraph @ 1:2+3
+          Text literal="bar" @ 1:2+3
+    HtmlBlock literal="<!-- -->" @ 3:0+8
+    BulletList tight=true marker="-" @ 5:0+5 6:0+5
+      ListItem markerIndent=0 contentIndent=2 @ 5:0+5
+        Paragraph @ 5:2+3
+          Text literal="baz" @ 5:2+3
+      ListItem markerIndent=0 contentIndent=2 @ 6:0+5
+        Paragraph @ 6:2+3
+          Text literal="bim" @ 6:2+3
+example 309
+  Document
+    BulletList tight=false marker="-" @ 0:0+7 2:0+11 4:0+7
+      ListItem markerIndent=0 contentIndent=4 @ 0:0+7 2:0+11
+        Paragraph @ 0:4+3
+          Text literal="foo" @ 0:4+3
+        Paragraph @ 2:4+7
+          Text literal="notcode" @ 2:4+7
+      ListItem markerIndent=0 contentIndent=4 @ 4:0+7
+        Paragraph @ 4:4+3
+          Text literal="foo" @ 4:4+3
+    HtmlBlock literal="<!-- -->" @ 6:0+8
+    IndentedCodeBlock literal="code\n" @ 8:0+8
+example 310
+  Document
+    BulletList tight=true marker="-" @ 0:0+3 1:0+4 2:0+5 3:0+6 4:0+5 5:0+4 6:0+3
+      ListItem markerIndent=0 contentIndent=2 @ 0:0+3
+        Paragraph @ 0:2+1
+          Text literal="a" @ 0:2+1
+      ListItem markerIndent=1 contentIndent=3 @ 1:0+4
+        Paragraph @ 1:3+1
+          Text literal="b" @ 1:3+1
+      ListItem markerIndent=2 contentIndent=4 @ 2:0+5
+        Paragraph @ 2:4+1
+          Text literal="c" @ 2:4+1
+      ListItem markerIndent=3 contentIndent=5 @ 3:0+6
+        Paragraph @ 3:5+1
+          Text literal="d" @ 3:5+1
+      ListItem markerIndent=2 contentIndent=4 @ 4:0+5
+        Paragraph @ 4:4+1
+          Text literal="e" @ 4:4+1
+      ListItem markerIndent=1 contentIndent=3 @ 5:0+4
+        Paragraph @ 5:3+1
+          Text literal="f" @ 5:3+1
+      ListItem markerIndent=0 contentIndent=2 @ 6:0+3
+        Paragraph @ 6:2+1
+          Text literal="g" @ 6:2+1
+example 311
+  Document
+    OrderedList tight=false markerStartNumber=1 markerDelimiter="." @ 0:0+4 2:0+6 4:0+7
+      ListItem markerIndent=0 contentIndent=3 @ 0:0+4
+        Paragraph @ 0:3+1
+          Text literal="a" @ 0:3+1
+      ListItem markerIndent=2 contentIndent=5 @ 2:0+6
+        Paragraph @ 2:5+1
+          Text literal="b" @ 2:5+1
+      ListItem markerIndent=3 contentIndent=6 @ 4:0+7
+        Paragraph @ 4:6+1
+          Text literal="c" @ 4:6+1
+example 312
+  Document
+    BulletList tight=true marker="-" @ 0:0+3 1:0+4 2:0+5 3:0+6 4:0+7
+      ListItem markerIndent=0 contentIndent=2 @ 0:0+3
+        Paragraph @ 0:2+1
+          Text literal="a" @ 0:2+1
+      ListItem markerIndent=1 contentIndent=3 @ 1:0+4
+        Paragraph @ 1:3+1
+          Text literal="b" @ 1:3+1
+      ListItem markerIndent=2 contentIndent=4 @ 2:0+5
+        Paragraph @ 2:4+1
+          Text literal="c" @ 2:4+1
+      ListItem markerIndent=3 contentIndent=5 @ 3:0+6 4:0+7
+        Paragraph @ 3:5+1 4:0+7
+          Text literal="d" @ 3:5+1
+          SoftLineBreak
+          Text literal="- e" @ 4:4+3
+example 313
+  Document
+    OrderedList tight=false markerStartNumber=1 markerDelimiter="." @ 0:0+4 2:0+6
+      ListItem markerIndent=0 contentIndent=3 @ 0:0+4
+        Paragraph @ 0:3+1
+          Text literal="a" @ 0:3+1
+      ListItem markerIndent=2 contentIndent=5 @ 2:0+6
+        Paragraph @ 2:5+1
+          Text literal="b" @ 2:5+1
+    IndentedCodeBlock literal="3. c\n" @ 4:0+8
+example 314
+  Document
+    BulletList tight=false marker="-" @ 0:0+3 1:0+3 3:0+3
+      ListItem markerIndent=0 contentIndent=2 @ 0:0+3
+        Paragraph @ 0:2+1
+          Text literal="a" @ 0:2+1
+      ListItem markerIndent=0 contentIndent=2 @ 1:0+3
+        Paragraph @ 1:2+1
+          Text literal="b" @ 1:2+1
+      ListItem markerIndent=0 contentIndent=2 @ 3:0+3
+        Paragraph @ 3:2+1
+          Text literal="c" @ 3:2+1
+example 315
+  Document
+    BulletList tight=false marker="*" @ 0:0+3 1:0+1 3:0+3
+      ListItem markerIndent=0 contentIndent=2 @ 0:0+3
+        Paragraph @ 0:2+1
+          Text literal="a" @ 0:2+1
+      ListItem markerIndent=0 contentIndent=2 @ 1:0+1
+      ListItem markerIndent=0 contentIndent=2 @ 3:0+3
+        Paragraph @ 3:2+1
+          Text literal="c" @ 3:2+1
+example 316
+  Document
+    BulletList tight=false marker="-" @ 0:0+3 1:0+3 3:0+3 4:0+3
+      ListItem markerIndent=0 contentIndent=2 @ 0:0+3
+        Paragraph @ 0:2+1
+          Text literal="a" @ 0:2+1
+      ListItem markerIndent=0 contentIndent=2 @ 1:0+3 3:0+3
+        Paragraph @ 1:2+1
+          Text literal="b" @ 1:2+1
+        Paragraph @ 3:2+1
+          Text literal="c" @ 3:2+1
+      ListItem markerIndent=0 contentIndent=2 @ 4:0+3
+        Paragraph @ 4:2+1
+          Text literal="d" @ 4:2+1
+example 317
+  Document
+    BulletList tight=false marker="-" @ 0:0+3 1:0+3 3:0+13 4:0+3
+      ListItem markerIndent=0 contentIndent=2 @ 0:0+3
+        Paragraph @ 0:2+1
+          Text literal="a" @ 0:2+1
+      ListItem markerIndent=0 contentIndent=2 @ 1:0+3 3:0+13
+        Paragraph @ 1:2+1
+          Text literal="b" @ 1:2+1
+        LinkReferenceDefinition label="ref" destination="/url" title=null @ 3:2+11
+      ListItem markerIndent=0 contentIndent=2 @ 4:0+3
+        Paragraph @ 4:2+1
+          Text literal="d" @ 4:2+1
+example 318
+  Document
+    BulletList tight=true marker="-" @ 0:0+3 1:0+5 2:0+3 5:0+5 6:0+3
+      ListItem markerIndent=0 contentIndent=2 @ 0:0+3
+        Paragraph @ 0:2+1
+          Text literal="a" @ 0:2+1
+      ListItem markerIndent=0 contentIndent=2 @ 1:0+5 2:0+3 5:0+5
+        FencedCodeBlock fenceCharacter="`" openingFenceLength=3 closingFenceLength=3 fenceIndent=0 info="" literal="b\n\n\n" @ 1:2+3 2:2+1 5:2+3
+      ListItem markerIndent=0 contentIndent=2 @ 6:0+3
+        Paragraph @ 6:2+1
+          Text literal="c" @ 6:2+1
+example 319
+  Document
+    BulletList tight=true marker="-" @ 0:0+3 1:0+5 3:0+5 4:0+3
+      ListItem markerIndent=0 contentIndent=2 @ 0:0+3 1:0+5 3:0+5
+        Paragraph @ 0:2+1
+          Text literal="a" @ 0:2+1
+        BulletList tight=false marker="-" @ 1:2+3 3:2+3
+          ListItem markerIndent=0 contentIndent=2 @ 1:2+3 3:2+3
+            Paragraph @ 1:4+1
+              Text literal="b" @ 1:4+1
+            Paragraph @ 3:4+1
+              Text literal="c" @ 3:4+1
+      ListItem markerIndent=0 contentIndent=2 @ 4:0+3
+        Paragraph @ 4:2+1
+          Text literal="d" @ 4:2+1
+example 320
+  Document
+    BulletList tight=true marker="*" @ 0:0+3 1:0+5 2:0+3 3:0+3
+      ListItem markerIndent=0 contentIndent=2 @ 0:0+3 1:0+5 2:0+3
+        Paragraph @ 0:2+1
+          Text literal="a" @ 0:2+1
+        BlockQuote @ 1:2+3 2:2+1
+          Paragraph @ 1:4+1
+            Text literal="b" @ 1:4+1
+      ListItem markerIndent=0 contentIndent=2 @ 3:0+3
+        Paragraph @ 3:2+1
+          Text literal="c" @ 3:2+1
+example 321
+  Document
+    BulletList tight=true marker="-" @ 0:0+3 1:0+5 2:0+5 3:0+3 4:0+5 5:0+3
+      ListItem markerIndent=0 contentIndent=2 @ 0:0+3 1:0+5 2:0+5 3:0+3 4:0+5
+        Paragraph @ 0:2+1
+          Text literal="a" @ 0:2+1
+        BlockQuote @ 1:2+3
+          Paragraph @ 1:4+1
+            Text literal="b" @ 1:4+1
+        FencedCodeBlock fenceCharacter="`" openingFenceLength=3 closingFenceLength=3 fenceIndent=0 info="" literal="c\n" @ 2:2+3 3:2+1 4:2+3
+      ListItem markerIndent=0 contentIndent=2 @ 5:0+3
+        Paragraph @ 5:2+1
+          Text literal="d" @ 5:2+1
+example 322
+  Document
+    BulletList tight=true marker="-" @ 0:0+3
+      ListItem markerIndent=0 contentIndent=2 @ 0:0+3
+        Paragraph @ 0:2+1
+          Text literal="a" @ 0:2+1
+example 323
+  Document
+    BulletList tight=true marker="-" @ 0:0+3 1:0+5
+      ListItem markerIndent=0 contentIndent=2 @ 0:0+3 1:0+5
+        Paragraph @ 0:2+1
+          Text literal="a" @ 0:2+1
+        BulletList tight=true marker="-" @ 1:2+3
+          ListItem markerIndent=0 contentIndent=2 @ 1:2+3
+            Paragraph @ 1:4+1
+              Text literal="b" @ 1:4+1
+example 324
+  Document
+    OrderedList tight=false markerStartNumber=1 markerDelimiter="." @ 0:0+6 1:0+6 2:0+6 4:0+6
+      ListItem markerIndent=0 contentIndent=3 @ 0:0+6 1:0+6 2:0+6 4:0+6
+        FencedCodeBlock fenceCharacter="`" openingFenceLength=3 closingFenceLength=3 fenceIndent=0 info="" literal="foo\n" @ 0:3+3 1:3+3 2:3+3
+        Paragraph @ 4:3+3
+          Text literal="bar" @ 4:3+3
+example 325
+  Document
+    BulletList tight=false marker="*" @ 0:0+5 1:0+7 3:0+5
+      ListItem markerIndent=0 contentIndent=2 @ 0:0+5 1:0+7 3:0+5
+        Paragraph @ 0:2+3
+          Text literal="foo" @ 0:2+3
+        BulletList tight=true marker="*" @ 1:2+5
+          ListItem markerIndent=0 contentIndent=2 @ 1:2+5
+            Paragraph @ 1:4+3
+              Text literal="bar" @ 1:4+3
+        Paragraph @ 3:2+3
+          Text literal="baz" @ 3:2+3
+example 326
+  Document
+    BulletList tight=false marker="-" @ 0:0+3 1:0+5 2:0+5 4:0+3 5:0+5 6:0+5
+      ListItem markerIndent=0 contentIndent=2 @ 0:0+3 1:0+5 2:0+5
+        Paragraph @ 0:2+1
+          Text literal="a" @ 0:2+1
+        BulletList tight=true marker="-" @ 1:2+3 2:2+3
+          ListItem markerIndent=0 contentIndent=2 @ 1:2+3
+            Paragraph @ 1:4+1
+              Text literal="b" @ 1:4+1
+          ListItem markerIndent=0 contentIndent=2 @ 2:2+3
+            Paragraph @ 2:4+1
+              Text literal="c" @ 2:4+1
+      ListItem markerIndent=0 contentIndent=2 @ 4:0+3 5:0+5 6:0+5
+        Paragraph @ 4:2+1
+          Text literal="d" @ 4:2+1
+        BulletList tight=true marker="-" @ 5:2+3 6:2+3
+          ListItem markerIndent=0 contentIndent=2 @ 5:2+3
+            Paragraph @ 5:4+1
+              Text literal="e" @ 5:4+1
+          ListItem markerIndent=0 contentIndent=2 @ 6:2+3
+            Paragraph @ 6:4+1
+              Text literal="f" @ 6:4+1
+example 327
+  Document
+    Paragraph @ 0:0+7
+      Code literal="hi" @ 0:0+4
+      Text literal="lo`" @ 0:4+3
+example 328
+  Document
+    Paragraph @ 0:0+5
+      Code literal="foo" @ 0:0+5
+example 329
+  Document
+    Paragraph @ 0:0+15
+      Code literal="foo ` bar" @ 0:0+15
+example 330
+  Document
+    Paragraph @ 0:0+6
+      Code literal="``" @ 0:0+6
+example 331
+  Document
+    Paragraph @ 0:0+8
+      Code literal=" `` " @ 0:0+8
+example 332
+  Document
+    Paragraph @ 0:0+4
+      Code literal=" a" @ 0:0+4
+example 333
+  Document
+    Paragraph @ 0:0+7
+      Code literal=" b " @ 0:0+7
+example 334
+  Document
+    Paragraph @ 0:0+4 1:0+4
+      Code literal=" " @ 0:0+4
+      SoftLineBreak
+      Code literal="  " @ 1:0+4
+example 335
+  Document
+    Paragraph @ 0:0+2 1:0+3 2:0+5 3:0+3 4:0+2
+      Code literal="foo bar   baz" @ 0:0+2 1:0+3 2:0+5 3:0+3 4:0+2
+example 336
+  Document
+    Paragraph @ 0:0+2 1:0+4 2:0+2
+      Code literal="foo " @ 0:0+2 1:0+4 2:0+2
+example 337
+  Document
+    Paragraph @ 0:0+11 1:0+4
+      Code literal="foo   bar  baz" @ 0:0+11 1:0+4
+example 338
+  Document
+    Paragraph @ 0:0+10
+      Code literal="foo\\" @ 0:0+6
+      Text literal="bar`" @ 0:6+4
+example 339
+  Document
+    Paragraph @ 0:0+11
+      Code literal="foo`bar" @ 0:0+11
+example 340
+  Document
+    Paragraph @ 0:0+14
+      Code literal="foo `` bar" @ 0:0+14
+example 341
+  Document
+    Paragraph @ 0:0+7
+      Text literal="*foo" @ 0:0+4
+      Code literal="*" @ 0:4+3
+example 342
+  Document
+    Paragraph @ 0:0+20
+      Text literal="[not a " @ 0:0+7
+      Code literal="link](/foo" @ 0:7+12
+      Text literal=")" @ 0:19+1
+example 343
+  Document
+    Paragraph @ 0:0+14
+      Code literal="<a href=\"" @ 0:0+11
+      Text literal="\">`" @ 0:11+3
+example 344
+  Document
+    Paragraph @ 0:0+13
+      HtmlInline literal="<a href=\"`\">" @ 0:0+12
+      Text literal="`" @ 0:12+1
+example 345
+  Document
+    Paragraph @ 0:0+24
+      Code literal="<https://foo.bar." @ 0:0+19
+      Text literal="baz>`" @ 0:19+5
+example 346
+  Document
+    Paragraph @ 0:0+23
+      Link destination="https://foo.bar.`baz" title=null @ 0:0+22
+        Text literal="https://foo.bar.`baz" @ 0:1+20
+      Text literal="`" @ 0:22+1
+example 347
+  Document
+    Paragraph @ 0:0+8
+      Text literal="```foo``" @ 0:0+8
+example 348
+  Document
+    Paragraph @ 0:0+4
+      Text literal="`foo" @ 0:0+4
+example 349
+  Document
+    Paragraph @ 0:0+11
+      Text literal="`foo" @ 0:0+4
+      Code literal="bar" @ 0:4+7
+example 350
+  Document
+    Paragraph @ 0:0+9
+      Emphasis openingDelimiter="*" closingDelimiter="*" @ 0:0+9
+        Text literal="foo bar" @ 0:1+7
+example 351
+  Document
+    Paragraph @ 0:0+12
+      Text literal="a * foo bar*" @ 0:0+12
+example 352
+  Document
+    Paragraph @ 0:0+8
+      Text literal="a*\"foo\"*" @ 0:0+8
+example 353
+  Document
+    Paragraph @ 0:0+7
+      Text literal="* a *" @ 0:0+7
+example 354
+  Document
+    Paragraph @ 0:0+9
+      Text literal="*$*alpha." @ 0:0+9
+    Paragraph @ 2:0+10
+      Text literal="*£*bravo." @ 2:0+10
+    Paragraph @ 4:0+13
+      Text literal="*€*charlie." @ 4:0+13
+example 355
+  Document
+    Paragraph @ 0:0+8
+      Text literal="foo" @ 0:0+3
+      Emphasis openingDelimiter="*" closingDelimiter="*" @ 0:3+5
+        Text literal="bar" @ 0:4+3
+example 356
+  Document
+    Paragraph @ 0:0+6
+      Text literal="5" @ 0:0+1
+      Emphasis openingDelimiter="*" closingDelimiter="*" @ 0:1+3
+        Text literal="6" @ 0:2+1
+      Text literal="78" @ 0:4+2
+example 357
+  Document
+    Paragraph @ 0:0+9
+      Emphasis openingDelimiter="_" closingDelimiter="_" @ 0:0+9
+        Text literal="foo bar" @ 0:1+7
+example 358
+  Document
+    Paragraph @ 0:0+10
+      Text literal="_ foo bar_" @ 0:0+10
+example 359
+  Document
+    Paragraph @ 0:0+8
+      Text literal="a_\"foo\"_" @ 0:0+8
+example 360
+  Document
+    Paragraph @ 0:0+8
+      Text literal="foo_bar_" @ 0:0+8
+example 361
+  Document
+    Paragraph @ 0:0+6
+      Text literal="5_6_78" @ 0:0+6
+example 362
+  Document
+    Paragraph @ 0:0+38
+      Text literal="пристаням_стремятся_" @ 0:0+38
+example 363
+  Document
+    Paragraph @ 0:0+10
+      Text literal="aa_\"bb\"_cc" @ 0:0+10
+example 364
+  Document
+    Paragraph @ 0:0+11
+      Text literal="foo-" @ 0:0+4
+      Emphasis openingDelimiter="_" closingDelimiter="_" @ 0:4+7
+        Text literal="(bar)" @ 0:5+5
+example 365
+  Document
+    Paragraph @ 0:0+5
+      Text literal="_foo*" @ 0:0+5
+example 366
+  Document
+    Paragraph @ 0:0+10
+      Text literal="*foo bar *" @ 0:0+10
+example 367
+  Document
+    Paragraph @ 0:0+8 1:0+1
+      Text literal="*foo bar" @ 0:0+8
+      SoftLineBreak
+      Text literal="*" @ 1:0+1
+example 368
+  Document
+    Paragraph @ 0:0+7
+      Text literal="*(*foo)" @ 0:0+7
+example 369
+  Document
+    Paragraph @ 0:0+9
+      Emphasis openingDelimiter="*" closingDelimiter="*" @ 0:0+9
+        Text literal="(" @ 0:1+1
+        Emphasis openingDelimiter="*" closingDelimiter="*" @ 0:2+5
+          Text literal="foo" @ 0:3+3
+        Text literal=")" @ 0:7+1
+example 370
+  Document
+    Paragraph @ 0:0+8
+      Emphasis openingDelimiter="*" closingDelimiter="*" @ 0:0+5
+        Text literal="foo" @ 0:1+3
+      Text literal="bar" @ 0:5+3
+example 371
+  Document
+    Paragraph @ 0:0+10
+      Text literal="_foo bar _" @ 0:0+10
+example 372
+  Document
+    Paragraph @ 0:0+7
+      Text literal="_(_foo)" @ 0:0+7
+example 373
+  Document
+    Paragraph @ 0:0+9
+      Emphasis openingDelimiter="_" closingDelimiter="_" @ 0:0+9
+        Text literal="(" @ 0:1+1
+        Emphasis openingDelimiter="_" closingDelimiter="_" @ 0:2+5
+          Text literal="foo" @ 0:3+3
+        Text literal=")" @ 0:7+1
+example 374
+  Document
+    Paragraph @ 0:0+8
+      Text literal="_foo_bar" @ 0:0+8
+example 375
+  Document
+    Paragraph @ 0:0+38
+      Text literal="_пристаням_стремятся" @ 0:0+38
+example 376
+  Document
+    Paragraph @ 0:0+13
+      Emphasis openingDelimiter="_" closingDelimiter="_" @ 0:0+13
+        Text literal="foo_bar_baz" @ 0:1+11
+example 377
+  Document
+    Paragraph @ 0:0+8
+      Emphasis openingDelimiter="_" closingDelimiter="_" @ 0:0+7
+        Text literal="(bar)" @ 0:1+5
+      Text literal="." @ 0:7+1
+example 378
+  Document
+    Paragraph @ 0:0+11
+      StrongEmphasis openingDelimiter="**" closingDelimiter="**" @ 0:0+11
+        Text literal="foo bar" @ 0:2+7
+example 379
+  Document
+    Paragraph @ 0:0+12
+      Text literal="** foo bar**" @ 0:0+12
+example 380
+  Document
+    Paragraph @ 0:0+10
+      Text literal="a**\"foo\"**" @ 0:0+10
+example 381
+  Document
+    Paragraph @ 0:0+10
+      Text literal="foo" @ 0:0+3
+      StrongEmphasis openingDelimiter="**" closingDelimiter="**" @ 0:3+7
+        Text literal="bar" @ 0:5+3
+example 382
+  Document
+    Paragraph @ 0:0+11
+      StrongEmphasis openingDelimiter="__" closingDelimiter="__" @ 0:0+11
+        Text literal="foo bar" @ 0:2+7
+example 383
+  Document
+    Paragraph @ 0:0+12
+      Text literal="__ foo bar__" @ 0:0+12
+example 384
+  Document
+    Paragraph @ 0:0+2 1:0+9
+      Text literal="__" @ 0:0+2
+      SoftLineBreak
+      Text literal="foo bar__" @ 1:0+9
+example 385
+  Document
+    Paragraph @ 0:0+10
+      Text literal="a__\"foo\"__" @ 0:0+10
+example 386
+  Document
+    Paragraph @ 0:0+10
+      Text literal="foo__bar__" @ 0:0+10
+example 387
+  Document
+    Paragraph @ 0:0+8
+      Text literal="5__6__78" @ 0:0+8
+example 388
+  Document
+    Paragraph @ 0:0+40
+      Text literal="пристаням__стремятся__" @ 0:0+40
+example 389
+  Document
+    Paragraph @ 0:0+21
+      StrongEmphasis openingDelimiter="__" closingDelimiter="__" @ 0:0+21
+        Text literal="foo, " @ 0:2+5
+        StrongEmphasis openingDelimiter="__" closingDelimiter="__" @ 0:7+7
+          Text literal="bar" @ 0:9+3
+        Text literal=", baz" @ 0:14+5
+example 390
+  Document
+    Paragraph @ 0:0+13
+      Text literal="foo-" @ 0:0+4
+      StrongEmphasis openingDelimiter="__" closingDelimiter="__" @ 0:4+9
+        Text literal="(bar)" @ 0:6+5
+example 391
+  Document
+    Paragraph @ 0:0+12
+      Text literal="**foo bar **" @ 0:0+12
+example 392
+  Document
+    Paragraph @ 0:0+9
+      Text literal="**(**foo)" @ 0:0+9
+example 393
+  Document
+    Paragraph @ 0:0+11
+      Emphasis openingDelimiter="*" closingDelimiter="*" @ 0:0+11
+        Text literal="(" @ 0:1+1
+        StrongEmphasis openingDelimiter="**" closingDelimiter="**" @ 0:2+7
+          Text literal="foo" @ 0:4+3
+        Text literal=")" @ 0:9+1
+example 394
+  Document
+    Paragraph @ 0:0+48 1:0+25
+      StrongEmphasis openingDelimiter="**" closingDelimiter="**" @ 0:0+48 1:0+25
+        Text literal="Gomphocarpus (" @ 0:2+14
+        Emphasis openingDelimiter="*" closingDelimiter="*" @ 0:16+26
+          Text literal="Gomphocarpus physocarpus" @ 0:17+24
+        Text literal=", syn." @ 0:42+6
+        SoftLineBreak
+        Emphasis openingDelimiter="*" closingDelimiter="*" @ 1:0+22
+          Text literal="Asclepias physocarpa" @ 1:1+20
+        Text literal=")" @ 1:22+1
+example 395
+  Document
+    Paragraph @ 0:0+19
+      StrongEmphasis openingDelimiter="**" closingDelimiter="**" @ 0:0+19
+        Text literal="foo \"" @ 0:2+5
+        Emphasis openingDelimiter="*" closingDelimiter="*" @ 0:7+5
+          Text literal="bar" @ 0:8+3
+        Text literal="\" foo" @ 0:12+5
+example 396
+  Document
+    Paragraph @ 0:0+10
+      StrongEmphasis openingDelimiter="**" closingDelimiter="**" @ 0:0+7
+        Text literal="foo" @ 0:2+3
+      Text literal="bar" @ 0:7+3
+example 397
+  Document
+    Paragraph @ 0:0+12
+      Text literal="__foo bar __" @ 0:0+12
+example 398
+  Document
+    Paragraph @ 0:0+9
+      Text literal="__(__foo)" @ 0:0+9
+example 399
+  Document
+    Paragraph @ 0:0+11
+      Emphasis openingDelimiter="_" closingDelimiter="_" @ 0:0+11
+        Text literal="(" @ 0:1+1
+        StrongEmphasis openingDelimiter="__" closingDelimiter="__" @ 0:2+7
+          Text literal="foo" @ 0:4+3
+        Text literal=")" @ 0:9+1
+example 400
+  Document
+    Paragraph @ 0:0+10
+      Text literal="__foo__bar" @ 0:0+10
+example 401
+  Document
+    Paragraph @ 0:0+40
+      Text literal="__пристаням__стремятся" @ 0:0+40
+example 402
+  Document
+    Paragraph @ 0:0+17
+      StrongEmphasis openingDelimiter="__" closingDelimiter="__" @ 0:0+17
+        Text literal="foo__bar__baz" @ 0:2+13
+example 403
+  Document
+    Paragraph @ 0:0+10
+      StrongEmphasis openingDelimiter="__" closingDelimiter="__" @ 0:0+9
+        Text literal="(bar)" @ 0:2+5
+      Text literal="." @ 0:9+1
+example 404
+  Document
+    Paragraph @ 0:0+17
+      Emphasis openingDelimiter="*" closingDelimiter="*" @ 0:0+17
+        Text literal="foo " @ 0:1+4
+        Link destination="/url" title=null @ 0:5+11
+          Text literal="bar" @ 0:6+3
+example 405
+  Document
+    Paragraph @ 0:0+4 1:0+4
+      Emphasis openingDelimiter="*" closingDelimiter="*" @ 0:0+4 1:0+4
+        Text literal="foo" @ 0:1+3
+        SoftLineBreak
+        Text literal="bar" @ 1:0+3
+example 406
+  Document
+    Paragraph @ 0:0+17
+      Emphasis openingDelimiter="_" closingDelimiter="_" @ 0:0+17
+        Text literal="foo " @ 0:1+4
+        StrongEmphasis openingDelimiter="__" closingDelimiter="__" @ 0:5+7
+          Text literal="bar" @ 0:7+3
+        Text literal=" baz" @ 0:12+4
+example 407
+  Document
+    Paragraph @ 0:0+15
+      Emphasis openingDelimiter="_" closingDelimiter="_" @ 0:0+15
+        Text literal="foo " @ 0:1+4
+        Emphasis openingDelimiter="_" closingDelimiter="_" @ 0:5+5
+          Text literal="bar" @ 0:6+3
+        Text literal=" baz" @ 0:10+4
+example 408
+  Document
+    Paragraph @ 0:0+11
+      Emphasis openingDelimiter="_" closingDelimiter="_" @ 0:0+11
+        Emphasis openingDelimiter="_" closingDelimiter="_" @ 0:1+5
+          Text literal="foo" @ 0:2+3
+        Text literal=" bar" @ 0:6+4
+example 409
+  Document
+    Paragraph @ 0:0+11
+      Emphasis openingDelimiter="*" closingDelimiter="*" @ 0:0+11
+        Text literal="foo " @ 0:1+4
+        Emphasis openingDelimiter="*" closingDelimiter="*" @ 0:5+5
+          Text literal="bar" @ 0:6+3
+example 410
+  Document
+    Paragraph @ 0:0+17
+      Emphasis openingDelimiter="*" closingDelimiter="*" @ 0:0+17
+        Text literal="foo " @ 0:1+4
+        StrongEmphasis openingDelimiter="**" closingDelimiter="**" @ 0:5+7
+          Text literal="bar" @ 0:7+3
+        Text literal=" baz" @ 0:12+4
+example 411
+  Document
+    Paragraph @ 0:0+15
+      Emphasis openingDelimiter="*" closingDelimiter="*" @ 0:0+15
+        Text literal="foo" @ 0:1+3
+        StrongEmphasis openingDelimiter="**" closingDelimiter="**" @ 0:4+7
+          Text literal="bar" @ 0:6+3
+        Text literal="baz" @ 0:11+3
+example 412
+  Document
+    Paragraph @ 0:0+10
+      Emphasis openingDelimiter="*" closingDelimiter="*" @ 0:0+10
+        Text literal="foo**bar" @ 0:1+8
+example 413
+  Document
+    Paragraph @ 0:0+13
+      Emphasis openingDelimiter="*" closingDelimiter="*" @ 0:0+13
+        StrongEmphasis openingDelimiter="**" closingDelimiter="**" @ 0:1+7
+          Text literal="foo" @ 0:3+3
+        Text literal=" bar" @ 0:8+4
+example 414
+  Document
+    Paragraph @ 0:0+13
+      Emphasis openingDelimiter="*" closingDelimiter="*" @ 0:0+13
+        Text literal="foo " @ 0:1+4
+        StrongEmphasis openingDelimiter="**" closingDelimiter="**" @ 0:5+7
+          Text literal="bar" @ 0:7+3
+example 415
+  Document
+    Paragraph @ 0:0+12
+      Emphasis openingDelimiter="*" closingDelimiter="*" @ 0:0+12
+        Text literal="foo" @ 0:1+3
+        StrongEmphasis openingDelimiter="**" closingDelimiter="**" @ 0:4+7
+          Text literal="bar" @ 0:6+3
+example 416
+  Document
+    Paragraph @ 0:0+15
+      Text literal="foo" @ 0:0+3
+      Emphasis openingDelimiter="*" closingDelimiter="*" @ 0:3+9
+        StrongEmphasis openingDelimiter="**" closingDelimiter="**" @ 0:4+7
+          Text literal="bar" @ 0:6+3
+      Text literal="baz" @ 0:12+3
+example 417
+  Document
+    Paragraph @ 0:0+24
+      Text literal="foo" @ 0:0+3
+      StrongEmphasis openingDelimiter="**" closingDelimiter="**" @ 0:3+15
+        StrongEmphasis openingDelimiter="**" closingDelimiter="**" @ 0:5+11
+          StrongEmphasis openingDelimiter="**" closingDelimiter="**" @ 0:7+7
+            Text literal="bar" @ 0:9+3
+      Text literal="***baz" @ 0:18+6
+example 418
+  Document
+    Paragraph @ 0:0+27
+      Emphasis openingDelimiter="*" closingDelimiter="*" @ 0:0+27
+        Text literal="foo " @ 0:1+4
+        StrongEmphasis openingDelimiter="**" closingDelimiter="**" @ 0:5+17
+          Text literal="bar " @ 0:7+4
+          Emphasis openingDelimiter="*" closingDelimiter="*" @ 0:11+5
+            Text literal="baz" @ 0:12+3
+          Text literal=" bim" @ 0:16+4
+        Text literal=" bop" @ 0:22+4
+example 419
+  Document
+    Paragraph @ 0:0+19
+      Emphasis openingDelimiter="*" closingDelimiter="*" @ 0:0+19
+        Text literal="foo " @ 0:1+4
+        Link destination="/url" title=null @ 0:5+13
+          Emphasis openingDelimiter="*" closingDelimiter="*" @ 0:6+5
+            Text literal="bar" @ 0:7+3
+example 420
+  Document
+    Paragraph @ 0:0+27
+      Text literal="** is not an empty emphasis" @ 0:0+27
+example 421
+  Document
+    Paragraph @ 0:0+36
+      Text literal="**** is not an empty strong emphasis" @ 0:0+36
+example 422
+  Document
+    Paragraph @ 0:0+19
+      StrongEmphasis openingDelimiter="**" closingDelimiter="**" @ 0:0+19
+        Text literal="foo " @ 0:2+4
+        Link destination="/url" title=null @ 0:6+11
+          Text literal="bar" @ 0:7+3
+example 423
+  Document
+    Paragraph @ 0:0+5 1:0+5
+      StrongEmphasis openingDelimiter="**" closingDelimiter="**" @ 0:0+5 1:0+5
+        Text literal="foo" @ 0:2+3
+        SoftLineBreak
+        Text literal="bar" @ 1:0+3
+example 424
+  Document
+    Paragraph @ 0:0+17
+      StrongEmphasis openingDelimiter="__" closingDelimiter="__" @ 0:0+17
+        Text literal="foo " @ 0:2+4
+        Emphasis openingDelimiter="_" closingDelimiter="_" @ 0:6+5
+          Text literal="bar" @ 0:7+3
+        Text literal=" baz" @ 0:11+4
+example 425
+  Document
+    Paragraph @ 0:0+19
+      StrongEmphasis openingDelimiter="__" closingDelimiter="__" @ 0:0+19
+        Text literal="foo " @ 0:2+4
+        StrongEmphasis openingDelimiter="__" closingDelimiter="__" @ 0:6+7
+          Text literal="bar" @ 0:8+3
+        Text literal=" baz" @ 0:13+4
+example 426
+  Document
+    Paragraph @ 0:0+15
+      StrongEmphasis openingDelimiter="__" closingDelimiter="__" @ 0:0+15
+        StrongEmphasis openingDelimiter="__" closingDelimiter="__" @ 0:2+7
+          Text literal="foo" @ 0:4+3
+        Text literal=" bar" @ 0:9+4
+example 427
+  Document
+    Paragraph @ 0:0+15
+      StrongEmphasis openingDelimiter="**" closingDelimiter="**" @ 0:0+15
+        Text literal="foo " @ 0:2+4
+        StrongEmphasis openingDelimiter="**" closingDelimiter="**" @ 0:6+7
+          Text literal="bar" @ 0:8+3
+example 428
+  Document
+    Paragraph @ 0:0+17
+      StrongEmphasis openingDelimiter="**" closingDelimiter="**" @ 0:0+17
+        Text literal="foo " @ 0:2+4
+        Emphasis openingDelimiter="*" closingDelimiter="*" @ 0:6+5
+          Text literal="bar" @ 0:7+3
+        Text literal=" baz" @ 0:11+4
+example 429
+  Document
+    Paragraph @ 0:0+15
+      StrongEmphasis openingDelimiter="**" closingDelimiter="**" @ 0:0+15
+        Text literal="foo" @ 0:2+3
+        Emphasis openingDelimiter="*" closingDelimiter="*" @ 0:5+5
+          Text literal="bar" @ 0:6+3
+        Text literal="baz" @ 0:10+3
+example 430
+  Document
+    Paragraph @ 0:0+13
+      StrongEmphasis openingDelimiter="**" closingDelimiter="**" @ 0:0+13
+        Emphasis openingDelimiter="*" closingDelimiter="*" @ 0:2+5
+          Text literal="foo" @ 0:3+3
+        Text literal=" bar" @ 0:7+4
+example 431
+  Document
+    Paragraph @ 0:0+13
+      StrongEmphasis openingDelimiter="**" closingDelimiter="**" @ 0:0+13
+        Text literal="foo " @ 0:2+4
+        Emphasis openingDelimiter="*" closingDelimiter="*" @ 0:6+5
+          Text literal="bar" @ 0:7+3
+example 432
+  Document
+    Paragraph @ 0:0+18 1:0+10
+      StrongEmphasis openingDelimiter="**" closingDelimiter="**" @ 0:0+18 1:0+10
+        Text literal="foo " @ 0:2+4
+        Emphasis openingDelimiter="*" closingDelimiter="*" @ 0:6+12 1:0+4
+          Text literal="bar " @ 0:7+4
+          StrongEmphasis openingDelimiter="**" closingDelimiter="**" @ 0:11+7
+            Text literal="baz" @ 0:13+3
+          SoftLineBreak
+          Text literal="bim" @ 1:0+3
+        Text literal=" bop" @ 1:4+4
+example 433
+  Document
+    Paragraph @ 0:0+21
+      StrongEmphasis openingDelimiter="**" closingDelimiter="**" @ 0:0+21
+        Text literal="foo " @ 0:2+4
+        Link destination="/url" title=null @ 0:6+13
+          Emphasis openingDelimiter="*" closingDelimiter="*" @ 0:7+5
+            Text literal="bar" @ 0:8+3
+example 434
+  Document
+    Paragraph @ 0:0+27
+      Text literal="__ is not an empty emphasis" @ 0:0+27
+example 435
+  Document
+    Paragraph @ 0:0+36
+      Text literal="____ is not an empty strong emphasis" @ 0:0+36
+example 436
+  Document
+    Paragraph @ 0:0+7
+      Text literal="foo ***" @ 0:0+7
+example 437
+  Document
+    Paragraph @ 0:0+8
+      Text literal="foo " @ 0:0+4
+      Emphasis openingDelimiter="*" closingDelimiter="*" @ 0:4+4
+        Text literal="*" @ 0:5+2
+example 438
+  Document
+    Paragraph @ 0:0+7
+      Text literal="foo " @ 0:0+4
+      Emphasis openingDelimiter="*" closingDelimiter="*" @ 0:4+3
+        Text literal="_" @ 0:5+1
+example 439
+  Document
+    Paragraph @ 0:0+9
+      Text literal="foo *****" @ 0:0+9
+example 440
+  Document
+    Paragraph @ 0:0+10
+      Text literal="foo " @ 0:0+4
+      StrongEmphasis openingDelimiter="**" closingDelimiter="**" @ 0:4+6
+        Text literal="*" @ 0:6+2
+example 441
+  Document
+    Paragraph @ 0:0+9
+      Text literal="foo " @ 0:0+4
+      StrongEmphasis openingDelimiter="**" closingDelimiter="**" @ 0:4+5
+        Text literal="_" @ 0:6+1
+example 442
+  Document
+    Paragraph @ 0:0+6
+      Text literal="*" @ 0:0+1
+      Emphasis openingDelimiter="*" closingDelimiter="*" @ 0:1+5
+        Text literal="foo" @ 0:2+3
+example 443
+  Document
+    Paragraph @ 0:0+6
+      Emphasis openingDelimiter="*" closingDelimiter="*" @ 0:0+5
+        Text literal="foo" @ 0:1+3
+      Text literal="*" @ 0:5+1
+example 444
+  Document
+    Paragraph @ 0:0+8
+      Text literal="*" @ 0:0+1
+      StrongEmphasis openingDelimiter="**" closingDelimiter="**" @ 0:1+7
+        Text literal="foo" @ 0:3+3
+example 445
+  Document
+    Paragraph @ 0:0+8
+      Text literal="***" @ 0:0+3
+      Emphasis openingDelimiter="*" closingDelimiter="*" @ 0:3+5
+        Text literal="foo" @ 0:4+3
+example 446
+  Document
+    Paragraph @ 0:0+8
+      StrongEmphasis openingDelimiter="**" closingDelimiter="**" @ 0:0+7
+        Text literal="foo" @ 0:2+3
+      Text literal="*" @ 0:7+1
+example 447
+  Document
+    Paragraph @ 0:0+8
+      Emphasis openingDelimiter="*" closingDelimiter="*" @ 0:0+5
+        Text literal="foo" @ 0:1+3
+      Text literal="***" @ 0:5+3
+example 448
+  Document
+    Paragraph @ 0:0+7
+      Text literal="foo ___" @ 0:0+7
+example 449
+  Document
+    Paragraph @ 0:0+8
+      Text literal="foo " @ 0:0+4
+      Emphasis openingDelimiter="_" closingDelimiter="_" @ 0:4+4
+        Text literal="_" @ 0:5+2
+example 450
+  Document
+    Paragraph @ 0:0+7
+      Text literal="foo " @ 0:0+4
+      Emphasis openingDelimiter="_" closingDelimiter="_" @ 0:4+3
+        Text literal="*" @ 0:5+1
+example 451
+  Document
+    Paragraph @ 0:0+9
+      Text literal="foo _____" @ 0:0+9
+example 452
+  Document
+    Paragraph @ 0:0+10
+      Text literal="foo " @ 0:0+4
+      StrongEmphasis openingDelimiter="__" closingDelimiter="__" @ 0:4+6
+        Text literal="_" @ 0:6+2
+example 453
+  Document
+    Paragraph @ 0:0+9
+      Text literal="foo " @ 0:0+4
+      StrongEmphasis openingDelimiter="__" closingDelimiter="__" @ 0:4+5
+        Text literal="*" @ 0:6+1
+example 454
+  Document
+    Paragraph @ 0:0+6
+      Text literal="_" @ 0:0+1
+      Emphasis openingDelimiter="_" closingDelimiter="_" @ 0:1+5
+        Text literal="foo" @ 0:2+3
+example 455
+  Document
+    Paragraph @ 0:0+6
+      Emphasis openingDelimiter="_" closingDelimiter="_" @ 0:0+5
+        Text literal="foo" @ 0:1+3
+      Text literal="_" @ 0:5+1
+example 456
+  Document
+    Paragraph @ 0:0+8
+      Text literal="_" @ 0:0+1
+      StrongEmphasis openingDelimiter="__" closingDelimiter="__" @ 0:1+7
+        Text literal="foo" @ 0:3+3
+example 457
+  Document
+    Paragraph @ 0:0+8
+      Text literal="___" @ 0:0+3
+      Emphasis openingDelimiter="_" closingDelimiter="_" @ 0:3+5
+        Text literal="foo" @ 0:4+3
+example 458
+  Document
+    Paragraph @ 0:0+8
+      StrongEmphasis openingDelimiter="__" closingDelimiter="__" @ 0:0+7
+        Text literal="foo" @ 0:2+3
+      Text literal="_" @ 0:7+1
+example 459
+  Document
+    Paragraph @ 0:0+8
+      Emphasis openingDelimiter="_" closingDelimiter="_" @ 0:0+5
+        Text literal="foo" @ 0:1+3
+      Text literal="___" @ 0:5+3
+example 460
+  Document
+    Paragraph @ 0:0+7
+      StrongEmphasis openingDelimiter="**" closingDelimiter="**" @ 0:0+7
+        Text literal="foo" @ 0:2+3
+example 461
+  Document
+    Paragraph @ 0:0+7
+      Emphasis openingDelimiter="*" closingDelimiter="*" @ 0:0+7
+        Emphasis openingDelimiter="_" closingDelimiter="_" @ 0:1+5
+          Text literal="foo" @ 0:2+3
+example 462
+  Document
+    Paragraph @ 0:0+7
+      StrongEmphasis openingDelimiter="__" closingDelimiter="__" @ 0:0+7
+        Text literal="foo" @ 0:2+3
+example 463
+  Document
+    Paragraph @ 0:0+7
+      Emphasis openingDelimiter="_" closingDelimiter="_" @ 0:0+7
+        Emphasis openingDelimiter="*" closingDelimiter="*" @ 0:1+5
+          Text literal="foo" @ 0:2+3
+example 464
+  Document
+    Paragraph @ 0:0+11
+      StrongEmphasis openingDelimiter="**" closingDelimiter="**" @ 0:0+11
+        StrongEmphasis openingDelimiter="**" closingDelimiter="**" @ 0:2+7
+          Text literal="foo" @ 0:4+3
+example 465
+  Document
+    Paragraph @ 0:0+11
+      StrongEmphasis openingDelimiter="__" closingDelimiter="__" @ 0:0+11
+        StrongEmphasis openingDelimiter="__" closingDelimiter="__" @ 0:2+7
+          Text literal="foo" @ 0:4+3
+example 466
+  Document
+    Paragraph @ 0:0+15
+      StrongEmphasis openingDelimiter="**" closingDelimiter="**" @ 0:0+15
+        StrongEmphasis openingDelimiter="**" closingDelimiter="**" @ 0:2+11
+          StrongEmphasis openingDelimiter="**" closingDelimiter="**" @ 0:4+7
+            Text literal="foo" @ 0:6+3
+example 467
+  Document
+    Paragraph @ 0:0+9
+      Emphasis openingDelimiter="*" closingDelimiter="*" @ 0:0+9
+        StrongEmphasis openingDelimiter="**" closingDelimiter="**" @ 0:1+7
+          Text literal="foo" @ 0:3+3
+example 468
+  Document
+    Paragraph @ 0:0+13
+      Emphasis openingDelimiter="_" closingDelimiter="_" @ 0:0+13
+        StrongEmphasis openingDelimiter="__" closingDelimiter="__" @ 0:1+11
+          StrongEmphasis openingDelimiter="__" closingDelimiter="__" @ 0:3+7
+            Text literal="foo" @ 0:5+3
+example 469
+  Document
+    Paragraph @ 0:0+15
+      Emphasis openingDelimiter="*" closingDelimiter="*" @ 0:0+10
+        Text literal="foo _bar" @ 0:1+8
+      Text literal=" baz_" @ 0:10+5
+example 470
+  Document
+    Paragraph @ 0:0+26
+      Emphasis openingDelimiter="*" closingDelimiter="*" @ 0:0+26
+        Text literal="foo " @ 0:1+4
+        StrongEmphasis openingDelimiter="__" closingDelimiter="__" @ 0:5+16
+          Text literal="bar *baz bim" @ 0:7+12
+        Text literal=" bam" @ 0:21+4
+example 471
+  Document
+    Paragraph @ 0:0+17
+      Text literal="**foo " @ 0:0+6
+      StrongEmphasis openingDelimiter="**" closingDelimiter="**" @ 0:6+11
+        Text literal="bar baz" @ 0:8+7
+example 472
+  Document
+    Paragraph @ 0:0+14
+      Text literal="*foo " @ 0:0+5
+      Emphasis openingDelimiter="*" closingDelimiter="*" @ 0:5+9
+        Text literal="bar baz" @ 0:6+7
+example 473
+  Document
+    Paragraph @ 0:0+13
+      Text literal="*" @ 0:0+1
+      Link destination="/url" title=null @ 0:1+12
+        Text literal="bar*" @ 0:2+4
+example 474
+  Document
+    Paragraph @ 0:0+17
+      Text literal="_foo " @ 0:0+5
+      Link destination="/url" title=null @ 0:5+12
+        Text literal="bar_" @ 0:6+4
+example 475
+  Document
+    Paragraph @ 0:0+27
+      Text literal="*" @ 0:0+1
+      HtmlInline literal="<img src=\"foo\" title=\"*\"/>" @ 0:1+26
+example 476
+  Document
+    Paragraph @ 0:0+15
+      Text literal="**" @ 0:0+2
+      HtmlInline literal="<a href=\"**\">" @ 0:2+13
+example 477
+  Document
+    Paragraph @ 0:0+15
+      Text literal="__" @ 0:0+2
+      HtmlInline literal="<a href=\"__\">" @ 0:2+13
+example 478
+  Document
+    Paragraph @ 0:0+7
+      Emphasis openingDelimiter="*" closingDelimiter="*" @ 0:0+7
+        Text literal="a " @ 0:1+2
+        Code literal="*" @ 0:3+3
+example 479
+  Document
+    Paragraph @ 0:0+7
+      Emphasis openingDelimiter="_" closingDelimiter="_" @ 0:0+7
+        Text literal="a " @ 0:1+2
+        Code literal="_" @ 0:3+3
+example 480
+  Document
+    Paragraph @ 0:0+26
+      Text literal="**a" @ 0:0+3
+      Link destination="https://foo.bar/?q=**" title=null @ 0:3+23
+        Text literal="https://foo.bar/?q=**" @ 0:4+21
+example 481
+  Document
+    Paragraph @ 0:0+26
+      Text literal="__a" @ 0:0+3
+      Link destination="https://foo.bar/?q=__" title=null @ 0:3+23
+        Text literal="https://foo.bar/?q=__" @ 0:4+21
+example 482
+  Document
+    Paragraph @ 0:0+20
+      Link destination="/uri" title="title" @ 0:0+20
+        Text literal="link" @ 0:1+4
+example 483
+  Document
+    Paragraph @ 0:0+12
+      Link destination="/uri" title=null @ 0:0+12
+        Text literal="link" @ 0:1+4
+example 484
+  Document
+    Paragraph @ 0:0+15
+      Link destination="./target.md" title=null @ 0:0+15
+example 485
+  Document
+    Paragraph @ 0:0+8
+      Link destination="" title=null @ 0:0+8
+        Text literal="link" @ 0:1+4
+example 486
+  Document
+    Paragraph @ 0:0+10
+      Link destination="" title=null @ 0:0+10
+        Text literal="link" @ 0:1+4
+example 487
+  Document
+    Paragraph @ 0:0+4
+      Link destination="" title=null @ 0:0+4
+example 488
+  Document
+    Paragraph @ 0:0+15
+      Text literal="[link](/my uri)" @ 0:0+15
+example 489
+  Document
+    Paragraph @ 0:0+17
+      Link destination="/my uri" title=null @ 0:0+17
+        Text literal="link" @ 0:1+4
+example 490
+  Document
+    Paragraph @ 0:0+10 1:0+4
+      Text literal="[link](foo" @ 0:0+10
+      SoftLineBreak
+      Text literal="bar)" @ 1:0+4
+example 491
+  Document
+    Paragraph @ 0:0+11 1:0+5
+      Text literal="[link](" @ 0:0+7
+      HtmlInline literal="<foo\nbar>" @ 0:7+4 1:0+4
+      Text literal=")" @ 1:4+1
+example 492
+  Document
+    Paragraph @ 0:0+10
+      Link destination="b)c" title=null @ 0:0+10
+        Text literal="a" @ 0:1+1
+example 493
+  Document
+    Paragraph @ 0:0+14
+      Text literal="[link](<foo>)" @ 0:0+14
+example 494
+  Document
+    Paragraph @ 0:0+8 1:0+9 2:0+9
+      Text literal="[a](<b)c" @ 0:0+8
+      SoftLineBreak
+      Text literal="[a](<b)c>" @ 1:0+9
+      SoftLineBreak
+      Text literal="[a](" @ 2:0+4
+      HtmlInline literal="<b>" @ 2:4+3
+      Text literal="c)" @ 2:7+2
+example 495
+  Document
+    Paragraph @ 0:0+15
+      Link destination="(foo)" title=null @ 0:0+15
+        Text literal="link" @ 0:1+4
+example 496
+  Document
+    Paragraph @ 0:0+21
+      Link destination="foo(and(bar))" title=null @ 0:0+21
+        Text literal="link" @ 0:1+4
+example 497
+  Document
+    Paragraph @ 0:0+20
+      Text literal="[link](foo(and(bar))" @ 0:0+20
+example 498
+  Document
+    Paragraph @ 0:0+23
+      Link destination="foo(and(bar)" title=null @ 0:0+23
+        Text literal="link" @ 0:1+4
+example 499
+  Document
+    Paragraph @ 0:0+22
+      Link destination="foo(and(bar)" title=null @ 0:0+22
+        Text literal="link" @ 0:1+4
+example 500
+  Document
+    Paragraph @ 0:0+15
+      Link destination="foo):" title=null @ 0:0+15
+        Text literal="link" @ 0:1+4
+example 501
+  Document
+    Paragraph @ 0:0+17
+      Link destination="#fragment" title=null @ 0:0+17
+        Text literal="link" @ 0:1+4
+    Paragraph @ 2:0+36
+      Link destination="https://example.com#fragment" title=null @ 2:0+36
+        Text literal="link" @ 2:1+4
+    Paragraph @ 4:0+38
+      Link destination="https://example.com?foo=3#frag" title=null @ 4:0+38
+        Text literal="link" @ 4:1+4
+example 502
+  Document
+    Paragraph @ 0:0+15
+      Link destination="foo\\bar" title=null @ 0:0+15
+        Text literal="link" @ 0:1+4
+example 503
+  Document
+    Paragraph @ 0:0+21
+      Link destination="foo%20bä" title=null @ 0:0+21
+        Text literal="link" @ 0:1+4
+example 504
+  Document
+    Paragraph @ 0:0+15
+      Link destination="\"title\"" title=null @ 0:0+15
+        Text literal="link" @ 0:1+4
+example 505
+  Document
+    Paragraph @ 0:0+20 1:0+20 2:0+20
+      Link destination="/url" title="title" @ 0:0+20
+        Text literal="link" @ 0:1+4
+      SoftLineBreak
+      Link destination="/url" title="title" @ 1:0+20
+        Text literal="link" @ 1:1+4
+      SoftLineBreak
+      Link destination="/url" title="title" @ 2:0+20
+        Text literal="link" @ 2:1+4
+example 506
+  Document
+    Paragraph @ 0:0+29
+      Link destination="/url" title="title \"\"" @ 0:0+29
+        Text literal="link" @ 0:1+4
+example 507
+  Document
+    Paragraph @ 0:0+21
+      Link destination="/url \"title\"" title=null @ 0:0+21
+        Text literal="link" @ 0:1+4
+example 508
+  Document
+    Paragraph @ 0:0+32
+      Text literal="[link](/url \"title \"and\" title\")" @ 0:0+32
+example 509
+  Document
+    Paragraph @ 0:0+32
+      Link destination="/url" title="title \"and\" title" @ 0:0+32
+        Text literal="link" @ 0:1+4
+example 510
+  Document
+    Paragraph @ 0:0+14 1:0+12
+      Link destination="/uri" title="title" @ 0:0+14 1:2+10
+        Text literal="link" @ 0:1+4
+example 511
+  Document
+    Paragraph @ 0:0+13
+      Text literal="[link] (/uri)" @ 0:0+13
+example 512
+  Document
+    Paragraph @ 0:0+24
+      Link destination="/uri" title=null @ 0:0+24
+        Text literal="link [foo [bar]]" @ 0:1+16
+example 513
+  Document
+    Paragraph @ 0:0+17
+      Text literal="[link] bar](/uri)" @ 0:0+17
+example 514
+  Document
+    Paragraph @ 0:0+17
+      Text literal="[link " @ 0:0+6
+      Link destination="/uri" title=null @ 0:6+11
+        Text literal="bar" @ 0:7+3
+example 515
+  Document
+    Paragraph @ 0:0+18
+      Link destination="/uri" title=null @ 0:0+18
+        Text literal="link [bar" @ 0:1+10
+example 516
+  Document
+    Paragraph @ 0:0+30
+      Link destination="/uri" title=null @ 0:0+30
+        Text literal="link " @ 0:1+5
+        Emphasis openingDelimiter="*" closingDelimiter="*" @ 0:6+17
+          Text literal="foo " @ 0:7+4
+          StrongEmphasis openingDelimiter="**" closingDelimiter="**" @ 0:11+7
+            Text literal="bar" @ 0:13+3
+          Text literal=" " @ 0:18+1
+          Code literal="#" @ 0:19+3
+example 517
+  Document
+    Paragraph @ 0:0+25
+      Link destination="/uri" title=null @ 0:0+25
+        Image destination="moon.jpg" title=null @ 0:1+17
+          Text literal="moon" @ 0:3+4
+example 518
+  Document
+    Paragraph @ 0:0+23
+      Text literal="[foo " @ 0:0+5
+      Link destination="/uri" title=null @ 0:5+11
+        Text literal="bar" @ 0:6+3
+      Text literal="](/uri)" @ 0:16+7
+example 519
+  Document
+    Paragraph @ 0:0+37
+      Text literal="[foo " @ 0:0+5
+      Emphasis openingDelimiter="*" closingDelimiter="*" @ 0:5+25
+        Text literal="[bar " @ 0:6+5
+        Link destination="/uri" title=null @ 0:11+11
+          Text literal="baz" @ 0:12+3
+        Text literal="](/uri)" @ 0:22+7
+      Text literal="](/uri)" @ 0:30+7
+example 520
+  Document
+    Paragraph @ 0:0+28
+      Image destination="uri3" title=null @ 0:0+28
+        Text literal="[" @ 0:2+1
+        Link destination="uri1" title=null @ 0:3+11
+          Text literal="foo" @ 0:4+3
+        Text literal="](uri2)" @ 0:14+7
+example 521
+  Document
+    Paragraph @ 0:0+13
+      Text literal="*" @ 0:0+1
+      Link destination="/uri" title=null @ 0:1+12
+        Text literal="foo*" @ 0:2+4
+example 522
+  Document
+    Paragraph @ 0:0+16
+      Link destination="baz*" title=null @ 0:0+16
+        Text literal="foo *bar" @ 0:1+8
+example 523
+  Document
+    Paragraph @ 0:0+15
+      Emphasis openingDelimiter="*" closingDelimiter="*" @ 0:0+10
+        Text literal="foo [bar" @ 0:1+8
+      Text literal=" baz]" @ 0:10+5
+example 524
+  Document
+    Paragraph @ 0:0+24
+      Text literal="[foo " @ 0:0+5
+      HtmlInline literal="<bar attr=\"](baz)\">" @ 0:5+19
+example 525
+  Document
+    Paragraph @ 0:0+13
+      Text literal="[foo" @ 0:0+4
+      Code literal="](/uri)" @ 0:4+9
+example 526
+  Document
+    Paragraph @ 0:0+40
+      Text literal="[foo" @ 0:0+4
+      Link destination="https://example.com/?search=](uri)" title=null @ 0:4+36
+        Text literal="https://example.com/?search=](uri)" @ 0:5+34
+example 527
+  Document
+    Paragraph @ 0:0+10
+      Link destination="/url" title="title" @ 0:0+10
+        Text literal="foo" @ 0:1+3
+    LinkReferenceDefinition label="bar" destination="/url" title="title" @ 2:0+19
+example 528
+  Document
+    Paragraph @ 0:0+23
+      Link destination="/uri" title=null @ 0:0+23
+        Text literal="link [foo [bar]]" @ 0:1+16
+    LinkReferenceDefinition label="ref" destination="/uri" title=null @ 2:0+11
+example 529
+  Document
+    Paragraph @ 0:0+17
+      Link destination="/uri" title=null @ 0:0+17
+        Text literal="link [bar" @ 0:1+10
+    LinkReferenceDefinition label="ref" destination="/uri" title=null @ 2:0+11
+example 530
+  Document
+    Paragraph @ 0:0+29
+      Link destination="/uri" title=null @ 0:0+29
+        Text literal="link " @ 0:1+5
+        Emphasis openingDelimiter="*" closingDelimiter="*" @ 0:6+17
+          Text literal="foo " @ 0:7+4
+          StrongEmphasis openingDelimiter="**" closingDelimiter="**" @ 0:11+7
+            Text literal="bar" @ 0:13+3
+          Text literal=" " @ 0:18+1
+          Code literal="#" @ 0:19+3
+    LinkReferenceDefinition label="ref" destination="/uri" title=null @ 2:0+11
+example 531
+  Document
+    Paragraph @ 0:0+24
+      Link destination="/uri" title=null @ 0:0+24
+        Image destination="moon.jpg" title=null @ 0:1+17
+          Text literal="moon" @ 0:3+4
+    LinkReferenceDefinition label="ref" destination="/uri" title=null @ 2:0+11
+example 532
+  Document
+    Paragraph @ 0:0+22
+      Text literal="[foo " @ 0:0+5
+      Link destination="/uri" title=null @ 0:5+11
+        Text literal="bar" @ 0:6+3
+      Text literal="]" @ 0:16+1
+      Link destination="/uri" title=null @ 0:17+5
+        Text literal="ref" @ 0:18+3
+    LinkReferenceDefinition label="ref" destination="/uri" title=null @ 2:0+11
+example 533
+  Document
+    Paragraph @ 0:0+27
+      Text literal="[foo " @ 0:0+5
+      Emphasis openingDelimiter="*" closingDelimiter="*" @ 0:5+16
+        Text literal="bar " @ 0:6+4
+        Link destination="/uri" title=null @ 0:10+10
+          Text literal="baz" @ 0:11+3
+      Text literal="]" @ 0:21+1
+      Link destination="/uri" title=null @ 0:22+5
+        Text literal="ref" @ 0:23+3
+    LinkReferenceDefinition label="ref" destination="/uri" title=null @ 2:0+11
+example 534
+  Document
+    Paragraph @ 0:0+12
+      Text literal="*" @ 0:0+1
+      Link destination="/uri" title=null @ 0:1+11
+        Text literal="foo*" @ 0:2+4
+    LinkReferenceDefinition label="ref" destination="/uri" title=null @ 2:0+11
+example 535
+  Document
+    Paragraph @ 0:0+16
+      Link destination="/uri" title=null @ 0:0+15
+        Text literal="foo *bar" @ 0:1+8
+      Text literal="*" @ 0:15+1
+    LinkReferenceDefinition label="ref" destination="/uri" title=null @ 2:0+11
+example 536
+  Document
+    Paragraph @ 0:0+24
+      Text literal="[foo " @ 0:0+5
+      HtmlInline literal="<bar attr=\"][ref]\">" @ 0:5+19
+    LinkReferenceDefinition label="ref" destination="/uri" title=null @ 2:0+11
+example 537
+  Document
+    Paragraph @ 0:0+12
+      Text literal="[foo" @ 0:0+4
+      Code literal="][ref]" @ 0:4+8
+    LinkReferenceDefinition label="ref" destination="/uri" title=null @ 2:0+11
+example 538
+  Document
+    Paragraph @ 0:0+40
+      Text literal="[foo" @ 0:0+4
+      Link destination="https://example.com/?search=][ref]" title=null @ 0:4+36
+        Text literal="https://example.com/?search=][ref]" @ 0:5+34
+    LinkReferenceDefinition label="ref" destination="/uri" title=null @ 2:0+11
+example 539
+  Document
+    Paragraph @ 0:0+10
+      Link destination="/url" title="title" @ 0:0+10
+        Text literal="foo" @ 0:1+3
+    LinkReferenceDefinition label="bar" destination="/url" title="title" @ 2:0+19
+example 540
+  Document
+    Paragraph @ 0:0+5
+      Link destination="/url" title=null @ 0:0+5
+        Text literal="ẞ" @ 0:1+3
+    LinkReferenceDefinition label="SS" destination="/url" title=null @ 2:0+10
+example 541
+  Document
+    LinkReferenceDefinition label="Foo\nbar" destination="/url" title=null @ 0:0+4 1:0+12
+    Paragraph @ 3:0+14
+      Link destination="/url" title=null @ 3:0+14
+        Text literal="Baz" @ 3:1+3
+example 542
+  Document
+    Paragraph @ 0:0+11
+      Text literal="[foo] " @ 0:0+6
+      Link destination="/url" title="title" @ 0:6+5
+        Text literal="bar" @ 0:7+3
+    LinkReferenceDefinition label="bar" destination="/url" title="title" @ 2:0+19
+example 543
+  Document
+    Paragraph @ 0:0+5 1:0+5
+      Text literal="[foo]" @ 0:0+5
+      SoftLineBreak
+      Link destination="/url" title="title" @ 1:0+5
+        Text literal="bar" @ 1:1+3
+    LinkReferenceDefinition label="bar" destination="/url" title="title" @ 3:0+19
+example 544
+  Document
+    LinkReferenceDefinition label="foo" destination="/url1" title=null @ 0:0+12
+    LinkReferenceDefinition label="foo" destination="/url2" title=null @ 2:0+12
+    Paragraph @ 4:0+10
+      Link destination="/url1" title=null @ 4:0+10
+        Text literal="bar" @ 4:1+3
+example 545
+  Document
+    Paragraph @ 0:0+12
+      Text literal="[bar][foo!]" @ 0:0+12
+    LinkReferenceDefinition label="foo!" destination="/url" title=null @ 2:0+12
+example 546
+  Document
+    Paragraph @ 0:0+11
+      Text literal="[foo][ref[]" @ 0:0+11
+    Paragraph @ 2:0+12
+      Text literal="[ref[]: /uri" @ 2:0+12
+example 547
+  Document
+    Paragraph @ 0:0+15
+      Text literal="[foo][ref[bar]]" @ 0:0+15
+    Paragraph @ 2:0+16
+      Text literal="[ref[bar]]: /uri" @ 2:0+16
+example 548
+  Document
+    Paragraph @ 0:0+9
+      Text literal="[[[foo]]]" @ 0:0+9
+    Paragraph @ 2:0+15
+      Text literal="[[[foo]]]: /url" @ 2:0+15
+example 549
+  Document
+    Paragraph @ 0:0+12
+      Link destination="/uri" title=null @ 0:0+12
+        Text literal="foo" @ 0:1+3
+    LinkReferenceDefinition label="ref\\[" destination="/uri" title=null @ 2:0+13
+example 550
+  Document
+    LinkReferenceDefinition label="bar\\\\" destination="/uri" title=null @ 0:0+13
+    Paragraph @ 2:0+7
+      Link destination="/uri" title=null @ 2:0+7
+        Text literal="bar\\" @ 2:1+5
+example 551
+  Document
+    Paragraph @ 0:0+2
+      Text literal="[]" @ 0:0+2
+    Paragraph @ 2:0+8
+      Text literal="[]: /uri" @ 2:0+8
+example 552
+  Document
+    Paragraph @ 0:0+1 1:0+2
+      Text literal="[" @ 0:0+1
+      SoftLineBreak
+      Text literal="]" @ 1:1+1
+    Paragraph @ 3:0+1 4:0+8
+      Text literal="[" @ 3:0+1
+      SoftLineBreak
+      Text literal="]: /uri" @ 4:1+7
+example 553
+  Document
+    Paragraph @ 0:0+7
+      Link destination="/url" title="title" @ 0:0+7
+        Text literal="foo" @ 0:1+3
+    LinkReferenceDefinition label="foo" destination="/url" title="title" @ 2:0+19
+example 554
+  Document
+    Paragraph @ 0:0+13
+      Link destination="/url" title="title" @ 0:0+13
+        Emphasis openingDelimiter="*" closingDelimiter="*" @ 0:1+5
+          Text literal="foo" @ 0:2+3
+        Text literal=" bar" @ 0:6+4
+    LinkReferenceDefinition label="*foo* bar" destination="/url" title="title" @ 2:0+25
+example 555
+  Document
+    Paragraph @ 0:0+7
+      Link destination="/url" title="title" @ 0:0+7
+        Text literal="Foo" @ 0:1+3
+    LinkReferenceDefinition label="foo" destination="/url" title="title" @ 2:0+19
+example 556
+  Document
+    Paragraph @ 0:0+6 1:0+2
+      Link destination="/url" title="title" @ 0:0+5
+        Text literal="foo" @ 0:1+3
+      Text literal="" @ 0:5+1
+      SoftLineBreak
+      Text literal="[]" @ 1:0+2
+    LinkReferenceDefinition label="foo" destination="/url" title="title" @ 3:0+19
+example 557
+  Document
+    Paragraph @ 0:0+5
+      Link destination="/url" title="title" @ 0:0+5
+        Text literal="foo" @ 0:1+3
+    LinkReferenceDefinition label="foo" destination="/url" title="title" @ 2:0+19
+example 558
+  Document
+    Paragraph @ 0:0+11
+      Link destination="/url" title="title" @ 0:0+11
+        Emphasis openingDelimiter="*" closingDelimiter="*" @ 0:1+5
+          Text literal="foo" @ 0:2+3
+        Text literal=" bar" @ 0:6+4
+    LinkReferenceDefinition label="*foo* bar" destination="/url" title="title" @ 2:0+25
+example 559
+  Document
+    Paragraph @ 0:0+13
+      Text literal="[" @ 0:0+1
+      Link destination="/url" title="title" @ 0:1+11
+        Emphasis openingDelimiter="*" closingDelimiter="*" @ 0:2+5
+          Text literal="foo" @ 0:3+3
+        Text literal=" bar" @ 0:7+4
+      Text literal="]" @ 0:12+1
+    LinkReferenceDefinition label="*foo* bar" destination="/url" title="title" @ 2:0+25
+example 560
+  Document
+    Paragraph @ 0:0+11
+      Text literal="[[bar " @ 0:0+6
+      Link destination="/url" title=null @ 0:6+5
+        Text literal="foo" @ 0:7+3
+    LinkReferenceDefinition label="foo" destination="/url" title=null @ 2:0+11
+example 561
+  Document
+    Paragraph @ 0:0+5
+      Link destination="/url" title="title" @ 0:0+5
+        Text literal="Foo" @ 0:1+3
+    LinkReferenceDefinition label="foo" destination="/url" title="title" @ 2:0+19
+example 562
+  Document
+    Paragraph @ 0:0+9
+      Link destination="/url" title=null @ 0:0+5
+        Text literal="foo" @ 0:1+3
+      Text literal=" bar" @ 0:5+4
+    LinkReferenceDefinition label="foo" destination="/url" title=null @ 2:0+11
+example 563
+  Document
+    Paragraph @ 0:0+6
+      Text literal="[foo]" @ 0:0+6
+    LinkReferenceDefinition label="foo" destination="/url" title="title" @ 2:0+19
+example 564
+  Document
+    LinkReferenceDefinition label="foo*" destination="/url" title=null @ 0:0+12
+    Paragraph @ 2:0+7
+      Text literal="*" @ 2:0+1
+      Link destination="/url" title=null @ 2:1+6
+        Text literal="foo*" @ 2:2+4
+example 565
+  Document
+    Paragraph @ 0:0+10
+      Link destination="/url2" title=null @ 0:0+10
+        Text literal="foo" @ 0:1+3
+    LinkReferenceDefinition label="foo" destination="/url1" title=null @ 2:0+12
+    LinkReferenceDefinition label="bar" destination="/url2" title=null @ 3:0+12
+example 566
+  Document
+    Paragraph @ 0:0+7
+      Link destination="/url1" title=null @ 0:0+7
+        Text literal="foo" @ 0:1+3
+    LinkReferenceDefinition label="foo" destination="/url1" title=null @ 2:0+12
+example 567
+  Document
+    Paragraph @ 0:0+7
+      Link destination="" title=null @ 0:0+7
+        Text literal="foo" @ 0:1+3
+    LinkReferenceDefinition label="foo" destination="/url1" title=null @ 2:0+12
+example 568
+  Document
+    Paragraph @ 0:0+17
+      Link destination="/url1" title=null @ 0:0+5
+        Text literal="foo" @ 0:1+3
+      Text literal="(not a link)" @ 0:5+12
+    LinkReferenceDefinition label="foo" destination="/url1" title=null @ 2:0+12
+example 569
+  Document
+    Paragraph @ 0:0+15
+      Text literal="[foo]" @ 0:0+5
+      Link destination="/url" title=null @ 0:5+10
+        Text literal="bar" @ 0:6+3
+    LinkReferenceDefinition label="baz" destination="/url" title=null @ 2:0+11
+example 570
+  Document
+    Paragraph @ 0:0+15
+      Link destination="/url2" title=null @ 0:0+10
+        Text literal="foo" @ 0:1+3
+      Link destination="/url1" title=null @ 0:10+5
+        Text literal="baz" @ 0:11+3
+    LinkReferenceDefinition label="baz" destination="/url1" title=null @ 2:0+12
+    LinkReferenceDefinition label="bar" destination="/url2" title=null @ 3:0+12
+example 571
+  Document
+    Paragraph @ 0:0+15
+      Text literal="[foo]" @ 0:0+5
+      Link destination="/url1" title=null @ 0:5+10
+        Text literal="bar" @ 0:6+3
+    LinkReferenceDefinition label="baz" destination="/url1" title=null @ 2:0+12
+    LinkReferenceDefinition label="foo" destination="/url2" title=null @ 3:0+12
+example 572
+  Document
+    Paragraph @ 0:0+20
+      Image destination="/url" title="title" @ 0:0+20
+        Text literal="foo" @ 0:2+3
+example 573
+  Document
+    Paragraph @ 0:0+12
+      Image destination="train.jpg" title="train & tracks" @ 0:0+12
+        Text literal="foo " @ 0:2+4
+        Emphasis openingDelimiter="*" closingDelimiter="*" @ 0:6+5
+          Text literal="bar" @ 0:7+3
+    LinkReferenceDefinition label="foo *bar*" destination="train.jpg" title="train & tracks" @ 2:0+39
+example 574
+  Document
+    Paragraph @ 0:0+26
+      Image destination="/url2" title=null @ 0:0+26
+        Text literal="foo " @ 0:2+4
+        Image destination="/url" title=null @ 0:6+12
+          Text literal="bar" @ 0:8+3
+example 575
+  Document
+    Paragraph @ 0:0+25
+      Image destination="/url2" title=null @ 0:0+25
+        Text literal="foo " @ 0:2+4
+        Link destination="/url" title=null @ 0:6+11
+          Text literal="bar" @ 0:7+3
+example 576
+  Document
+    Paragraph @ 0:0+14
+      Image destination="train.jpg" title="train & tracks" @ 0:0+14
+        Text literal="foo " @ 0:2+4
+        Emphasis openingDelimiter="*" closingDelimiter="*" @ 0:6+5
+          Text literal="bar" @ 0:7+3
+    LinkReferenceDefinition label="foo *bar*" destination="train.jpg" title="train & tracks" @ 2:0+39
+example 577
+  Document
+    Paragraph @ 0:0+20
+      Image destination="train.jpg" title="train & tracks" @ 0:0+20
+        Text literal="foo " @ 0:2+4
+        Emphasis openingDelimiter="*" closingDelimiter="*" @ 0:6+5
+          Text literal="bar" @ 0:7+3
+    LinkReferenceDefinition label="FOOBAR" destination="train.jpg" title="train & tracks" @ 2:0+36
+example 578
+  Document
+    Paragraph @ 0:0+17
+      Image destination="train.jpg" title=null @ 0:0+17
+        Text literal="foo" @ 0:2+3
+example 579
+  Document
+    Paragraph @ 0:0+45
+      Text literal="My " @ 0:0+3
+      Image destination="/path/to/train.jpg" title="title" @ 0:3+42
+        Text literal="foo bar" @ 0:5+7
+example 580
+  Document
+    Paragraph @ 0:0+13
+      Image destination="url" title=null @ 0:0+13
+        Text literal="foo" @ 0:2+3
+example 581
+  Document
+    Paragraph @ 0:0+9
+      Image destination="/url" title=null @ 0:0+9
+example 582
+  Document
+    Paragraph @ 0:0+11
+      Image destination="/url" title=null @ 0:0+11
+        Text literal="foo" @ 0:2+3
+    LinkReferenceDefinition label="bar" destination="/url" title=null @ 2:0+11
+example 583
+  Document
+    Paragraph @ 0:0+11
+      Image destination="/url" title=null @ 0:0+11
+        Text literal="foo" @ 0:2+3
+    LinkReferenceDefinition label="BAR" destination="/url" title=null @ 2:0+11
+example 584
+  Document
+    Paragraph @ 0:0+8
+      Image destination="/url" title="title" @ 0:0+8
+        Text literal="foo" @ 0:2+3
+    LinkReferenceDefinition label="foo" destination="/url" title="title" @ 2:0+19
+example 585
+  Document
+    Paragraph @ 0:0+14
+      Image destination="/url" title="title" @ 0:0+14
+        Emphasis openingDelimiter="*" closingDelimiter="*" @ 0:2+5
+          Text literal="foo" @ 0:3+3
+        Text literal=" bar" @ 0:7+4
+    LinkReferenceDefinition label="*foo* bar" destination="/url" title="title" @ 2:0+25
+example 586
+  Document
+    Paragraph @ 0:0+8
+      Image destination="/url" title="title" @ 0:0+8
+        Text literal="Foo" @ 0:2+3
+    LinkReferenceDefinition label="foo" destination="/url" title="title" @ 2:0+19
+example 587
+  Document
+    Paragraph @ 0:0+7 1:0+2
+      Image destination="/url" title="title" @ 0:0+6
+        Text literal="foo" @ 0:2+3
+      Text literal="" @ 0:6+1
+      SoftLineBreak
+      Text literal="[]" @ 1:0+2
+    LinkReferenceDefinition label="foo" destination="/url" title="title" @ 3:0+19
+example 588
+  Document
+    Paragraph @ 0:0+6
+      Image destination="/url" title="title" @ 0:0+6
+        Text literal="foo" @ 0:2+3
+    LinkReferenceDefinition label="foo" destination="/url" title="title" @ 2:0+19
+example 589
+  Document
+    Paragraph @ 0:0+12
+      Image destination="/url" title="title" @ 0:0+12
+        Emphasis openingDelimiter="*" closingDelimiter="*" @ 0:2+5
+          Text literal="foo" @ 0:3+3
+        Text literal=" bar" @ 0:7+4
+    LinkReferenceDefinition label="*foo* bar" destination="/url" title="title" @ 2:0+25
+example 590
+  Document
+    Paragraph @ 0:0+8
+      Text literal="![[foo]]" @ 0:0+8
+    Paragraph @ 2:0+21
+      Text literal="[[foo]]: /url \"title\"" @ 2:0+21
+example 591
+  Document
+    Paragraph @ 0:0+6
+      Image destination="/url" title="title" @ 0:0+6
+        Text literal="Foo" @ 0:2+3
+    LinkReferenceDefinition label="foo" destination="/url" title="title" @ 2:0+19
+example 592
+  Document
+    Paragraph @ 0:0+7
+      Text literal="![foo]" @ 0:0+7
+    LinkReferenceDefinition label="foo" destination="/url" title="title" @ 2:0+19
+example 593
+  Document
+    Paragraph @ 0:0+7
+      Text literal="!" @ 0:0+2
+      Link destination="/url" title="title" @ 0:2+5
+        Text literal="foo" @ 0:3+3
+    LinkReferenceDefinition label="foo" destination="/url" title="title" @ 2:0+19
+example 594
+  Document
+    Paragraph @ 0:0+20
+      Link destination="http://foo.bar.baz" title=null @ 0:0+20
+        Text literal="http://foo.bar.baz" @ 0:1+18
+example 595
+  Document
+    Paragraph @ 0:0+48
+      Link destination="https://foo.bar.baz/test?q=hello&id=22&boolean" title=null @ 0:0+48
+        Text literal="https://foo.bar.baz/test?q=hello&id=22&boolean" @ 0:1+46
+example 596
+  Document
+    Paragraph @ 0:0+24
+      Link destination="irc://foo.bar:2233/baz" title=null @ 0:0+24
+        Text literal="irc://foo.bar:2233/baz" @ 0:1+22
+example 597
+  Document
+    Paragraph @ 0:0+20
+      Link destination="MAILTO:FOO@BAR.BAZ" title=null @ 0:0+20
+        Text literal="MAILTO:FOO@BAR.BAZ" @ 0:1+18
+example 598
+  Document
+    Paragraph @ 0:0+9
+      Link destination="a+b+c:d" title=null @ 0:0+9
+        Text literal="a+b+c:d" @ 0:1+7
+example 599
+  Document
+    Paragraph @ 0:0+26
+      Link destination="made-up-scheme://foo,bar" title=null @ 0:0+26
+        Text literal="made-up-scheme://foo,bar" @ 0:1+24
+example 600
+  Document
+    Paragraph @ 0:0+13
+      Link destination="https://../" title=null @ 0:0+13
+        Text literal="https://../" @ 0:1+11
+example 601
+  Document
+    Paragraph @ 0:0+20
+      Link destination="localhost:5001/foo" title=null @ 0:0+20
+        Text literal="localhost:5001/foo" @ 0:1+18
+example 602
+  Document
+    Paragraph @ 0:0+25
+      Text literal="<https://foo.bar/baz bim>" @ 0:0+25
+example 603
+  Document
+    Paragraph @ 0:0+25
+      Link destination="https://example.com/\\[\\" title=null @ 0:0+25
+        Text literal="https://example.com/\\[\\" @ 0:1+23
+example 604
+  Document
+    Paragraph @ 0:0+21
+      Link destination="mailto:foo@bar.example.com" title=null @ 0:0+21
+        Text literal="foo@bar.example.com" @ 0:1+19
+example 605
+  Document
+    Paragraph @ 0:0+30
+      Link destination="mailto:foo+special@Bar.baz-bar0.com" title=null @ 0:0+30
+        Text literal="foo+special@Bar.baz-bar0.com" @ 0:1+28
+example 606
+  Document
+    Paragraph @ 0:0+23
+      Text literal="<foo+@bar.example.com>" @ 0:0+23
+example 607
+  Document
+    Paragraph @ 0:0+2
+      Text literal="<>" @ 0:0+2
+example 608
+  Document
+    Paragraph @ 0:0+19
+      Text literal="< https://foo.bar >" @ 0:0+19
+example 609
+  Document
+    Paragraph @ 0:0+7
+      Text literal="<m:abc>" @ 0:0+7
+example 610
+  Document
+    Paragraph @ 0:0+13
+      Text literal="<foo.bar.baz>" @ 0:0+13
+example 611
+  Document
+    Paragraph @ 0:0+19
+      Text literal="https://example.com" @ 0:0+19
+example 612
+  Document
+    Paragraph @ 0:0+19
+      Text literal="foo@bar.example.com" @ 0:0+19
+example 613
+  Document
+    Paragraph @ 0:0+13
+      HtmlInline literal="<a>" @ 0:0+3
+      HtmlInline literal="<bab>" @ 0:3+5
+      HtmlInline literal="<c2c>" @ 0:8+5
+example 614
+  Document
+    Paragraph @ 0:0+9
+      HtmlInline literal="<a/>" @ 0:0+4
+      HtmlInline literal="<b2/>" @ 0:4+5
+example 615
+  Document
+    Paragraph @ 0:0+9 1:0+12
+      HtmlInline literal="<a  />" @ 0:0+6
+      HtmlInline literal="<b2\ndata=\"foo\" >" @ 0:6+3 1:0+12
+example 616
+  Document
+    Paragraph @ 0:0+35 1:0+27
+      HtmlInline literal="<a foo=\"bar\" bam = 'baz <em>\"</em>'\n_boolean zoop:33=zoop:33 />" @ 0:0+35 1:0+27
+example 617
+  Document
+    Paragraph @ 0:0+38
+      Text literal="Foo " @ 0:0+4
+      HtmlInline literal="<responsive-image src=\"foo.jpg\" />" @ 0:4+34
+example 618
+  Document
+    Paragraph @ 0:0+9
+      Text literal="<33> <__>" @ 0:0+9
+example 619
+  Document
+    Paragraph @ 0:0+15
+      Text literal="<a h*#ref=\"hi\">" @ 0:0+15
+example 620
+  Document
+    Paragraph @ 0:0+26
+      Text literal="<a href=\"hi'> <a href=hi'>" @ 0:0+26
+example 621
+  Document
+    Paragraph @ 0:0+5 1:0+11 2:0+12 3:0+10
+      Text literal="< a><" @ 0:0+5
+      SoftLineBreak
+      Text literal="foo><bar/ >" @ 1:0+11
+      SoftLineBreak
+      Text literal="<foo bar=baz" @ 2:0+12
+      SoftLineBreak
+      Text literal="bim!bop />" @ 3:0+10
+example 622
+  Document
+    Paragraph @ 0:0+25
+      Text literal="<a href='bar'title=title>" @ 0:0+25
+example 623
+  Document
+    Paragraph @ 0:0+11
+      HtmlInline literal="</a>" @ 0:0+4
+      HtmlInline literal="</foo >" @ 0:4+7
+example 624
+  Document
+    Paragraph @ 0:0+15
+      Text literal="</a href=\"foo\">" @ 0:0+15
+example 625
+  Document
+    Paragraph @ 0:0+21 1:0+26
+      Text literal="foo " @ 0:0+4
+      HtmlInline literal="<!-- this is a --\ncomment - with hyphens -->" @ 0:4+17 1:0+26
+example 626
+  Document
+    Paragraph @ 0:0+17
+      Text literal="foo " @ 0:0+4
+      HtmlInline literal="<!-->" @ 0:4+5
+      Text literal=" foo -->" @ 0:9+8
+    Paragraph @ 2:0+18
+      Text literal="foo " @ 2:0+4
+      HtmlInline literal="<!--->" @ 2:4+6
+      Text literal=" foo -->" @ 2:10+8
+example 627
+  Document
+    Paragraph @ 0:0+21
+      Text literal="foo " @ 0:0+4
+      HtmlInline literal="<?php echo $a; ?>" @ 0:4+17
+example 628
+  Document
+    Paragraph @ 0:0+23
+      Text literal="foo " @ 0:0+4
+      HtmlInline literal="<!ELEMENT br EMPTY>" @ 0:4+19
+example 629
+  Document
+    Paragraph @ 0:0+19
+      Text literal="foo " @ 0:0+4
+      HtmlInline literal="<![CDATA[>&<]]>" @ 0:4+15
+example 630
+  Document
+    Paragraph @ 0:0+21
+      Text literal="foo " @ 0:0+4
+      HtmlInline literal="<a href=\"&ouml;\">" @ 0:4+17
+example 631
+  Document
+    Paragraph @ 0:0+17
+      Text literal="foo " @ 0:0+4
+      HtmlInline literal="<a href=\"\\*\">" @ 0:4+13
+example 632
+  Document
+    Paragraph @ 0:0+13
+      Text literal="<a href=\"\"\">" @ 0:0+13
+example 633
+  Document
+    Paragraph @ 0:0+5 1:0+3
+      Text literal="foo" @ 0:0+5
+      HardLineBreak
+      Text literal="baz" @ 1:0+3
+example 634
+  Document
+    Paragraph @ 0:0+4 1:0+3
+      Text literal="foo" @ 0:0+3
+      HardLineBreak @ 0:3+1
+      Text literal="baz" @ 1:0+3
+example 635
+  Document
+    Paragraph @ 0:0+10 1:0+3
+      Text literal="foo" @ 0:0+10
+      HardLineBreak
+      Text literal="baz" @ 1:0+3
+example 636
+  Document
+    Paragraph @ 0:0+5 1:0+8
+      Text literal="foo" @ 0:0+5
+      HardLineBreak
+      Text literal="bar" @ 1:5+3
+example 637
+  Document
+    Paragraph @ 0:0+4 1:0+8
+      Text literal="foo" @ 0:0+3
+      HardLineBreak @ 0:3+1
+      Text literal="bar" @ 1:5+3
+example 638
+  Document
+    Paragraph @ 0:0+6 1:0+4
+      Emphasis openingDelimiter="*" closingDelimiter="*" @ 0:0+6 1:0+4
+        Text literal="foo" @ 0:1+5
+        HardLineBreak
+        Text literal="bar" @ 1:0+3
+example 639
+  Document
+    Paragraph @ 0:0+5 1:0+4
+      Emphasis openingDelimiter="*" closingDelimiter="*" @ 0:0+5 1:0+4
+        Text literal="foo" @ 0:1+3
+        HardLineBreak @ 0:4+1
+        Text literal="bar" @ 1:0+3
+example 640
+  Document
+    Paragraph @ 0:0+7 1:0+5
+      Code literal="code   span" @ 0:0+7 1:0+5
+example 641
+  Document
+    Paragraph @ 0:0+6 1:0+5
+      Code literal="code\\ span" @ 0:0+6 1:0+5
+example 642
+  Document
+    Paragraph @ 0:0+14 1:0+5
+      HtmlInline literal="<a href=\"foo  \nbar\">" @ 0:0+14 1:0+5
+example 643
+  Document
+    Paragraph @ 0:0+13 1:0+5
+      HtmlInline literal="<a href=\"foo\\\nbar\">" @ 0:0+13 1:0+5
+example 644
+  Document
+    Paragraph @ 0:0+4
+      Text literal="foo\\" @ 0:0+4
+example 645
+  Document
+    Paragraph @ 0:0+5
+      Text literal="foo" @ 0:0+5
+example 646
+  Document
+    Heading level=3 @ 0:0+8
+      Text literal="foo\\" @ 0:4+4
+example 647
+  Document
+    Heading level=3 @ 0:0+9
+      Text literal="foo" @ 0:4+3
+example 648
+  Document
+    Paragraph @ 0:0+3 1:0+3
+      Text literal="foo" @ 0:0+3
+      SoftLineBreak
+      Text literal="baz" @ 1:0+3
+example 649
+  Document
+    Paragraph @ 0:0+4 1:0+4
+      Text literal="foo" @ 0:0+4
+      SoftLineBreak
+      Text literal="baz" @ 1:1+3
+example 650
+  Document
+    Paragraph @ 0:0+15
+      Text literal="hello $.;'there" @ 0:0+15
+example 651
+  Document
+    Paragraph @ 0:0+13
+      Text literal="Foo χρῆν" @ 0:0+13
+example 652
+  Document
+    Paragraph @ 0:0+19
+      Text literal="Multiple     spaces" @ 0:0+19

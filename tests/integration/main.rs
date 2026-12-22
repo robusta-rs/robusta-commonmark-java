@@ -1,0 +1,22 @@
+mod common;
+
+mod abstract_visitor_test;
+mod delimited_test;
+mod delimiter_processor_test;
+mod fenced_code_block_parser_test;
+mod heading_parser_test;
+mod html_inline_parser_test;
+mod link_reference_definition_node_test;
+mod list_block_parser_test;
+mod list_tight_loose_test;
+mod parser_test;
+mod pathological_test;
+mod regression_test;
+mod source_line_test;
+mod source_spans_test;
+mod spec_core_test;
+mod spec_cr_lf_core_test;
+mod special_input_test;
+mod thematic_break_parser_test;
+mod tree_dump_test;
+mod usage_example_test;

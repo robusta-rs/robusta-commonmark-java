@@ -1,0 +1,623 @@
+use std::{io, iter, rc::Rc, sync::Arc};
+
+use crate::{
+    Arena,
+    node::{Node, SourceSpan},
+    parser::{
+        IncludeSourceSpans, InlineParserFactory, SourceLine, SourceLines,
+        block::{BlockParser, BlockParserFactory, MatchedBlockParser, ParserState},
+        delimiter::DelimiterProcessor,
+    },
+    text::Characters,
+};
+
+use super::{
+    block_quote_parser, block_start_impl::BlockStartImpl,
+    document_block_parser::DocumentBlockParser, fenced_code_block_parser, heading_parser,
+    html_block_parser, indented_code_block_parser,
+    inline_parser_context_impl::InlineParserContextImpl,
+    link_reference_definitions::LinkReferenceDefinitions, list_block_parser,
+    paragraph_parser::ParagraphParser, thematic_break_parser, util::parsing::Parsing,
+};
+
+/// A core block that the parser recognizes.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub enum BlockType {
+    /// [`BlockQuote`](crate::node::BlockQuote) (`>`)
+    BlockQuote,
+    /// [`Heading`](crate::node::Heading) (`#`)
+    Heading,
+    /// [`FencedCodeBlock`](crate::node::FencedCodeBlock) (```` ``` ````)
+    FencedCodeBlock,
+    /// [`HtmlBlock`](crate::node::HtmlBlock) (`<html></html>`)
+    HtmlBlock,
+    /// [`ThematicBreak`](crate::node::ThematicBreak) (Horizontal Rule) (`---`)
+    ThematicBreak,
+    /// [`ListBlock`](crate::node::ListBlock) (Ordered / Unordered List) (`1. / *`)
+    ListBlock,
+    /// [`IndentedCodeBlock`](crate::node::IndentedCodeBlock)
+    IndentedCodeBlock,
+}
+
+const CORE_FACTORY_TYPES: [BlockType; 7] = [
+    BlockType::BlockQuote,
+    BlockType::Heading,
+    BlockType::FencedCodeBlock,
+    BlockType::HtmlBlock,
+    BlockType::ThematicBreak,
+    BlockType::ListBlock,
+    BlockType::IndentedCodeBlock,
+];
+
+fn core_factory(block_type: BlockType) -> Box<dyn BlockParserFactory> {
+    match block_type {
+        BlockType::BlockQuote => Box::new(block_quote_parser::Factory),
+        BlockType::Heading => Box::new(heading_parser::Factory),
+        BlockType::FencedCodeBlock => Box::new(fenced_code_block_parser::Factory),
+        BlockType::HtmlBlock => Box::new(html_block_parser::Factory),
+        BlockType::ThematicBreak => Box::new(thematic_break_parser::Factory),
+        BlockType::ListBlock => Box::new(list_block_parser::Factory),
+        BlockType::IndentedCodeBlock => Box::new(indented_code_block_parser::Factory),
+    }
+}
+
+pub struct DocumentParser<'a, 'p> {
+    arena: &'a Arena<'a>,
+
+    line: SourceLine<'a>,
+
+    /// Line index (0-based), or `usize::MAX` before the first line
+    line_index: usize,
+
+    /// current index (offset) in input line (0-based)
+    index: usize,
+
+    /// current column of input line (tab causes column to go to next 4-space tab stop) (0-based)
+    column: usize,
+
+    /// if the current column is within a tab character (partially consumed tab)
+    column_is_in_tab: bool,
+
+    next_non_space: usize,
+    next_non_space_column: usize,
+    indent: usize,
+    blank: bool,
+
+    block_parser_factories: &'p [Box<dyn BlockParserFactory>],
+    inline_parser_factory: &'p dyn InlineParserFactory,
+    delimiter_processors: &'p [Arc<dyn DelimiterProcessor>],
+    include_source_spans: IncludeSourceSpans,
+    document_block_parser: Rc<DocumentBlockParser<'a>>,
+    definitions: LinkReferenceDefinitions<'a>,
+
+    open_block_parsers: Vec<OpenBlockParser<'a>>,
+    all_block_parsers: Vec<Rc<dyn BlockParser<'a> + 'a>>,
+
+    /// Line and column of each `\u{FFFD}` that replaces a `\0`
+    replaced_nulls: Vec<(usize, usize)>,
+}
+
+impl<'a, 'p> DocumentParser<'a, 'p> {
+    pub fn new(
+        arena: &'a Arena<'a>,
+        block_parser_factories: &'p [Box<dyn BlockParserFactory>],
+        inline_parser_factory: &'p dyn InlineParserFactory,
+        delimiter_processors: &'p [Arc<dyn DelimiterProcessor>],
+        include_source_spans: IncludeSourceSpans,
+    ) -> Self {
+        let document_block_parser = Rc::new(DocumentBlockParser::new(arena));
+        let mut parser = Self {
+            arena,
+            line: SourceLine::of("", None),
+            line_index: usize::MAX,
+            index: 0,
+            column: 0,
+            column_is_in_tab: false,
+            next_non_space: 0,
+            next_non_space_column: 0,
+            indent: 0,
+            blank: false,
+            block_parser_factories,
+            inline_parser_factory,
+            delimiter_processors,
+            include_source_spans,
+            document_block_parser: Rc::clone(&document_block_parser),
+            definitions: LinkReferenceDefinitions::default(),
+            open_block_parsers: Vec::new(),
+            all_block_parsers: Vec::new(),
+            replaced_nulls: Vec::new(),
+        };
+        parser.activate_block_parser(OpenBlockParser::new(document_block_parser, 0));
+        parser
+    }
+
+    pub fn get_default_block_parser_types() -> &'static [BlockType] {
+        &CORE_FACTORY_TYPES
+    }
+
+    pub fn calculate_block_parser_factories(
+        custom_block_parser_factories: Vec<Box<dyn BlockParserFactory>>,
+        enabled_block_types: &[BlockType],
+    ) -> Vec<Box<dyn BlockParserFactory>> {
+        // By having the custom factories come first, extensions are able to change behavior of core syntax.
+        let mut list = custom_block_parser_factories;
+        list.extend(enabled_block_types.iter().map(|block_type| core_factory(*block_type)));
+        list
+    }
+
+    /// The main parsing function. Returns a parsed document AST.
+    pub fn parse(mut self, input: &'a str) -> &'a Node<'a> {
+        let mut line_start = 0;
+        while let Some(line_break) = Characters::find_line_break(input, line_start) {
+            self.parse_line(&input[line_start..line_break]);
+            line_start = if input[line_break..].starts_with("\r\n") {
+                line_break + 2
+            } else {
+                line_break + 1
+            };
+        }
+        if line_start < input.len() {
+            self.parse_line(&input[line_start..]);
+        }
+
+        self.finalize_and_process()
+    }
+
+    pub fn parse_reader<R: io::Read>(self, input: R) -> io::Result<&'a Node<'a>> {
+        let input = io::read_to_string(input)?;
+        let input = self.arena.alloc_str(input);
+        Ok(self.parse(input))
+    }
+
+    /// Analyze a line of text and update the document appropriately. We parse markdown text by calling this on each
+    /// line of input, then finalizing the document.
+    fn parse_line(&mut self, ln: &'a str) {
+        self.set_line(ln);
+
+        // For each containing block, try to parse the associated line start.
+        // The document will always match, so we can skip the first block parser and start at 1 matches
+        let mut matches = 1;
+        for i in 1..self.open_block_parsers.len() {
+            let block_parser = Rc::clone(&self.open_block_parsers[i].block_parser);
+            self.find_next_non_space();
+
+            let Some(result) = block_parser.try_continue(&*self) else {
+                break;
+            };
+            let block_continue = result.0;
+            self.open_block_parsers[i].source_index = self.index;
+            if block_continue.is_finalize() {
+                self.add_source_spans();
+                self.close_block_parsers(self.open_block_parsers.len() - i);
+                return;
+            }
+            if let Some(new_index) = block_continue.get_new_index() {
+                self.set_new_index(new_index);
+            } else if let Some(new_column) = block_continue.get_new_column() {
+                self.set_new_column(new_column);
+            }
+            matches += 1;
+        }
+
+        let mut unmatched_blocks = self.open_block_parsers.len() - matches;
+        let mut block_parser = Rc::clone(&self.open_block_parsers[matches - 1].block_parser);
+        let mut started_new_block = false;
+
+        let mut last_index = self.index;
+
+        // Unless last matched container is a code block, try new container starts,
+        // adding children to the last matched container:
+        let mut try_block_starts =
+            block_parser.get_block().as_paragraph().is_some() || block_parser.is_container();
+        while try_block_starts {
+            last_index = self.index;
+            self.find_next_non_space();
+
+            // this is a little performance optimization:
+            if self.blank
+                || (self.indent < Parsing::CODE_BLOCK_INDENT
+                    && Characters::is_letter(self.line.get_content(), self.next_non_space))
+            {
+                self.set_new_index(self.next_non_space);
+                break;
+            }
+
+            let Some(block_start) = self.find_block_start(&*block_parser) else {
+                self.set_new_index(self.next_non_space);
+                break;
+            };
+
+            started_new_block = true;
+            let source_index = self.index;
+
+            // We're starting a new block. If we have any previous blocks that need to be closed, we need to do it now.
+            if unmatched_blocks > 0 {
+                self.close_block_parsers(unmatched_blocks);
+                unmatched_blocks = 0;
+            }
+
+            if let Some(new_index) = block_start.get_new_index() {
+                self.set_new_index(new_index);
+            } else if let Some(new_column) = block_start.get_new_column() {
+                self.set_new_column(new_column);
+            }
+
+            let mut replaced_source_spans = None;
+            if block_start.is_replace_active_block_parser() {
+                let replaced_block = self.prepare_active_block_parser_for_replacement();
+                replaced_source_spans = Some(replaced_block.get_source_spans().to_vec());
+            }
+
+            for new_block_parser in block_start.get_block_parsers() {
+                self.add_child(OpenBlockParser::new(Rc::clone(&new_block_parser), source_index));
+                if let Some(replaced_source_spans) = &replaced_source_spans {
+                    new_block_parser.get_block().set_source_spans(replaced_source_spans.clone());
+                }
+                try_block_starts = new_block_parser.is_container();
+                block_parser = new_block_parser;
+            }
+        }
+
+        // What remains at the offset is a text line. Add the text to the
+        // appropriate block.
+
+        // First check for a lazy paragraph continuation:
+        if !started_new_block
+            && !self.blank
+            && self.get_active_block_parser().can_have_lazy_continuation_lines()
+        {
+            if let Some(open_block_parser) = self.open_block_parsers.last_mut() {
+                open_block_parser.source_index = last_index;
+            }
+            // lazy paragraph continuation
+            self.add_line();
+        } else {
+            // finalize any blocks not matched
+            if unmatched_blocks > 0 {
+                self.close_block_parsers(unmatched_blocks);
+            }
+
+            if !block_parser.is_container() {
+                self.add_line();
+            } else if !self.blank {
+                // create paragraph container for line
+                let paragraph_parser = Rc::new(ParagraphParser::new(self.arena));
+                self.add_child(OpenBlockParser::new(paragraph_parser, last_index));
+                self.add_line();
+            } else {
+                // This can happen for a list item like this:
+                // ```
+                // *
+                // list item
+                // ```
+                //
+                // The first line does not start a paragraph yet, but we still want to record source positions.
+                self.add_source_spans();
+            }
+        }
+    }
+
+    fn set_line(&mut self, ln: &'a str) {
+        self.line_index = self.line_index.wrapping_add(1);
+        self.index = 0;
+        self.column = 0;
+        self.column_is_in_tab = false;
+
+        let line_content = self.prepare_line(ln);
+        let source_span = (self.include_source_spans != IncludeSourceSpans::None)
+            .then(|| SourceSpan::of(self.line_index, 0, line_content.len() as isize));
+        self.line = SourceLine::of(line_content, source_span);
+    }
+
+    fn find_next_non_space(&mut self) {
+        let mut i = self.index;
+        let mut cols = self.column;
+
+        self.blank = true;
+        for b in &self.line.get_content().as_bytes()[self.index..] {
+            match b {
+                b' ' => cols += 1,
+                b'\t' => cols += Parsing::columns_to_next_tab_stop(cols),
+                _ => {
+                    self.blank = false;
+                    break;
+                }
+            }
+            i += 1;
+        }
+
+        self.next_non_space = i;
+        self.next_non_space_column = cols;
+        self.indent = self.next_non_space_column - self.column;
+    }
+
+    fn set_new_index(&mut self, new_index: usize) {
+        if new_index >= self.next_non_space {
+            // We can start from here, no need to calculate tab stops again
+            self.index = self.next_non_space;
+            self.column = self.next_non_space_column;
+        }
+        let length = self.line.get_content().len();
+        while self.index < new_index && self.index != length {
+            self.advance();
+        }
+        // If we're going to an index as opposed to a column, we're never within a tab
+        self.column_is_in_tab = false;
+    }
+
+    fn set_new_column(&mut self, new_column: usize) {
+        if new_column >= self.next_non_space_column {
+            // We can start from here, no need to calculate tab stops again
+            self.index = self.next_non_space;
+            self.column = self.next_non_space_column;
+        }
+        let length = self.line.get_content().len();
+        while self.column < new_column && self.index != length {
+            self.advance();
+        }
+        if self.column > new_column {
+            // Last character was a tab and we overshot our target
+            self.index -= 1;
+            self.column = new_column;
+            self.column_is_in_tab = true;
+        } else {
+            self.column_is_in_tab = false;
+        }
+    }
+
+    fn advance(&mut self) {
+        let Some(c) = self.line.get_content()[self.index..].chars().next() else {
+            return;
+        };
+        self.index += c.len_utf8();
+        if c == '\t' {
+            self.column += Parsing::columns_to_next_tab_stop(self.column);
+        } else {
+            // Java counts UTF-16 code units
+            self.column += c.len_utf16();
+        }
+    }
+
+    /// Add line content to the active block parser. We assume it can accept lines -- that check should be done before
+    /// calling this.
+    fn add_line(&mut self) {
+        let content = if self.column_is_in_tab {
+            // Our column is in a partially consumed tab. Expand the remaining columns (to the next tab stop) to spaces.
+            let after_tab = self.index + 1;
+            let rest = &self.line.get_content()[after_tab..];
+            let spaces = Parsing::columns_to_next_tab_stop(self.column);
+            self.arena.alloc_str(format!("{:spaces$}{rest}", ""))
+        } else {
+            &self.line.get_content()[self.index..]
+        };
+        // Note that if we're in a partially-consumed tab, the length here corresponds to the content but not to the
+        // actual source length. That sounds like a problem, but I haven't found a test case where it matters (yet).
+        let source_span = (self.include_source_spans == IncludeSourceSpans::BlocksAndInlines)
+            .then(|| SourceSpan::of(self.line_index, self.index, content.len() as isize));
+        self.get_active_block_parser().add_line(SourceLine::of(content, source_span));
+        self.add_source_spans();
+    }
+
+    fn add_source_spans(&self) {
+        if self.include_source_spans != IncludeSourceSpans::None {
+            // Don't add source spans for Document itself (it would get the whole source text)
+            for open_block_parser in &self.open_block_parsers[1..] {
+                let block_index = open_block_parser.source_index;
+                let length = self.line.get_content().len() as isize - block_index as isize;
+                if length != 0 {
+                    let source_span = SourceSpan::of(self.line_index, block_index, length);
+                    open_block_parser.block_parser.add_source_span(source_span);
+                }
+            }
+        }
+    }
+
+    fn find_block_start(&self, block_parser: &dyn BlockParser<'a>) -> Option<BlockStartImpl<'a>> {
+        let matched_block_parser = MatchedBlockParserImpl { matched_block_parser: block_parser };
+        self.block_parser_factories
+            .iter()
+            .find_map(|block_parser_factory| {
+                block_parser_factory.try_start(self, &matched_block_parser)
+            })
+            .map(|result| result.0)
+    }
+
+    /// Finalize a block. Close it and do any necessary postprocessing, e.g. setting the content of blocks and
+    /// collecting link reference definitions from paragraphs.
+    fn finalize(&mut self, block_parser: &dyn BlockParser<'a>) {
+        if let Some(paragraph_parser) = block_parser.as_paragraph_parser() {
+            self.add_definitions_from(paragraph_parser);
+        }
+
+        block_parser.close_block();
+    }
+
+    fn add_definitions_from(&mut self, paragraph_parser: &ParagraphParser<'a>) {
+        for definition in paragraph_parser.get_definitions() {
+            // Add nodes into document before paragraph.
+            BlockParser::get_block(paragraph_parser).insert_before(definition);
+
+            self.definitions.add(definition);
+        }
+    }
+
+    /// Walk through a block & children recursively, parsing string content into inline content where appropriate.
+    fn process_inlines(&self) {
+        let context =
+            InlineParserContextImpl::new(self.arena, self.delimiter_processors, &self.definitions);
+        let mut inline_parser = self.inline_parser_factory.create(&context);
+
+        for block_parser in &self.all_block_parsers {
+            block_parser.parse_inlines(&mut *inline_parser);
+        }
+    }
+
+    /// Add block of type tag as a child of the tip. If the tip can't accept children, close and finalize it and try
+    /// its parent, and so on until we find a block that can accept children.
+    fn add_child(&mut self, open_block_parser: OpenBlockParser<'a>) {
+        let block = open_block_parser.block_parser.get_block();
+        while !self.get_active_block_parser().can_contain(block) {
+            self.close_block_parsers(1);
+        }
+
+        self.get_active_block_parser().get_block().append_child(block);
+        self.activate_block_parser(open_block_parser);
+    }
+
+    fn activate_block_parser(&mut self, open_block_parser: OpenBlockParser<'a>) {
+        self.open_block_parsers.push(open_block_parser);
+    }
+
+    fn deactivate_block_parser(&mut self) -> OpenBlockParser<'a> {
+        self.open_block_parsers.pop().expect("the document's block parser is open until the end")
+    }
+
+    fn prepare_active_block_parser_for_replacement(&mut self) -> &'a Node<'a> {
+        // Note that we don't want to parse inlines, as it's getting replaced.
+        let old = self.deactivate_block_parser().block_parser;
+        if let Some(paragraph_parser) = old.as_paragraph_parser() {
+            // Collect any link reference definitions. Note that replacing the active block parser is done after a
+            // block parser got the current paragraph content using MatchedBlockParser#getContentString. In case the
+            // paragraph started with link reference definitions, we parse and strip them before the block parser gets
+            // the content. We want to keep them.
+            // If no replacement happens, we collect the definitions as part of finalizing paragraph blocks.
+            self.add_definitions_from(paragraph_parser);
+        }
+
+        // Do this so that source positions are calculated, which we will carry over to the replacing block.
+        old.close_block();
+        old.get_block().unlink();
+        old.get_block()
+    }
+
+    fn finalize_and_process(mut self) -> &'a Node<'a> {
+        self.close_block_parsers(self.open_block_parsers.len());
+        self.process_inlines();
+        let document = BlockParser::get_block(&*self.document_block_parser);
+        if !self.replaced_nulls.is_empty() {
+            self.restore_source_spans(document);
+        }
+        document
+    }
+
+    fn close_block_parsers(&mut self, count: usize) {
+        for _ in 0..count {
+            let block_parser = self.deactivate_block_parser().block_parser;
+            self.finalize(&*block_parser);
+            // Remember for inline parsing. Note that a lot of blocks don't need inline parsing. We could have a
+            // separate interface (e.g. BlockParserWithInlines) so that we only have to remember those that actually
+            // have inlines to parse.
+            self.all_block_parsers.push(block_parser);
+        }
+    }
+
+    /// Prepares the input line replacing `\0`
+    fn prepare_line(&mut self, line: &'a str) -> &'a str {
+        // Avoid building a new string in the majority of cases (no \0)
+        if !line.contains('\0') {
+            return line;
+        }
+
+        let growth = '\u{FFFD}'.len_utf8() - '\0'.len_utf8();
+        for (i, (index, _)) in line.match_indices('\0').enumerate() {
+            self.replaced_nulls.push((self.line_index, index + i * growth));
+        }
+        self.arena.alloc_str(line.replace('\0', "\u{FFFD}"))
+    }
+
+    /// Makes the source spans count each replaced `\0` as the one byte it is in the input. In Java, the replacement is
+    /// as long as the `\0`.
+    fn restore_source_spans(&self, document: &'a Node<'a>) {
+        let growth = '\u{FFFD}'.len_utf8() - '\0'.len_utf8();
+        // The list is in document order
+        let nulls_before =
+            |position: (usize, usize)| self.replaced_nulls.partition_point(|null| *null < position);
+        let restore = |line_index: usize, column_index: usize| {
+            let nulls = nulls_before((line_index, column_index)) - nulls_before((line_index, 0));
+            // A block's column on a lazy continuation line is from an earlier line, so it can be inside a replacement
+            column_index.saturating_sub(growth * nulls)
+        };
+
+        // Not recursive, because the depth of nested blocks has no limit
+        let mut next = Some(document);
+        while let Some(node) = next {
+            let mut source_spans = node.get_source_spans().to_vec();
+            for source_span in &mut source_spans {
+                let line_index = source_span.get_line_index();
+                let start = restore(line_index, source_span.get_column_index());
+                let end = restore(
+                    line_index,
+                    source_span.get_column_index().saturating_add_signed(source_span.get_length()),
+                );
+                *source_span = SourceSpan::of(line_index, start, end as isize - start as isize);
+            }
+            node.set_source_spans(source_spans);
+
+            next = node.get_first_child().or_else(|| {
+                iter::successors(next, |node| node.get_parent()).find_map(Node::get_next)
+            });
+        }
+    }
+}
+
+impl<'a> ParserState<'a> for DocumentParser<'a, '_> {
+    fn arena(&self) -> &'a Arena<'a> {
+        self.arena
+    }
+
+    fn get_line(&self) -> SourceLine<'a> {
+        self.line
+    }
+
+    fn get_index(&self) -> usize {
+        self.index
+    }
+
+    fn get_next_non_space_index(&self) -> usize {
+        self.next_non_space
+    }
+
+    fn get_column(&self) -> usize {
+        self.column
+    }
+
+    fn get_indent(&self) -> usize {
+        self.indent
+    }
+
+    fn is_blank(&self) -> bool {
+        self.blank
+    }
+
+    fn get_active_block_parser(&self) -> &dyn BlockParser<'a> {
+        &*self.open_block_parsers[self.open_block_parsers.len() - 1].block_parser
+    }
+}
+
+struct MatchedBlockParserImpl<'b, 'a> {
+    matched_block_parser: &'b dyn BlockParser<'a>,
+}
+
+impl<'a> MatchedBlockParser<'a> for MatchedBlockParserImpl<'_, 'a> {
+    fn get_matched_block_parser(&self) -> &dyn BlockParser<'a> {
+        self.matched_block_parser
+    }
+
+    fn get_paragraph_lines(&self) -> SourceLines<'a> {
+        match self.matched_block_parser.as_paragraph_parser() {
+            Some(paragraph_parser) => paragraph_parser.get_paragraph_lines(),
+            None => SourceLines::empty(),
+        }
+    }
+}
+
+struct OpenBlockParser<'a> {
+    block_parser: Rc<dyn BlockParser<'a> + 'a>,
+    source_index: usize,
+}
+
+impl<'a> OpenBlockParser<'a> {
+    fn new(block_parser: Rc<dyn BlockParser<'a> + 'a>, source_index: usize) -> Self {
+        Self { block_parser, source_index }
+    }
+}
