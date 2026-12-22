@@ -25,6 +25,9 @@ renderers is left out.
 | `renderer/`, `internal/renderer/`                           | not ported                                             |
 | `package-info.java`, `module-info.java`                     | the documentation and `pub mod` items of each `mod.rs` |
 
+An extension is in the module that its Java package names: `commonmark-ext-gfm-tables` is ported to
+`src/ext/gfm/tables/`.
+
 `parser/block/AbstractBlockParserFactory.java` declares no methods and has no Rust file: implement
 `BlockParserFactory`. `Escaping.escapeHtml` and `Escaping.percentEncodeUrl` only serve the renderers.
 `src/internal/util/entities.properties` is commonmark-java's own file. `src/arena.rs` has no Java original.
@@ -53,7 +56,8 @@ Rust has no overloading. The first overload keeps the name, and the others add w
 - **Node classes** are the variants of `NodeData`, which holds what the class adds to `Node`. `arena.alloc(Text::new(s))`
   is `new Text(s)`, `node.as_text()` is the cast, and matching on `node.data()` is `instanceof`. The fields of the
   abstract `ListBlock` are embedded in `BulletList` and `OrderedList`.
-- **`CustomBlock` and `CustomNode`** are traits, so that extensions can add node classes.
+- **`CustomBlock` and `CustomNode`** are traits, so that extensions can add node classes. `downcast_ref` on the node's
+  `dyn Any` is the cast.
 - **An abstract class that implements an interface** is a second trait with a blanket implementation of the first:
   implement `AbstractBlockParser` to get `BlockParser`, and `AbstractVisitor` to get `Visitor`.
 - **Block parsers** are shared (`Rc`) between the list of open ones and the list of all, so their methods take `&self`.
@@ -78,6 +82,8 @@ The port builds a different tree in these cases only:
 
 - A numeric character reference to a surrogate (`&#xD800;`) becomes U+FFFD, as the CommonMark spec asks. commonmark-java
   keeps the surrogate, which a `str` cannot hold.
+- Without source spans, commonmark-java adds a `null` to the spans of a `TableBody` for each of its rows. The port adds
+  nothing.
 
 Which characters are punctuation, and how the letters of a link label fold, follows the Unicode version of the crates
 and of Rust, as it follows the JDK's in commonmark-java.
@@ -86,6 +92,10 @@ On a lazy continuation line, commonmark-java gives a nested block the column tha
 port does the same, which is why the length of a `SourceSpan` can be negative. The kept column counts bytes of the earlier
 line, so when either line has a character that is not ASCII, or U+0000, that span differs from commonmark-java's.
 
+In a table cell, commonmark-java counts the spans of inline nodes on the cell's content, where an escaped pipe is one
+character shorter than in the line. The port does the same, but in bytes, so when the cell also has a character that is
+not ASCII, or U+0000, a span after the escaped pipe can differ from commonmark-java's.
+
 ## Tests
 
 `tests/integration/` has one file per commonmark-java test class that tests parsing. Where a class renders to HTML, the
@@ -93,12 +103,13 @@ test does so with `common/html_renderer.rs`. Tests of internal classes are in th
 
 The examples in `tests/fixtures/` are commonmark-java's copies of `spec.txt` from
 [commonmark-spec](https://github.com/commonmark/commonmark-spec) and of `test/regression.txt` from
-[cmark](https://github.com/commonmark/cmark) and [commonmark.js](https://github.com/commonmark/commonmark.js). They are
-licensed as stated in those repositories.
+[cmark](https://github.com/commonmark/cmark) and [commonmark.js](https://github.com/commonmark/commonmark.js), and of
+`test/spec.txt` from [cmark-gfm](https://github.com/github/cmark-gfm) (`gfm-spec.txt`). They are licensed as stated in
+those repositories.
 
 `tree_dump_test.rs` compares node trees, attributes and source spans included, with those of commonmark-java for each
-example. `tools/oracle/tree_dump/TreeDump.java` prints commonmark-java's trees. To write them again,
-which needs JDK 17 or later:
+example, of `gfm-spec.txt` only for the table examples. `tools/oracle/tree_dump/TreeDump.java` prints commonmark-java's
+trees. To write them again, which needs JDK 17 or later:
 
 ```bash
 tools/oracle/tree_dump/run.sh path/to/commonmark-java # a clone, at the pinned commit
