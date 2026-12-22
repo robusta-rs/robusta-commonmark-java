@@ -51,6 +51,10 @@ undocumented_unsafe_blocks = "warn"
 infinite_loop = "warn"
 
 [dependencies]
+regex = { version = "1.13.1", default-features = false, features = ["perf", "std"] }
+rustc-hash = "2"
+typed-arena = "2.0.2"
+unicode-general-category = "1.1.0"
 
 [profile.release]
 # Configurations explicitly listed here for clarity.

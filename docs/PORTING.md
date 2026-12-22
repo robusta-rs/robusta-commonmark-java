@@ -11,15 +11,100 @@ be recognizable next to its Java original.
 ## Layout
 
 One Rust file per Java source file, same base name in snake_case (`DocumentParser.java` -> `document_parser.rs`). The
-file holds one function for each of the Java file's methods, in the methods' order, and each function does what its
-method does.
+file holds one function for each of the Java file's methods, in the methods' order, except that the methods of an
+interface are together in its `impl` block. Each function does what its method does. A Java method that only serves the
+renderers is left out.
+
+| commonmark-java, `commonmark/src/main/java/org/commonmark/` | Port                                                   |
+| ----------------------------------------------------------- | ------------------------------------------------------ |
+| `Extension.java`                                            | `src/extension.rs`                                     |
+| `node/`                                                     | `src/node/`                                            |
+| `text/`                                                     | `src/text/`                                            |
+| `parser/`                                                   | `src/parser/`                                          |
+| `internal/`                                                 | `src/internal/`                                        |
+| `renderer/`, `internal/renderer/`                           | not ported                                             |
+| `package-info.java`, `module-info.java`                     | the documentation and `pub mod` items of each `mod.rs` |
+
+`parser/block/AbstractBlockParserFactory.java` declares no methods and has no Rust file: implement
+`BlockParserFactory`. `Escaping.escapeHtml` and `Escaping.percentEncodeUrl` only serve the renderers.
+`src/internal/util/entities.properties` is commonmark-java's own file. `src/arena.rs` has no Java original.
 
 ## Naming
 
 Method and field names are the snake_case of the Java name (`parseInlines` -> `parse_inlines`). Classes, interfaces
 and enums keep their Java names (`DocumentParser`).
 
+Rust has no overloading. The first overload keeps the name, and the others add what sets them apart:
+
+| Java                                                | Rust                                              |
+| --------------------------------------------------- | ------------------------------------------------- |
+| `Scanner.next()`, `next(char)`, `next(String)`      | `next`, `next_char`, `next_str`                   |
+| `Scanner.find(char)`, `find(CharMatcher)`           | `find`, `find_matcher`                            |
+| `Scanner.matchMultiple(char)`, `match(CharMatcher)` | `match_multiple`, `match_` (`match` is a keyword) |
+| `SourceLines.of(SourceLine)`, `of(List)`            | `of`, `of_lines`                                  |
+| `DocumentParser.parse(String)`, `parse(Reader)`     | `parse`, `parse_reader`                           |
+| `Visitor.visit(Text)`, ...                          | `visit_text`, ...                                 |
+
+## Types
+
+- **Nodes** are `&'a Node<'a>`, allocated in an `Arena<'a>` that takes the place of Java's heap. Their fields are cells,
+  so a node is changed through a shared reference, as in Java. `==` on nodes is identity. A method that creates nodes
+  gets the arena as a parameter or from its state's `arena()`.
+- **Node classes** are the variants of `NodeData`, which holds what the class adds to `Node`. `arena.alloc(Text::new(s))`
+  is `new Text(s)`, `node.as_text()` is the cast, and matching on `node.data()` is `instanceof`. The fields of the
+  abstract `ListBlock` are embedded in `BulletList` and `OrderedList`.
+- **`CustomBlock` and `CustomNode`** are traits, so that extensions can add node classes.
+- **An abstract class that implements an interface** is a second trait with a blanket implementation of the first:
+  implement `AbstractBlockParser` to get `BlockParser`, and `AbstractVisitor` to get `Visitor`.
+- **Block parsers** are shared (`Rc`) between the list of open ones and the list of all, so their methods take `&self`.
+  `as_list_block_parser` and `as_paragraph_parser` stand for the two `instanceof` checks on them.
+- **`null`** is `Option`, and so is a `-1` that means "none".
+- **An exception for a wrong argument or configuration** is a panic. `parse_reader` returns an `io::Result`.
+- **`Set<Class<? extends Block>>`** in `Builder.enabledBlockTypes` is the `BlockType` enum, so there is no unknown class
+  to reject.
+
+## Text
+
+- Indexes, and the columns and lengths of source spans, are UTF-8 **bytes**, where commonmark-java counts UTF-16 code
+  units. They are the same for ASCII. `Scanner` steps by `char`, so it never stops between two halves of a surrogate pair.
+- What decides the tree still counts as Java does: the 999 characters of a link label and the columns of
+  `ParserState.getColumn()` are UTF-16 code units.
+- Java's regular expressions match `\s`, `\w` and case-insensitive letters in ASCII only, and `$` also before a final line
+  terminator. The Rust patterns spell that out.
+
+## Exceptions
+
+The port builds a different tree in these cases only:
+
+- A numeric character reference to a surrogate (`&#xD800;`) becomes U+FFFD, as the CommonMark spec asks. commonmark-java
+  keeps the surrogate, which a `str` cannot hold.
+
+Which characters are punctuation, and how the letters of a link label fold, follows the Unicode version of the crates
+and of Rust, as it follows the JDK's in commonmark-java.
+
+On a lazy continuation line, commonmark-java gives a nested block the column that the block had on an earlier line. The
+port does the same, which is why the length of a `SourceSpan` can be negative. The kept column counts bytes of the earlier
+line, so when either line has a character that is not ASCII, or U+0000, that span differs from commonmark-java's.
+
+## Tests
+
+`tests/integration/` has one file per commonmark-java test class that tests parsing. Where a class renders to HTML, the
+test does so with `common/html_renderer.rs`. Tests of internal classes are in the ported file itself.
+
+The examples in `tests/fixtures/` are commonmark-java's copies of `spec.txt` from
+[commonmark-spec](https://github.com/commonmark/commonmark-spec) and of `test/regression.txt` from
+[cmark](https://github.com/commonmark/cmark) and [commonmark.js](https://github.com/commonmark/commonmark.js). They are
+licensed as stated in those repositories.
+
+`tree_dump_test.rs` compares node trees, attributes and source spans included, with those of commonmark-java for each
+example. `tools/oracle/tree_dump/TreeDump.java` prints commonmark-java's trees. To write them again,
+which needs JDK 17 or later:
+
+```bash
+tools/oracle/tree_dump/run.sh path/to/commonmark-java # a clone, at the pinned commit
+```
+
 ## Updating commonmark-java
 
 A new commonmark-java release is ported by applying its changes since the pinned release, file by file, then moving
-the pin to the new release's version and commit.
+the pin to the new release's version and commit and writing the trees in `tests/fixtures/` again.

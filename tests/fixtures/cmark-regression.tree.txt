@@ -1,0 +1,109 @@
+example 1
+  Document
+    Paragraph @ 0:0+5
+      Text literal="line1" @ 0:0+5
+    Paragraph @ 2:0+5
+      Text literal="line2" @ 2:0+5
+example 2
+  Document
+    Paragraph @ 0:0+18
+      Text literal="By taking it apart" @ 0:0+18
+    BulletList tight=true marker="-" @ 2:0+23 3:0+1
+      ListItem markerIndent=0 contentIndent=2 @ 2:0+23 3:0+1
+        Paragraph @ 2:2+21
+          Text literal="alternative solutions" @ 2:2+21
+    Paragraph @ 4:0+18
+      Text literal="Repeatedly solving" @ 4:0+18
+    BulletList tight=true marker="-" @ 6:0+16
+      ListItem markerIndent=0 contentIndent=2 @ 6:0+16
+        Paragraph @ 6:2+14
+          Text literal="how techniques" @ 6:2+14
+example 3
+  Document
+    HtmlBlock literal="<h1>lorem</h1>" @ 0:0+14
+    HtmlBlock literal="<h2>lorem</h2>" @ 2:0+14
+    HtmlBlock literal="<h3>lorem</h3>" @ 4:0+14
+    HtmlBlock literal="<h4>lorem</h4>" @ 6:0+14
+    HtmlBlock literal="<h5>lorem</h5>" @ 8:0+14
+    HtmlBlock literal="<h6>lorem</h6>" @ 10:0+14
+example 4
+  Document
+    Heading level=2 @ 0:0+2 1:0+3
+      Text literal="hi" @ 0:0+2
+example 5
+  Document
+    Paragraph @ 0:0+9
+      Text literal="a*" @ 0:0+2
+      Emphasis openingDelimiter="*" closingDelimiter="*" @ 0:2+7
+        Emphasis openingDelimiter="*" closingDelimiter="*" @ 0:3+3
+          Text literal="b" @ 0:4+1
+        Text literal=" c" @ 0:6+2
+example 6
+  Document
+    Paragraph @ 0:0+3
+      Text literal="[a]" @ 0:0+3
+    Paragraph @ 2:0+12
+      Text literal="[a]: <te" @ 2:0+8
+      HtmlInline literal="<st>" @ 2:8+4
+example 7
+  Document
+    Paragraph @ 0:0+11
+      Text literal="[a](te\\ st)" @ 0:0+11
+example 8
+  Document
+    Paragraph @ 0:0+5 1:0+78 2:0+46 3:0+7
+      Text literal="City:" @ 0:0+5
+      SoftLineBreak
+      HtmlInline literal="<span itemprop=\"contentLocation\" itemscope itemtype=\"https://schema.org/City\">" @ 1:0+78
+      SoftLineBreak
+      HtmlInline literal="<meta itemprop=\"name\" content=\"Springfield\">" @ 2:2+44
+      SoftLineBreak
+      HtmlInline literal="</span>" @ 3:0+7
+example 9
+  Document
+    Paragraph @ 0:0+8
+      Text literal="[a](\\ b)" @ 0:0+8
+    Paragraph @ 2:0+8
+      Text literal="[a](<<b)" @ 2:0+8
+    Paragraph @ 4:0+6 5:0+1
+      Text literal="[a](<b" @ 4:0+6
+      SoftLineBreak
+      Text literal=")" @ 5:0+1
+example 10
+  Document
+    Paragraph @ 0:0+20
+      Text literal="[link](url ((title))" @ 0:0+20
+example 11
+  Document
+    HtmlBlock literal="</script>" @ 0:0+9
+    HtmlBlock literal="</pre>" @ 2:0+6
+    HtmlBlock literal="</style>" @ 4:0+8
+example 12
+  Document
+    Paragraph @ 0:0+10
+      Text literal="[a](<b) c>" @ 0:0+10
+example 13
+  Document
+    Paragraph @ 0:0+7
+      Text literal="﻿# Hi" @ 0:0+7
+example 14
+  Document
+    BulletList tight=true marker="-" @ 0:0+10 1:0+11 2:0+15 3:0+9
+      ListItem markerIndent=0 contentIndent=2 @ 0:0+10
+        HtmlBlock literal="<script>" @ 0:2+8
+      ListItem markerIndent=0 contentIndent=2 @ 1:0+11 2:0+15 3:0+9
+        Paragraph @ 1:2+9 2:0+15 3:0+9
+          Text literal="some text" @ 1:2+9
+          SoftLineBreak
+          Text literal="some other text" @ 2:0+15
+          SoftLineBreak
+          HtmlInline literal="</script>" @ 3:0+9
+example 15
+  Document
+    Paragraph @ 0:0+20
+      Text literal="**" @ 0:0+2
+      Emphasis openingDelimiter="*" closingDelimiter="*" @ 0:2+18
+        StrongEmphasis openingDelimiter="**" closingDelimiter="**" @ 0:3+16
+          Text literal="Hello" @ 0:5+5
+          Emphasis openingDelimiter="*" closingDelimiter="*" @ 0:10+7
+            Text literal="world" @ 0:11+5
