@@ -16,11 +16,16 @@ fi
 classes="$repo/target/oracle/tree_dump"
 rm -rf "$classes"
 mkdir -p "$classes"
-find "$java_ref/commonmark/src/main/java" -name '*.java' ! -name module-info.java -exec \
+find "$java_ref"/commonmark{,-ext-gfm-tables}/src/main/java -name '*.java' ! -name module-info.java -exec \
   javac -d "$classes" -encoding UTF-8 \
   "$java_ref"/commonmark-test-util/src/main/java/org/commonmark/testutil/example/Example{,Reader}.java \
   "$repo/tools/oracle/tree_dump/TreeDump.java" {} +
-for name in spec cmark-regression commonmark.js-regression; do
+
+dump() {
   java -cp "$classes:$java_ref/commonmark/src/main/resources" TreeDump \
-    "$repo/tests/fixtures/$name.txt" >"$repo/tests/fixtures/$name.tree.txt"
+    "$repo/tests/fixtures/$1.txt" "${@:2}" >"$repo/tests/fixtures/$1.tree.txt"
+}
+for name in spec cmark-regression commonmark.js-regression; do
+  dump "$name"
 done
+dump gfm-spec table

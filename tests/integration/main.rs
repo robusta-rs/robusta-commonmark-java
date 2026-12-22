@@ -17,6 +17,8 @@ mod source_spans_test;
 mod spec_core_test;
 mod spec_cr_lf_core_test;
 mod special_input_test;
+mod tables_spec_test;
+mod tables_test;
 mod thematic_break_parser_test;
 mod tree_dump_test;
 mod usage_example_test;

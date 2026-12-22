@@ -1,14 +1,17 @@
 //! Prints a node tree as `tools/oracle/tree_dump/TreeDump.java` prints commonmark-java's.
 
-use std::fmt::Write;
+use std::fmt::{self, Write};
 
-use robusta_commonmark_java::node::{Delimited, Node, NodeData};
+use robusta_commonmark_java::{
+    ext::gfm::tables::{Alignment, TableBlock, TableBody, TableCell, TableHead, TableRow},
+    node::{Delimited, Node, NodeData},
+};
 
-use super::nodes::get_children;
+use super::nodes::{as_custom, get_children};
 
 pub fn dump<'a>(node: &'a Node<'a>, depth: usize, sb: &mut String) {
     write!(sb, "{:indent$}", "", indent = depth * 2).unwrap();
-    dump_data(node.data(), sb);
+    dump_data(node, sb);
     if !node.get_source_spans().is_empty() {
         sb.push_str(" @");
         for span in node.get_source_spans().iter() {
@@ -23,8 +26,8 @@ pub fn dump<'a>(node: &'a Node<'a>, depth: usize, sb: &mut String) {
     }
 }
 
-fn dump_data(data: &NodeData, sb: &mut String) {
-    match data {
+fn dump_data<'a>(node: &'a Node<'a>, sb: &mut String) {
+    match node.data() {
         NodeData::BlockQuote(_) => write!(sb, "BlockQuote"),
         NodeData::BulletList(list) => write!(
             sb,
@@ -105,9 +108,32 @@ fn dump_data(data: &NodeData, sb: &mut String) {
             quote(Some(definition.get_destination())),
             quote(definition.get_title())
         ),
-        NodeData::CustomBlock(_) | NodeData::CustomNode(_) => unreachable!("not a core node"),
+        NodeData::CustomBlock(_) | NodeData::CustomNode(_) => dump_table_data(node, sb),
     }
     .unwrap();
+}
+
+fn dump_table_data<'a>(node: &'a Node<'a>, sb: &mut String) -> fmt::Result {
+    if as_custom::<TableBlock>(node).is_some() {
+        write!(sb, "TableBlock")
+    } else if as_custom::<TableHead>(node).is_some() {
+        write!(sb, "TableHead")
+    } else if as_custom::<TableBody>(node).is_some() {
+        write!(sb, "TableBody")
+    } else if as_custom::<TableRow>(node).is_some() {
+        write!(sb, "TableRow")
+    } else if let Some(cell) = as_custom::<TableCell>(node) {
+        let alignment = match cell.get_alignment() {
+            Some(Alignment::Left) => "LEFT",
+            Some(Alignment::Center) => "CENTER",
+            Some(Alignment::Right) => "RIGHT",
+            None => "null",
+        };
+        let (header, width) = (cell.is_header(), cell.get_width());
+        write!(sb, "TableCell header={header} alignment={alignment} width={width}")
+    } else {
+        unreachable!("not a node of the tables extension")
+    }
 }
 
 fn or_null(value: Option<usize>) -> String {

@@ -5,6 +5,8 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 
+import org.commonmark.ext.gfm.tables.TableCell;
+import org.commonmark.ext.gfm.tables.TablesExtension;
 import org.commonmark.node.*;
 import org.commonmark.parser.IncludeSourceSpans;
 import org.commonmark.parser.Parser;
@@ -17,15 +19,20 @@ import org.commonmark.testutil.example.ExampleReader;
  * {@code tests/integration/common/tree_dump.rs} prints the port's trees the same way.
  */
 public class TreeDump {
-    private static final Parser PARSER =
-            Parser.builder().includeSourceSpans(IncludeSourceSpans.BLOCKS_AND_INLINES).build();
-
+    /** Arguments: the file and, to only read its examples for an extension, the info of those, e.g. {@code table}. */
     public static void main(String[] args) throws IOException {
         var out = new PrintStream(System.out, false, StandardCharsets.UTF_8);
-        List<Example> examples = ExampleReader.readExamples(Path.of(args[0]).toUri().toURL());
+        String info = args.length > 1 ? args[1] : "";
+        Parser parser = Parser.builder()
+                .extensions(info.equals("table") ? List.of(TablesExtension.create()) : List.of())
+                .includeSourceSpans(IncludeSourceSpans.BLOCKS_AND_INLINES)
+                .build();
+        List<Example> examples = ExampleReader.readExamples(Path.of(args[0]).toUri().toURL()).stream()
+                .filter(example -> example.getInfo().contains(info))
+                .toList();
         for (int i = 0; i < examples.size(); i++) {
             out.print("example " + (i + 1) + "\n");
-            out.print(dump(PARSER.parse(examples.get(i).getSource()), examples.get(i).getSource()));
+            out.print(dump(parser.parse(examples.get(i).getSource()), examples.get(i).getSource()));
         }
         out.flush();
     }
@@ -99,6 +106,10 @@ public class TreeDump {
             attributes.add("literal=" + quote(text.getLiteral()));
         } else if (node instanceof Code code) {
             attributes.add("literal=" + quote(code.getLiteral()));
+        } else if (node instanceof TableCell cell) {
+            attributes.add("header=" + cell.isHeader());
+            attributes.add("alignment=" + cell.getAlignment());
+            attributes.add("width=" + cell.getWidth());
         }
         return attributes;
     }

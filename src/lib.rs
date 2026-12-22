@@ -13,6 +13,7 @@
 //! ```
 
 mod arena;
+pub mod ext;
 mod extension;
 mod internal;
 pub mod node;

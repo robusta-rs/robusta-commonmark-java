@@ -103,7 +103,7 @@ impl HtmlRenderer {
         }
     }
 
-    fn render_children<'a>(&self, parent: &'a Node<'a>, html: &mut String) {
+    pub fn render_children<'a>(&self, parent: &'a Node<'a>, html: &mut String) {
         for child in get_children(parent) {
             self.render_node(child, html);
         }
@@ -138,7 +138,7 @@ impl HtmlRenderer {
     }
 }
 
-fn line(html: &mut String) {
+pub fn line(html: &mut String) {
     if !html.is_empty() && !html.ends_with('\n') {
         html.push('\n');
     }
