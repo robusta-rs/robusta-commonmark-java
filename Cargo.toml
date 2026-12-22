@@ -1,13 +1,12 @@
 [package]
 name = "robusta-commonmark-java"
-version = "0.0.1"
+version = "0.22.0"
 authors = ["Thomas Ropke"]
 categories = ["parser-implementations", "text-processing"]
 edition = "2024"
 include = ["src/**/*", "LICENSE", "THIRD-PARTY-LICENSE", "README.md", "CHANGELOG.md"]
 keywords = ["markdown", "commonmark", "parser"]
 license = "BSD-2-Clause"
-publish = false
 readme = "README.md"
 repository = "https://github.com/robusta-rs/robusta-commonmark-java"
 rust-version = "1.98.0"

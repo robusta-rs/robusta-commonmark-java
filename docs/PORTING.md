@@ -131,5 +131,6 @@ tools/oracle/tree_dump/run.sh path/to/commonmark-java # a clone, at the pinned c
 ## Updating commonmark-java
 
 A new commonmark-java release is ported by applying its changes since the pinned release, file by file, then moving
-the pin to the new release's version and commit and writing the trees in `tests/fixtures/` again. When the new release
-uses a newer autolink-java, its changes are ported too, and the commits in `src/ext/autolink/nibor/mod.rs` are moved.
+the pin to the new release's version and commit, setting the [crate's version](RELEASING_CRATES.md#versioning) for a new
+minor, and writing the trees in `tests/fixtures/` again. When the new release uses a newer autolink-java, its changes
+are ported too, and the commits in `src/ext/autolink/nibor/mod.rs` are moved.
