@@ -27,7 +27,8 @@ takes commonmark-java's minor and keeps the patch number for itself.
 
 ## Publishing configuration
 
-crates.io trusted publishing uses OIDC with these settings:
+The GitHub `crates` environment permits deployments only from `main`. crates.io trusted publishing uses OIDC with these
+settings:
 
 - Repository owner: `robusta-rs`
 - Repository name: `robusta-commonmark-java`
