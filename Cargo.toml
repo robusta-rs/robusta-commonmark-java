@@ -20,7 +20,7 @@ commit = "913d4386c5dbccbacabee8458a0098d53d5f00f2"
 absolute_paths_not_starting_with_crate = "warn"
 non_ascii_idents = "warn"
 unit_bindings = "warn"
-unexpected_cfgs = { level = "warn", check-cfg = ['cfg(coverage)', 'cfg(coverage_nightly)'] }
+unexpected_cfgs = { level = "warn", check-cfg = ["cfg(coverage)", "cfg(coverage_nightly)"] }
 
 [lints.clippy]
 all = { level = "warn", priority = -1 }
@@ -50,6 +50,7 @@ undocumented_unsafe_blocks = "warn"
 infinite_loop = "warn"
 
 [dependencies]
+itoa = "1"
 indexmap = "2"
 regex = { version = "1.13.1", default-features = false, features = ["perf", "std"] }
 rustc-hash = "2"
