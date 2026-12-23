@@ -147,6 +147,18 @@ fn double_quoted_literal() {
     );
 }
 
+#[test]
+fn value_that_is_only_a_quote() {
+    assert_front_matter(
+        "---\nstring: '\nlist:\n  - '\n---\n",
+        &[("string", &["'"]), ("list", &["'"])],
+    );
+    assert_front_matter(
+        "---\nstring: \"\nlist:\n  - \"\n---\n",
+        &[("string", &["\""]), ("list", &["\""])],
+    );
+}
+
 #[track_caller]
 fn assert_rendering(source: &str, expected: &str) {
     let arena = Arena::new();

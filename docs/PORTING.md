@@ -70,8 +70,7 @@ Rust has no overloading. The first overload keeps the name, and the others add w
   `as_list_block_parser` and `as_paragraph_parser` stand for the two `instanceof` checks on them.
 - **`null`** is `Option`, and so is a `-1` that means "none".
 - **`LinkedHashMap`** is `IndexMap` with `FxBuildHasher`, which keeps the order of insertion too.
-- **An exception for a wrong argument or configuration** is a panic, and so is commonmark-java's exception for a front
-  matter value that is only a `'` or a `"`. `parse_reader` returns an `io::Result`.
+- **An exception for a wrong argument or configuration** is a panic. `parse_reader` returns an `io::Result`.
 - **`Set<Class<? extends Block>>`** in `Builder.enabledBlockTypes` is the `BlockType` enum, so there is no unknown class
   to reject.
 
@@ -90,6 +89,7 @@ The port builds a different tree in these cases only:
 
 - A numeric character reference to a surrogate (`&#xD800;`) becomes U+FFFD, as the CommonMark spec asks. commonmark-java
   keeps the surrogate, which a `str` cannot hold.
+- A front matter value that is only a `'` or a `"` stays as it is. commonmark-java throws an exception.
 - Without source spans, commonmark-java adds a `null` to the spans of a `TableBody` for each of its rows. The port adds
   nothing.
 
