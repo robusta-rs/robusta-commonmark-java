@@ -117,11 +117,10 @@ impl YamlFrontMatterBlockParser<'_> {
         // Limited parsing of https://yaml.org/spec/1.2.2/#73-flow-scalar-styles
         // We assume input is well-formed and otherwise treat it as a plain string. In a real
         // parser, e.g. `'foo` would be invalid because it's missing a trailing `'`.
-        if s.starts_with('\'') && s.ends_with('\'') {
-            let inner = &s[1..s.len() - 1];
+        // A value that is only a quote is a plain string too, where Java throws an exception.
+        if let Some(inner) = s.strip_prefix('\'').and_then(|s| s.strip_suffix('\'')) {
             inner.replace("''", "'")
-        } else if s.starts_with('"') && s.ends_with('"') {
-            let inner = &s[1..s.len() - 1];
+        } else if let Some(inner) = s.strip_prefix('"').and_then(|s| s.strip_suffix('"')) {
             // Only support escaped `\` and `"`, nothing else.
             inner.replace("\\\"", "\"").replace("\\\\", "\\")
         } else {
