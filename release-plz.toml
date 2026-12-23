@@ -1,0 +1,5 @@
+[workspace]
+# The minor version is commonmark-java's, so an API break that cargo-semver-checks finds must not bump it.
+semver_check = false
+# Only merging the release pull request publishes, so a version set by hand is released with its changelog.
+release_always = false
