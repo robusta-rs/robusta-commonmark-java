@@ -11,6 +11,7 @@ mod delimiter_processor_test;
 mod extensions_integration_test;
 mod fenced_code_block_parser_test;
 mod footnotes_test;
+mod git_hub_extensions_test;
 mod heading_parser_test;
 mod html_inline_parser_test;
 mod image_attributes_test;

@@ -102,8 +102,6 @@ A public nested class or interface keeps its name too, in the module of the oute
 
 The port builds a different tree in these cases only:
 
-- A numeric character reference to a surrogate (`&#xD800;`) becomes U+FFFD, as the CommonMark spec asks. commonmark-java
-  keeps the surrogate, which a `str` cannot hold.
 - A front matter value that is only a `'` or a `"` stays as it is. commonmark-java throws an exception.
 - Without source spans, commonmark-java adds a `null` to the spans of a `TableBody` for each of its rows. The port adds
   nothing.
