@@ -264,6 +264,31 @@ fn reference_link_without_definition() {
 }
 
 #[test]
+fn footnote_in_link() {
+    // Expected to behave the same way as a link within a link, see https://spec.commonmark.org/0.31.2/#example-518
+    // i.e. the first (inner) link is parsed, which means the outer one becomes plain text, as nesting links is not
+    // allowed.
+    let arena = Arena::new();
+    let doc =
+        parse(&arena, "[link with footnote ref [^1]](https://example.com)\n\n[^1]: footnote\n");
+    assert_eq!(find_reference(doc).get_label(), "1");
+    let paragraph = doc.get_first_child().unwrap();
+    assert_text("[link with footnote ref ", paragraph.get_first_child());
+    assert_text("](https://example.com)", paragraph.get_last_child());
+}
+
+#[test]
+fn footnote_with_marker_in_link() {
+    let arena = Arena::new();
+    let doc =
+        parse(&arena, "[link with footnote ref ![^1]](https://example.com)\n\n[^1]: footnote\n");
+    assert_eq!(find_reference(doc).get_label(), "1");
+    let paragraph = doc.get_first_child().unwrap();
+    assert_text("[link with footnote ref !", paragraph.get_first_child());
+    assert_text("](https://example.com)", paragraph.get_last_child());
+}
+
+#[test]
 fn inline_footnote() {
     let arena = Arena::new();
     let extension = FootnotesExtension::builder().inline_footnotes(true).build();

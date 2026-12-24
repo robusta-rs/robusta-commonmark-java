@@ -5,6 +5,11 @@ use super::{Node, Visitor};
 /// A child of a [`ListBlock`](crate::node::ListBlock), containing other blocks (e.g.
 /// [`Paragraph`](crate::node::Paragraph), other lists, etc).
 ///
+/// Note that a list item can't directly contain [`Text`](crate::node::Text), it needs to be:
+/// [`ListItem`] : [`Paragraph`](crate::node::Paragraph) : [`Text`](crate::node::Text).
+/// If you want a list that is rendered tightly, create a list with
+/// [`ListBlock::set_tight`](crate::node::ListBlock::set_tight).
+///
 /// See <https://spec.commonmark.org/0.31.2/#list-items>.
 #[derive(Default)]
 pub struct ListItem {
