@@ -6,6 +6,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 import org.commonmark.Extension;
+import org.commonmark.ext.gfm.alerts.Alert;
+import org.commonmark.ext.gfm.alerts.AlertsExtension;
 import org.commonmark.ext.gfm.strikethrough.StrikethroughExtension;
 import org.commonmark.ext.gfm.tables.TableCell;
 import org.commonmark.ext.gfm.tables.TablesExtension;
@@ -42,6 +44,7 @@ public class TreeDump {
     private static List<Extension> extensions(String info) {
         return switch (info) {
             case "table" -> List.of(TablesExtension.create());
+            case "alert" -> List.of(AlertsExtension.create());
             case "strikethrough" -> List.of(StrikethroughExtension.create());
             default -> List.of();
         };
@@ -116,6 +119,8 @@ public class TreeDump {
             attributes.add("literal=" + quote(text.getLiteral()));
         } else if (node instanceof Code code) {
             attributes.add("literal=" + quote(code.getLiteral()));
+        } else if (node instanceof Alert alert) {
+            attributes.add("type=" + quote(alert.getType()));
         } else if (node instanceof TableCell cell) {
             attributes.add("header=" + cell.isHeader());
             attributes.add("alignment=" + cell.getAlignment());

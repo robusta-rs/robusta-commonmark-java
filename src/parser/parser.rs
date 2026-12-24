@@ -38,6 +38,7 @@ pub struct Parser {
     inline_parser_factory: Box<dyn InlineParserFactory>,
     post_processors: Vec<Box<dyn PostProcessor>>,
     include_source_spans: IncludeSourceSpans,
+    max_open_block_parsers: usize,
 }
 
 impl Parser {
@@ -55,6 +56,7 @@ impl Parser {
             link_processors: builder.link_processors,
             link_markers: builder.link_markers,
             include_source_spans: builder.include_source_spans,
+            max_open_block_parsers: builder.max_open_block_parsers,
         };
 
         // Try to construct an inline parser. Invalid configuration might result in a panic, which we want to detect as
@@ -118,6 +120,7 @@ impl Parser {
             &self.link_processors,
             &self.link_markers,
             self.include_source_spans,
+            self.max_open_block_parsers,
         )
     }
 
@@ -139,6 +142,7 @@ pub struct Builder {
     enabled_block_types: Vec<BlockType>,
     inline_parser_factory: Option<Box<dyn InlineParserFactory>>,
     include_source_spans: IncludeSourceSpans,
+    max_open_block_parsers: usize,
 }
 
 impl Default for Builder {
@@ -153,6 +157,7 @@ impl Default for Builder {
             enabled_block_types: DocumentParser::get_default_block_parser_types().to_vec(),
             inline_parser_factory: None,
             include_source_spans: IncludeSourceSpans::default(),
+            max_open_block_parsers: usize::MAX,
         }
     }
 }
@@ -204,6 +209,19 @@ impl Builder {
     #[must_use]
     pub fn include_source_spans(mut self, include_source_spans: IncludeSourceSpans) -> Self {
         self.include_source_spans = include_source_spans;
+        self
+    }
+
+    /// Limit how many block parsers may be open at once while parsing.
+    ///
+    /// Once the limit is reached, additional block starts are treated as plain text instead of creating deeper nested
+    /// block structure.
+    ///
+    /// The document root parser is not counted. The default is unlimited, so callers that keep using
+    /// `Parser::builder().build()` preserve behavior.
+    #[must_use]
+    pub fn max_open_block_parsers(mut self, max_open_block_parsers: usize) -> Self {
+        self.max_open_block_parsers = max_open_block_parsers;
         self
     }
 

@@ -4,6 +4,7 @@ use std::fmt::{self, Write};
 
 use robusta_commonmark_java::{
     ext::gfm::{
+        alerts::Alert,
         strikethrough::Strikethrough,
         tables::{Alignment, TableBlock, TableBody, TableCell, TableHead, TableRow},
     },
@@ -117,7 +118,9 @@ fn dump_data<'a>(node: &'a Node<'a>, sb: &mut String) {
 }
 
 fn dump_custom_data<'a>(node: &'a Node<'a>, sb: &mut String) -> fmt::Result {
-    if let Some(strikethrough) = as_custom::<Strikethrough>(node) {
+    if let Some(alert) = as_custom::<Alert>(node) {
+        write!(sb, "Alert type={}", quote(Some(alert.get_type())))
+    } else if let Some(strikethrough) = as_custom::<Strikethrough>(node) {
         write!(
             sb,
             "Strikethrough openingDelimiter={} closingDelimiter={}",

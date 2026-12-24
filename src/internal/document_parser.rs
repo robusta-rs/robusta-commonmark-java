@@ -98,6 +98,7 @@ pub struct DocumentParser<'a, 'p> {
     link_processors: &'p [Box<dyn LinkProcessor>],
     link_markers: &'p [char],
     include_source_spans: IncludeSourceSpans,
+    max_open_block_parsers: usize,
     document_block_parser: Rc<DocumentBlockParser<'a>>,
     definitions: Definitions<'a>,
 
@@ -119,6 +120,7 @@ impl<'a, 'p> DocumentParser<'a, 'p> {
         link_processors: &'p [Box<dyn LinkProcessor>],
         link_markers: &'p [char],
         include_source_spans: IncludeSourceSpans,
+        max_open_block_parsers: usize,
     ) -> Self {
         let document_block_parser = Rc::new(DocumentBlockParser::new(arena));
         let mut parser = Self {
@@ -139,6 +141,7 @@ impl<'a, 'p> DocumentParser<'a, 'p> {
             link_processors,
             link_markers,
             include_source_spans,
+            max_open_block_parsers,
             document_block_parser: Rc::clone(&document_block_parser),
             definitions: Definitions::default(),
             open_block_parsers: Vec::new(),
@@ -466,6 +469,9 @@ impl<'a, 'p> DocumentParser<'a, 'p> {
     }
 
     fn find_block_start(&self, block_parser: &dyn BlockParser<'a>) -> Option<BlockStartImpl<'a>> {
+        if self.open_block_parsers.len() > self.max_open_block_parsers {
+            return None;
+        }
         let matched_block_parser = MatchedBlockParserImpl { matched_block_parser: block_parser };
         self.block_parser_factories
             .iter()
