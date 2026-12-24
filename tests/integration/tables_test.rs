@@ -382,25 +382,25 @@ fn source_spans() {
 
     let block = document.get_first_child().unwrap();
     assert!(as_custom::<TableBlock>(block).is_some());
-    assert_spans(block, &[(0, 0, 7), (1, 0, 7), (2, 0, 4), (3, 0, 8), (4, 0, 3)]);
+    assert_spans(block, &[(0, 0, 0, 7), (1, 0, 8, 7), (2, 0, 16, 4), (3, 0, 21, 8), (4, 0, 30, 3)]);
 
     let head = block.get_first_child().unwrap();
     assert!(as_custom::<TableHead>(head).is_some());
-    assert_spans(head, &[(0, 0, 7)]);
+    assert_spans(head, &[(0, 0, 0, 7)]);
 
-    assert_row_spans(head.get_first_child().unwrap(), (0, 0, 7), [(0, 0, 3), (0, 4, 3)]);
+    assert_row_spans(head.get_first_child().unwrap(), (0, 0, 0, 7), [(0, 0, 0, 3), (0, 4, 4, 3)]);
 
     let body = block.get_last_child().unwrap();
     assert!(as_custom::<TableBody>(body).is_some());
-    assert_spans(body, &[(2, 0, 4), (3, 0, 8), (4, 0, 3)]);
+    assert_spans(body, &[(2, 0, 16, 4), (3, 0, 21, 8), (4, 0, 30, 3)]);
 
     let [body_row1, body_row2, body_row3] = get_children(body)[..] else {
         panic!("Expected three rows");
     };
-    assert_row_spans(body_row1, (2, 0, 4), [(2, 1, 1), (2, 3, 1)]);
-    assert_row_spans(body_row2, (3, 0, 8), [(3, 1, 1), (3, 3, 4)]);
+    assert_row_spans(body_row1, (2, 0, 16, 4), [(2, 1, 17, 1), (2, 3, 19, 1)]);
+    assert_row_spans(body_row2, (3, 0, 21, 8), [(3, 1, 22, 1), (3, 3, 24, 4)]);
 
-    assert_spans(body_row3, &[(4, 0, 3)]);
+    assert_spans(body_row3, &[(4, 0, 30, 3)]);
     assert_spans(body_row3.get_first_child().unwrap(), &[]);
     assert_spans(body_row3.get_last_child().unwrap(), &[]);
 }
@@ -418,21 +418,21 @@ fn source_spans_with_escaped_pipes_and_null_character() {
 
     let body = document.get_first_child().and_then(Node::get_last_child).unwrap();
     let cell = body.get_first_child().and_then(Node::get_first_child).unwrap();
-    assert_spans(cell, &[(2, 1, 17)]);
+    assert_spans(cell, &[(2, 1, 9, 17)]);
     let [text1, code, text2] = get_children(cell)[..] else {
         panic!("Expected three nodes");
     };
-    assert_spans(text1, &[(2, 1, 9)]);
-    assert_spans(code, &[(2, 10, 3)]);
-    assert_spans(text2, &[(2, 13, 1)]);
+    assert_spans(text1, &[(2, 1, 9, 9)]);
+    assert_spans(code, &[(2, 10, 18, 3)]);
+    assert_spans(text2, &[(2, 13, 21, 1)]);
 }
 
 /// Asserts the source spans of a row, and of each cell and the text in it.
 #[track_caller]
 fn assert_row_spans<'a>(
     row: &'a Node<'a>,
-    expected: (usize, usize, usize),
-    expected_cells: [(usize, usize, usize); 2],
+    expected: (usize, usize, usize, usize),
+    expected_cells: [(usize, usize, usize, usize); 2],
 ) {
     assert!(as_custom::<TableRow>(row).is_some());
     assert_spans(row, &[expected]);
@@ -446,10 +446,10 @@ fn assert_row_spans<'a>(
 }
 
 #[track_caller]
-fn assert_spans<'a>(node: &'a Node<'a>, expected: &[(usize, usize, usize)]) {
+fn assert_spans<'a>(node: &'a Node<'a>, expected: &[(usize, usize, usize, usize)]) {
     let expected: Vec<_> = expected
         .iter()
-        .map(|(line, column, length)| SourceSpan::of(*line, *column, *length))
+        .map(|(line, column, input, length)| SourceSpan::of(*line, *column, *input, *length))
         .collect();
     assert_eq!(*node.get_source_spans(), *expected);
 }

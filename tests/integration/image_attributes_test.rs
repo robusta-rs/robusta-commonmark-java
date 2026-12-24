@@ -159,7 +159,7 @@ fn source_spans() {
     let document = parser.parse(&arena, "x{height=3 width=4}\n");
     let block = document.get_first_child().unwrap();
     let text = block.get_first_child().unwrap();
-    assert_eq!(*text.get_source_spans(), [SourceSpan::of(0, 0, 19)]);
+    assert_eq!(*text.get_source_spans(), [SourceSpan::of(0, 0, 0, 19)]);
 }
 
 #[track_caller]

@@ -27,12 +27,12 @@ impl SourceSpans {
         };
 
         if let Some(a) = self.source_spans.last_mut()
-            && a.get_line_index() == b.get_line_index()
-            && a.get_column_index() + a.get_length() == b.get_column_index()
+            && a.get_input_index() + a.get_length() == b.get_input_index()
         {
             *a = SourceSpan::of(
                 a.get_line_index(),
                 a.get_column_index(),
+                a.get_input_index(),
                 a.get_length() + b.get_length(),
             );
             self.source_spans.extend_from_slice(&other[1..]);

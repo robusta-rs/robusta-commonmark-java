@@ -33,5 +33,6 @@ fn setext_heading_markers() {
     assert_rendering("test\n====   ", "<h1>test</h1>\n");
     assert_rendering("test\n====   =", "<p>test\n====   =</p>\n");
     assert_rendering("test\n=-=", "<p>test\n=-=</p>\n");
+    assert_rendering("test\n=---", "<p>test\n=---</p>\n");
     assert_rendering("test\n=a", "<p>test\n=a</p>\n");
 }

@@ -1,124 +1,124 @@
 example 1
   Document
-    TableBlock @ 0:0+13 1:0+13 2:0+13
-      TableHead @ 0:0+13
-        TableRow @ 0:0+13
-          TableCell header=true alignment=null width=3 @ 0:1+5
-            Text literal="foo" @ 0:2+3
-          TableCell header=true alignment=null width=3 @ 0:7+5
-            Text literal="bar" @ 0:8+3
-      TableBody @ 2:0+13
-        TableRow @ 2:0+13
-          TableCell header=false alignment=null width=3 @ 2:1+5
-            Text literal="baz" @ 2:2+3
-          TableCell header=false alignment=null width=3 @ 2:7+5
-            Text literal="bim" @ 2:8+3
+    TableBlock @ 0:0/0+13 1:0/14+13 2:0/28+13
+      TableHead @ 0:0/0+13
+        TableRow @ 0:0/0+13
+          TableCell header=true alignment=null width=3 @ 0:1/1+5
+            Text literal="foo" @ 0:2/2+3
+          TableCell header=true alignment=null width=3 @ 0:7/7+5
+            Text literal="bar" @ 0:8/8+3
+      TableBody @ 2:0/28+13
+        TableRow @ 2:0/28+13
+          TableCell header=false alignment=null width=3 @ 2:1/29+5
+            Text literal="baz" @ 2:2/30+3
+          TableCell header=false alignment=null width=3 @ 2:7/35+5
+            Text literal="bim" @ 2:8/36+3
 example 2
   Document
-    TableBlock @ 0:0+16 1:0+18 2:0+9
-      TableHead @ 0:0+16
-        TableRow @ 0:0+16
-          TableCell header=true alignment=CENTER width=3 @ 0:1+5
-            Text literal="abc" @ 0:2+3
-          TableCell header=true alignment=RIGHT width=12 @ 0:7+8
-            Text literal="defghi" @ 0:8+6
-      TableBody @ 2:0+9
-        TableRow @ 2:0+9
-          TableCell header=false alignment=CENTER width=3 @ 2:0+4
-            Text literal="bar" @ 2:0+3
-          TableCell header=false alignment=RIGHT width=12 @ 2:5+4
-            Text literal="baz" @ 2:6+3
+    TableBlock @ 0:0/0+16 1:0/17+18 2:0/36+9
+      TableHead @ 0:0/0+16
+        TableRow @ 0:0/0+16
+          TableCell header=true alignment=CENTER width=3 @ 0:1/1+5
+            Text literal="abc" @ 0:2/2+3
+          TableCell header=true alignment=RIGHT width=12 @ 0:7/7+8
+            Text literal="defghi" @ 0:8/8+6
+      TableBody @ 2:0/36+9
+        TableRow @ 2:0/36+9
+          TableCell header=false alignment=CENTER width=3 @ 2:0/36+4
+            Text literal="bar" @ 2:0/36+3
+          TableCell header=false alignment=RIGHT width=12 @ 2:5/41+4
+            Text literal="baz" @ 2:6/42+3
 example 3
   Document
-    TableBlock @ 0:0+10 1:0+10 2:0+13 3:0+15
-      TableHead @ 0:0+10
-        TableRow @ 0:0+10
-          TableCell header=true alignment=null width=6 @ 0:1+8
-            Text literal="f|oo" @ 0:2+4
-      TableBody @ 2:0+13 3:0+15
-        TableRow @ 2:0+13
-          TableCell header=false alignment=null width=6 @ 2:1+11
-            Text literal="b " @ 2:2+2
-            Code literal="|" @ 2:4+3
-            Text literal=" az" @ 2:7+3
-        TableRow @ 3:0+15
-          TableCell header=false alignment=null width=6 @ 3:1+13
-            Text literal="b " @ 3:2+2
-            StrongEmphasis openingDelimiter="**" closingDelimiter="**" @ 3:4+5
-              Text literal="|" @ 3:6+1
-            Text literal=" im" @ 3:9+3
+    TableBlock @ 0:0/0+10 1:0/11+10 2:0/22+13 3:0/36+15
+      TableHead @ 0:0/0+10
+        TableRow @ 0:0/0+10
+          TableCell header=true alignment=null width=6 @ 0:1/1+8
+            Text literal="f|oo" @ 0:2/2+4
+      TableBody @ 2:0/22+13 3:0/36+15
+        TableRow @ 2:0/22+13
+          TableCell header=false alignment=null width=6 @ 2:1/23+11
+            Text literal="b " @ 2:2/24+2
+            Code literal="|" @ 2:4/26+3
+            Text literal=" az" @ 2:7/29+3
+        TableRow @ 3:0/36+15
+          TableCell header=false alignment=null width=6 @ 3:1/37+13
+            Text literal="b " @ 3:2/38+2
+            StrongEmphasis openingDelimiter="**" closingDelimiter="**" @ 3:4/40+5
+              Text literal="|" @ 3:6/42+1
+            Text literal=" im" @ 3:9/45+3
 example 4
   Document
-    TableBlock @ 0:0+13 1:0+13 2:0+13
-      TableHead @ 0:0+13
-        TableRow @ 0:0+13
-          TableCell header=true alignment=null width=3 @ 0:1+5
-            Text literal="abc" @ 0:2+3
-          TableCell header=true alignment=null width=3 @ 0:7+5
-            Text literal="def" @ 0:8+3
-      TableBody @ 2:0+13
-        TableRow @ 2:0+13
-          TableCell header=false alignment=null width=3 @ 2:1+5
-            Text literal="bar" @ 2:2+3
-          TableCell header=false alignment=null width=3 @ 2:7+5
-            Text literal="baz" @ 2:8+3
-    BlockQuote @ 3:0+5
-      Paragraph @ 3:2+3
-        Text literal="bar" @ 3:2+3
+    TableBlock @ 0:0/0+13 1:0/14+13 2:0/28+13
+      TableHead @ 0:0/0+13
+        TableRow @ 0:0/0+13
+          TableCell header=true alignment=null width=3 @ 0:1/1+5
+            Text literal="abc" @ 0:2/2+3
+          TableCell header=true alignment=null width=3 @ 0:7/7+5
+            Text literal="def" @ 0:8/8+3
+      TableBody @ 2:0/28+13
+        TableRow @ 2:0/28+13
+          TableCell header=false alignment=null width=3 @ 2:1/29+5
+            Text literal="bar" @ 2:2/30+3
+          TableCell header=false alignment=null width=3 @ 2:7/35+5
+            Text literal="baz" @ 2:8/36+3
+    BlockQuote @ 3:0/42+5
+      Paragraph @ 3:2/44+3
+        Text literal="bar" @ 3:2/44+3
 example 5
   Document
-    TableBlock @ 0:0+13 1:0+13 2:0+13 3:0+3
-      TableHead @ 0:0+13
-        TableRow @ 0:0+13
-          TableCell header=true alignment=null width=3 @ 0:1+5
-            Text literal="abc" @ 0:2+3
-          TableCell header=true alignment=null width=3 @ 0:7+5
-            Text literal="def" @ 0:8+3
-      TableBody @ 2:0+13 3:0+3
-        TableRow @ 2:0+13
-          TableCell header=false alignment=null width=3 @ 2:1+5
-            Text literal="bar" @ 2:2+3
-          TableCell header=false alignment=null width=3 @ 2:7+5
-            Text literal="baz" @ 2:8+3
-        TableRow @ 3:0+3
-          TableCell header=false alignment=null width=3 @ 3:0+3
-            Text literal="bar" @ 3:0+3
+    TableBlock @ 0:0/0+13 1:0/14+13 2:0/28+13 3:0/42+3
+      TableHead @ 0:0/0+13
+        TableRow @ 0:0/0+13
+          TableCell header=true alignment=null width=3 @ 0:1/1+5
+            Text literal="abc" @ 0:2/2+3
+          TableCell header=true alignment=null width=3 @ 0:7/7+5
+            Text literal="def" @ 0:8/8+3
+      TableBody @ 2:0/28+13 3:0/42+3
+        TableRow @ 2:0/28+13
+          TableCell header=false alignment=null width=3 @ 2:1/29+5
+            Text literal="bar" @ 2:2/30+3
+          TableCell header=false alignment=null width=3 @ 2:7/35+5
+            Text literal="baz" @ 2:8/36+3
+        TableRow @ 3:0/42+3
+          TableCell header=false alignment=null width=3 @ 3:0/42+3
+            Text literal="bar" @ 3:0/42+3
           TableCell header=false alignment=null width=3
-    Paragraph @ 5:0+3
-      Text literal="bar" @ 5:0+3
+    Paragraph @ 5:0/47+3
+      Text literal="bar" @ 5:0/47+3
 example 6
   Document
-    Paragraph @ 0:0+13 1:0+7 2:0+7
-      Text literal="| abc | def |" @ 0:0+13
+    Paragraph @ 0:0/0+13 1:0/14+7 2:0/22+7
+      Text literal="| abc | def |" @ 0:0/0+13
       SoftLineBreak
-      Text literal="| --- |" @ 1:0+7
+      Text literal="| --- |" @ 1:0/14+7
       SoftLineBreak
-      Text literal="| bar |" @ 2:0+7
+      Text literal="| bar |" @ 2:0/22+7
 example 7
   Document
-    TableBlock @ 0:0+13 1:0+13 2:0+7 3:0+19
-      TableHead @ 0:0+13
-        TableRow @ 0:0+13
-          TableCell header=true alignment=null width=3 @ 0:1+5
-            Text literal="abc" @ 0:2+3
-          TableCell header=true alignment=null width=3 @ 0:7+5
-            Text literal="def" @ 0:8+3
-      TableBody @ 2:0+7 3:0+19
-        TableRow @ 2:0+7
-          TableCell header=false alignment=null width=3 @ 2:1+5
-            Text literal="bar" @ 2:2+3
+    TableBlock @ 0:0/0+13 1:0/14+13 2:0/28+7 3:0/36+19
+      TableHead @ 0:0/0+13
+        TableRow @ 0:0/0+13
+          TableCell header=true alignment=null width=3 @ 0:1/1+5
+            Text literal="abc" @ 0:2/2+3
+          TableCell header=true alignment=null width=3 @ 0:7/7+5
+            Text literal="def" @ 0:8/8+3
+      TableBody @ 2:0/28+7 3:0/36+19
+        TableRow @ 2:0/28+7
+          TableCell header=false alignment=null width=3 @ 2:1/29+5
+            Text literal="bar" @ 2:2/30+3
           TableCell header=false alignment=null width=3
-        TableRow @ 3:0+19
-          TableCell header=false alignment=null width=3 @ 3:1+5
-            Text literal="bar" @ 3:2+3
-          TableCell header=false alignment=null width=3 @ 3:7+5
-            Text literal="baz" @ 3:8+3
+        TableRow @ 3:0/36+19
+          TableCell header=false alignment=null width=3 @ 3:1/37+5
+            Text literal="bar" @ 3:2/38+3
+          TableCell header=false alignment=null width=3 @ 3:7/43+5
+            Text literal="baz" @ 3:8/44+3
 example 8
   Document
-    TableBlock @ 0:0+13 1:0+13
-      TableHead @ 0:0+13
-        TableRow @ 0:0+13
-          TableCell header=true alignment=null width=3 @ 0:1+5
-            Text literal="abc" @ 0:2+3
-          TableCell header=true alignment=null width=3 @ 0:7+5
-            Text literal="def" @ 0:8+3
+    TableBlock @ 0:0/0+13 1:0/14+13
+      TableHead @ 0:0/0+13
+        TableRow @ 0:0/0+13
+          TableCell header=true alignment=null width=3 @ 0:1/1+5
+            Text literal="abc" @ 0:2/2+3
+          TableCell header=true alignment=null width=3 @ 0:7/7+5
+            Text literal="def" @ 0:8/8+3

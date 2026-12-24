@@ -297,10 +297,10 @@ fn source_positions() {
 
     let doc = parser.parse(&arena, "Test [^foo]\n\n[^foo]: /url\n");
     let r#ref = find::<FootnoteReference>(doc);
-    assert_eq!(*r#ref.get_source_spans(), [SourceSpan::of(0, 5, 6)]);
+    assert_eq!(*r#ref.get_source_spans(), [SourceSpan::of(0, 5, 5, 6)]);
 
     let def = find::<FootnoteDefinition>(doc);
-    assert_eq!(*def.get_source_spans(), [SourceSpan::of(2, 0, 12)]);
+    assert_eq!(*def.get_source_spans(), [SourceSpan::of(2, 0, 13, 12)]);
 }
 
 fn parse<'a>(arena: &'a Arena<'a>, source: &'a str) -> &'a Node<'a> {

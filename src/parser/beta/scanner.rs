@@ -1,5 +1,4 @@
 use crate::{
-    node::SourceSpan,
     parser::{SourceLine, SourceLines},
     text::CharMatcher,
 };
@@ -188,10 +187,9 @@ impl<'a> Scanner<'a> {
             // Shortcut for common case of text from a single line
             let line = self.lines[begin.line_index];
             let new_content = &line.get_content()[begin.index..end.index];
-            let new_source_span = line.get_source_span().map(|source_span| {
-                let column_index = source_span.get_column_index() + begin.index;
-                SourceSpan::of(source_span.get_line_index(), column_index, new_content.len())
-            });
+            let new_source_span = line
+                .get_source_span()
+                .map(|source_span| source_span.sub_span_to(begin.index, end.index));
             SourceLines::of(SourceLine::of(new_content, new_source_span))
         } else {
             let mut source_lines = SourceLines::empty();
@@ -300,8 +298,8 @@ mod tests {
     fn test_text_between() {
         let mut scanner = Scanner::new(
             vec![
-                SourceLine::of("ab", Some(SourceSpan::of(10, 3, 2))),
-                SourceLine::of("cde", Some(SourceSpan::of(11, 4, 3))),
+                SourceLine::of("ab", Some(SourceSpan::of(10, 3, 13, 2))),
+                SourceLine::of("cde", Some(SourceSpan::of(11, 4, 20, 3))),
             ],
             0,
             0,
@@ -313,7 +311,7 @@ mod tests {
         assert_source_lines(
             &scanner.get_source(start, scanner.position()),
             "a",
-            &[SourceSpan::of(10, 3, 1)],
+            &[SourceSpan::of(10, 3, 13, 1)],
         );
 
         let after_a = scanner.position();
@@ -322,7 +320,7 @@ mod tests {
         assert_source_lines(
             &scanner.get_source(start, scanner.position()),
             "ab",
-            &[SourceSpan::of(10, 3, 2)],
+            &[SourceSpan::of(10, 3, 13, 2)],
         );
 
         let after_b = scanner.position();
@@ -331,40 +329,40 @@ mod tests {
         assert_source_lines(
             &scanner.get_source(start, scanner.position()),
             "ab\n",
-            &[SourceSpan::of(10, 3, 2)],
+            &[SourceSpan::of(10, 3, 13, 2)],
         );
 
         scanner.next();
         assert_source_lines(
             &scanner.get_source(start, scanner.position()),
             "ab\nc",
-            &[SourceSpan::of(10, 3, 2), SourceSpan::of(11, 4, 1)],
+            &[SourceSpan::of(10, 3, 13, 2), SourceSpan::of(11, 4, 20, 1)],
         );
 
         scanner.next();
         assert_source_lines(
             &scanner.get_source(start, scanner.position()),
             "ab\ncd",
-            &[SourceSpan::of(10, 3, 2), SourceSpan::of(11, 4, 2)],
+            &[SourceSpan::of(10, 3, 13, 2), SourceSpan::of(11, 4, 20, 2)],
         );
 
         scanner.next();
         assert_source_lines(
             &scanner.get_source(start, scanner.position()),
             "ab\ncde",
-            &[SourceSpan::of(10, 3, 2), SourceSpan::of(11, 4, 3)],
+            &[SourceSpan::of(10, 3, 13, 2), SourceSpan::of(11, 4, 20, 3)],
         );
 
         assert_source_lines(
             &scanner.get_source(after_a, scanner.position()),
             "b\ncde",
-            &[SourceSpan::of(10, 4, 1), SourceSpan::of(11, 4, 3)],
+            &[SourceSpan::of(10, 4, 14, 1), SourceSpan::of(11, 4, 20, 3)],
         );
 
         assert_source_lines(
             &scanner.get_source(after_b, scanner.position()),
             "\ncde",
-            &[SourceSpan::of(11, 4, 3)],
+            &[SourceSpan::of(11, 4, 20, 3)],
         );
     }
 

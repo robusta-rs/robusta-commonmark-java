@@ -100,7 +100,7 @@ fn source_spans() {
     let document = parser.parse(&arena, "hey ~~there~~\n");
     let block = document.get_first_child().unwrap();
     let strikethrough = block.get_last_child().unwrap();
-    assert_eq!(*strikethrough.get_source_spans(), [SourceSpan::of(0, 4, 9)]);
+    assert_eq!(*strikethrough.get_source_spans(), [SourceSpan::of(0, 4, 4, 9)]);
 }
 
 #[track_caller]

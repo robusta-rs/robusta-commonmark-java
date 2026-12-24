@@ -35,7 +35,7 @@ author, finds other links than autolink-java.
 
 `parser/block/AbstractBlockParserFactory.java` declares no methods and has no Rust file: implement
 `BlockParserFactory`. `Escaping.escapeHtml` and `Escaping.percentEncodeUrl` only serve the renderers.
-`src/internal/util/entities.properties` is commonmark-java's own file. `src/arena.rs` has no Java original.
+`src/internal/util/entities.txt` is commonmark-java's own file. `src/arena.rs` has no Java original.
 
 ## Naming
 
@@ -50,6 +50,7 @@ Rust has no overloading. The first overload keeps the name, and the others add w
 | `Scanner.find(char)`, `find(CharMatcher)`           | `find`, `find_matcher`                            |
 | `Scanner.matchMultiple(char)`, `match(CharMatcher)` | `match_multiple`, `match_` (`match` is a keyword) |
 | `SourceLines.of(SourceLine)`, `of(List)`            | `of`, `of_lines`                                  |
+| `SourceSpan.subSpan(int)`, `subSpan(int, int)`      | `sub_span`, `sub_span_to`                         |
 | `DocumentParser.parse(String)`, `parse(Reader)`     | `parse`, `parse_reader`                           |
 | `Visitor.visit(Text)`, ...                          | `visit_text`, ...                                 |
 
@@ -73,14 +74,16 @@ Rust has no overloading. The first overload keeps the name, and the others add w
 - **`null`** is `Option`, and so is a `-1` that means "none".
 - **`Set<Character>`** of trigger characters or link markers is a slice of `char`.
 - **`LinkedHashMap`** is `IndexMap` with `FxBuildHasher`, which keeps the order of insertion too.
+- **`Closeable`** has no `close`: dropping the value closes it.
 - **An exception for a wrong argument or configuration** is a panic. `parse_reader` returns an `io::Result`.
 - **`Set<Class<? extends Block>>`** in `Builder.enabledBlockTypes` is the `BlockType` enum, so there is no unknown class
   to reject.
 
 ## Text
 
-- Indexes, and the columns and lengths of source spans, are UTF-8 **bytes**, where commonmark-java counts UTF-16 code
-  units. They are the same for ASCII. `Scanner` steps by `char`, so it never stops between two halves of a surrogate pair.
+- Indexes, and the columns, input indexes and lengths of source spans, are UTF-8 **bytes**, where commonmark-java counts
+  UTF-16 code units. They are the same for ASCII. `Scanner` steps by `char`, so it never stops between two halves of a
+  surrogate pair.
 - What decides the tree still counts as Java does: the 999 characters of a link label and the columns of
   `ParserState.getColumn()` are UTF-16 code units.
 - Java's regular expressions match `\s`, `\w` and case-insensitive letters in ASCII only, `$` also before a final line
@@ -108,9 +111,9 @@ In a table cell, commonmark-java counts the spans of inline nodes on the cell's 
 character shorter than in the line. The port does the same, but in bytes, so when the cell also has a character that is
 not ASCII, or U+0000, a span after the escaped pipe can differ from commonmark-java's.
 
-When the autolink extension splits a text, commonmark-java counts the spans of the parts from the start of the text's
-literal, not of the line. The port does the same, but in bytes, so when the literal has a character that is not ASCII,
-such as one from an entity, the span of the part with that character and those of the parts after it can differ from
+When the autolink extension splits a text, commonmark-java counts the spans of the parts on the text's literal, which
+differs from the source where that has an entity or a backslash escape. The port does the same, but in bytes, so when
+such a literal also has a character that is not ASCII, or when it has U+0000, the spans of the parts can differ from
 commonmark-java's.
 
 ## Tests

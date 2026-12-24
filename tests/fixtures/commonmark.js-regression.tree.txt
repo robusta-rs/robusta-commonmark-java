@@ -1,122 +1,122 @@
 example 1
   Document
-    BulletList tight=true marker="*" @ 0:0+5 1:0+4
-      ListItem markerIndent=0 contentIndent=2 @ 0:0+5 1:0+4
-        Paragraph @ 0:2+3 1:0+4
-          Text literal="foo" @ 0:2+3
+    BulletList tight=true marker="*" @ 0:0/0+5 1:0/6+4
+      ListItem markerIndent=0 contentIndent=2 @ 0:0/0+5 1:0/6+4
+        Paragraph @ 0:2/2+3 1:0/6+4
+          Text literal="foo" @ 0:2/2+3
           SoftLineBreak
-          Text literal="bar" @ 1:1+3
+          Text literal="bar" @ 1:1/7+3
 example 2
   Document
-    HtmlBlock literal="<a>  \nx" @ 0:0+5 1:0+1
+    HtmlBlock literal="<a>  \nx" @ 0:0/0+5 1:0/6+1
 example 3
   Document
-    HtmlBlock literal="<h1>lorem</h1>" @ 0:0+14
-    HtmlBlock literal="<h2>lorem</h2>" @ 2:0+14
-    HtmlBlock literal="<h3>lorem</h3>" @ 4:0+14
-    HtmlBlock literal="<h4>lorem</h4>" @ 6:0+14
-    HtmlBlock literal="<h5>lorem</h5>" @ 8:0+14
-    HtmlBlock literal="<h6>lorem</h6>" @ 10:0+14
+    HtmlBlock literal="<h1>lorem</h1>" @ 0:0/0+14
+    HtmlBlock literal="<h2>lorem</h2>" @ 2:0/16+14
+    HtmlBlock literal="<h3>lorem</h3>" @ 4:0/32+14
+    HtmlBlock literal="<h4>lorem</h4>" @ 6:0/48+14
+    HtmlBlock literal="<h5>lorem</h5>" @ 8:0/64+14
+    HtmlBlock literal="<h6>lorem</h6>" @ 10:0/80+14
 example 4
   Document
-    Heading level=2 @ 0:0+2 1:0+3
-      Text literal="hi" @ 0:0+2
+    Heading level=2 @ 0:0/0+2 1:0/3+3
+      Text literal="hi" @ 0:0/0+2
 example 5
   Document
-    Paragraph @ 0:0+10
-      Text literal="**。**话" @ 0:0+10
+    Paragraph @ 0:0/0+10
+      Text literal="**。**话" @ 0:0/0+10
 example 6
   Document
-    Paragraph @ 0:0+9
-      Text literal="a*" @ 0:0+2
-      Emphasis openingDelimiter="*" closingDelimiter="*" @ 0:2+7
-        Emphasis openingDelimiter="*" closingDelimiter="*" @ 0:3+3
-          Text literal="b" @ 0:4+1
-        Text literal=" c" @ 0:6+2
+    Paragraph @ 0:0/0+9
+      Text literal="a*" @ 0:0/0+2
+      Emphasis openingDelimiter="*" closingDelimiter="*" @ 0:2/2+7
+        Emphasis openingDelimiter="*" closingDelimiter="*" @ 0:3/3+3
+          Text literal="b" @ 0:4/4+1
+        Text literal=" c" @ 0:6/6+2
 example 7
   Document
-    Paragraph @ 0:0+9
-      Text literal="[]: test" @ 0:0+9
+    Paragraph @ 0:0/0+9
+      Text literal="[]: test" @ 0:0/0+9
 example 8
   Document
-    Paragraph @ 0:0+7
-      Text literal="^" @ 0:0+1
-      Emphasis openingDelimiter="_" closingDelimiter="_" @ 0:1+6
-        Text literal="test" @ 0:2+4
+    Paragraph @ 0:0/0+7
+      Text literal="^" @ 0:0/0+1
+      Emphasis openingDelimiter="_" closingDelimiter="_" @ 0:1/1+6
+        Text literal="test" @ 0:2/2+4
 example 9
   Document
-    Heading level=1 @ 0:0+8
-      Text literal="foo" @ 0:2+3
+    Heading level=1 @ 0:0/0+8
+      Text literal="foo" @ 0:2/2+3
 example 10
   Document
-    Paragraph @ 0:0+12
-      Text literal="[link](a\\ b)" @ 0:0+12
+    Paragraph @ 0:0/0+12
+      Text literal="[link](a\\ b)" @ 0:0/0+12
 example 11
   Document
-    Paragraph @ 0:0+5 1:0+78 2:0+46 3:0+7
-      Text literal="City:" @ 0:0+5
+    Paragraph @ 0:0/0+5 1:0/6+78 2:0/85+46 3:0/132+7
+      Text literal="City:" @ 0:0/0+5
       SoftLineBreak
-      HtmlInline literal="<span itemprop=\"contentLocation\" itemscope itemtype=\"https://schema.org/City\">" @ 1:0+78
+      HtmlInline literal="<span itemprop=\"contentLocation\" itemscope itemtype=\"https://schema.org/City\">" @ 1:0/6+78
       SoftLineBreak
-      HtmlInline literal="<meta itemprop=\"name\" content=\"Springfield\">" @ 2:2+44
+      HtmlInline literal="<meta itemprop=\"name\" content=\"Springfield\">" @ 2:2/87+44
       SoftLineBreak
-      HtmlInline literal="</span>" @ 3:0+7
+      HtmlInline literal="</span>" @ 3:0/132+7
 example 12
   Document
-    Paragraph @ 0:0+54
-      Link destination="javascript&colon;alert%28'XSS'%29" title=null @ 0:0+54
-        Text literal="XSS" @ 0:1+3
+    Paragraph @ 0:0/0+54
+      Link destination="javascript&colon;alert%28'XSS'%29" title=null @ 0:0/0+54
+        Text literal="XSS" @ 0:1/1+3
 example 13
   Document
-    Paragraph @ 0:0+45
-      Link destination="https://www.example.com/home/%25batty" title=null @ 0:0+45
-        Text literal="link" @ 0:1+4
+    Paragraph @ 0:0/0+45
+      Link destination="https://www.example.com/home/%25batty" title=null @ 0:0/0+45
+        Text literal="link" @ 0:1/1+4
 example 14
   Document
-    HtmlBlock literal="</script>" @ 0:0+9
-    HtmlBlock literal="</pre>" @ 2:0+6
-    HtmlBlock literal="</style>" @ 4:0+8
+    HtmlBlock literal="</script>" @ 0:0/0+9
+    HtmlBlock literal="</pre>" @ 2:0/11+6
+    HtmlBlock literal="</style>" @ 4:0/19+8
 example 15
   Document
-    Paragraph @ 0:0+10
-      Text literal="[a](<b) c>" @ 0:0+10
+    Paragraph @ 0:0/0+10
+      Text literal="[a](<b) c>" @ 0:0/0+10
 example 16
   Document
-    Paragraph @ 0:0+23 1:0+4
-      Emphasis openingDelimiter="*" closingDelimiter="*" @ 0:0+22
-        Text literal="failed to be italic!" @ 0:1+20
-      HardLineBreak @ 0:22+1
-      Text literal="text" @ 1:0+4
+    Paragraph @ 0:0/0+23 1:0/24+4
+      Emphasis openingDelimiter="*" closingDelimiter="*" @ 0:0/0+22
+        Text literal="failed to be italic!" @ 0:1/1+20
+      HardLineBreak @ 0:22/22+1
+      Text literal="text" @ 1:0/24+4
 example 17
   Document
-    Paragraph @ 0:0+4 1:0+2
-      Text literal="a " @ 0:0+2
-      HtmlInline literal="<?\n?>" @ 0:2+2 1:0+2
+    Paragraph @ 0:0/0+4 1:0/5+2
+      Text literal="a " @ 0:0/0+2
+      HtmlInline literal="<?\n?>" @ 0:2/2+2 1:0/5+2
 example 18
   Document
-    LinkReferenceDefinition label="\\\nfoo" destination="/uri" title=null @ 0:0+2 1:0+10
-    Paragraph @ 3:0+2 4:0+4
-      Link destination="/uri" title=null @ 3:0+2 4:0+4
-        HardLineBreak @ 3:1+1
-        Text literal="foo" @ 4:0+3
+    LinkReferenceDefinition label="\\\nfoo" destination="/uri" title=null @ 0:0/0+2 1:0/3+10
+    Paragraph @ 3:0/15+2 4:0/18+4
+      Link destination="/uri" title=null @ 3:0/15+2 4:0/18+4
+        HardLineBreak @ 3:1/16+1
+        Text literal="foo" @ 4:0/18+3
 example 19
   Document
-    BulletList tight=true marker="-" @ 0:0+10 1:0+11 2:0+15 3:0+9
-      ListItem markerIndent=0 contentIndent=2 @ 0:0+10
-        HtmlBlock literal="<script>" @ 0:2+8
-      ListItem markerIndent=0 contentIndent=2 @ 1:0+11 2:0+15 3:0+9
-        Paragraph @ 1:2+9 2:0+15 3:0+9
-          Text literal="some text" @ 1:2+9
+    BulletList tight=true marker="-" @ 0:0/0+10 1:0/11+11 2:0/23+15 3:0/39+9
+      ListItem markerIndent=0 contentIndent=2 @ 0:0/0+10
+        HtmlBlock literal="<script>" @ 0:2/2+8
+      ListItem markerIndent=0 contentIndent=2 @ 1:0/11+11 2:0/23+15 3:0/39+9
+        Paragraph @ 1:2/13+9 2:0/23+15 3:0/39+9
+          Text literal="some text" @ 1:2/13+9
           SoftLineBreak
-          Text literal="some other text" @ 2:0+15
+          Text literal="some other text" @ 2:0/23+15
           SoftLineBreak
-          HtmlInline literal="</script>" @ 3:0+9
+          HtmlInline literal="</script>" @ 3:0/39+9
 example 20
   Document
-    Paragraph @ 0:0+20
-      Text literal="**" @ 0:0+2
-      Emphasis openingDelimiter="*" closingDelimiter="*" @ 0:2+18
-        StrongEmphasis openingDelimiter="**" closingDelimiter="**" @ 0:3+16
-          Text literal="Hello" @ 0:5+5
-          Emphasis openingDelimiter="*" closingDelimiter="*" @ 0:10+7
-            Text literal="world" @ 0:11+5
+    Paragraph @ 0:0/0+20
+      Text literal="**" @ 0:0/0+2
+      Emphasis openingDelimiter="*" closingDelimiter="*" @ 0:2/2+18
+        StrongEmphasis openingDelimiter="**" closingDelimiter="**" @ 0:3/3+16
+          Text literal="Hello" @ 0:5/5+5
+          Emphasis openingDelimiter="*" closingDelimiter="*" @ 0:10/10+7
+            Text literal="world" @ 0:11/11+5

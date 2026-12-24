@@ -22,6 +22,7 @@ mod pathological_test;
 mod regression_test;
 mod source_line_test;
 mod source_span_integration_test;
+mod source_span_test;
 mod source_spans_test;
 mod spec_core_test;
 mod spec_cr_lf_core_test;
