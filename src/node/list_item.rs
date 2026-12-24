@@ -2,6 +2,10 @@ use std::cell::Cell;
 
 use super::{Node, Visitor};
 
+/// A child of a [`ListBlock`](crate::node::ListBlock), containing other blocks (e.g.
+/// [`Paragraph`](crate::node::Paragraph), other lists, etc).
+///
+/// See <https://spec.commonmark.org/0.31.2/#list-items>.
 #[derive(Default)]
 pub struct ListItem {
     marker_indent: Cell<Option<usize>>,

@@ -41,6 +41,10 @@ impl<'a> AbstractBlockParser<'a> for FootnoteBlockParser<'a> {
         if parser_state.get_indent() >= 4 {
             // It looks like content needs to be indented by 4 so that it's part of a footnote (instead of starting a new block).
             BlockContinue::at_column(4)
+        } else if parser_state.is_blank() {
+            // A blank line doesn't finish a footnote yet. If there's another line with indent >= 4 after it,
+            // that should result in another paragraph in this footnote definition.
+            BlockContinue::at_index(parser_state.get_index())
         } else {
             // We're not continuing to give other block parsers a chance to interrupt this definition.
             // But if no other block parser applied (including another FootnotesBlockParser), we will

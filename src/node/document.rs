@@ -1,5 +1,6 @@
 use super::{Node, Visitor};
 
+/// The root block of a document, containing the top-level blocks.
 #[derive(Default)]
 pub struct Document;
 

@@ -1,5 +1,13 @@
 use super::{Node, Visitor};
 
+/// A hard line break, e.g.:
+///
+/// ```markdown
+/// line\
+/// break
+/// ```
+///
+/// See <https://spec.commonmark.org/0.31.2/#hard-line-breaks>.
 #[derive(Default)]
 pub struct HardLineBreak;
 

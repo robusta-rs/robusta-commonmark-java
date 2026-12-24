@@ -2,7 +2,7 @@ use std::any::Any;
 
 use super::{Node, Visitor};
 
-/// Base of the block nodes that extensions add.
+/// A block that extensions can implement to define custom blocks (not part of the core specification).
 ///
 /// `(custom as &dyn Any).downcast_ref::<T>()` finds out which one a node is.
 pub trait CustomBlock: Any {

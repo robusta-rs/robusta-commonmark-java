@@ -2,6 +2,13 @@ use std::cell::Cell;
 
 use super::{Node, Visitor};
 
+/// An image, e.g.:
+///
+/// ```markdown
+/// ![foo](/url "title")
+/// ```
+///
+/// See <https://spec.commonmark.org/0.31.2/#images>.
 #[derive(Default)]
 pub struct Image<'a> {
     destination: Cell<&'a str>,

@@ -4,6 +4,17 @@ use crate::Arena;
 
 use super::{ListBlock, Node, Visitor};
 
+/// An ordered list, e.g.:
+///
+/// ```markdown
+/// 1. One
+/// 2. Two
+/// 3. Three
+/// ```
+///
+/// The children are [`ListItem`](crate::node::ListItem) blocks, which contain other blocks (or nested lists).
+///
+/// See <https://spec.commonmark.org/0.31.2/#list-items>.
 #[derive(Default)]
 pub struct OrderedList<'a> {
     pub list_block: ListBlock,

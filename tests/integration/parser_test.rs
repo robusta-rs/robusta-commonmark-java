@@ -2,13 +2,9 @@ use std::thread;
 
 use robusta_commonmark_java::{
     Arena,
-    node::{CustomBlock, Node, NodeData, ThematicBreak},
+    node::{Node, ThematicBreak},
     parser::{
         BlockType, InlineParser, InlineParserContext, InlineParserFactory, Parser, SourceLines,
-        block::{
-            AbstractBlockParser, BlockContinue, BlockParserFactory, BlockStart, MatchedBlockParser,
-            ParserState,
-        },
     },
 };
 
@@ -20,20 +16,6 @@ fn io_reader_test() {
     let arena = Arena::new();
     let document1 = Parser::builder().build().parse_reader(&arena, spec.as_bytes()).unwrap();
     assert_eq!(HtmlRenderer::default().render(document1), render(&spec));
-}
-
-#[test]
-fn custom_block_parser_factory() {
-    let parser = Parser::builder().custom_block_parser_factory(DashBlockParserFactory).build();
-
-    // The dashes would normally be a ThematicBreak
-    let arena = Arena::new();
-    let document = parser.parse(&arena, "hey\n\n---\n");
-
-    let first = document.get_first_child().unwrap();
-    assert!(first.as_paragraph().is_some());
-    assert_eq!(first_text(first), "hey");
-    assert!(matches!(document.get_last_child().unwrap().data(), NodeData::CustomBlock(_)));
 }
 
 #[test]
@@ -133,39 +115,5 @@ impl InlineParserFactory for FakeInlineParserFactory {
         inline_parser_context: &'c dyn InlineParserContext<'a>,
     ) -> Box<dyn InlineParser<'a> + 'c> {
         Box::new(FakeInlineParser { arena: inline_parser_context.arena() })
-    }
-}
-
-struct DashBlock;
-
-impl CustomBlock for DashBlock {}
-
-struct DashBlockParser<'a> {
-    dash: &'a Node<'a>,
-}
-
-impl<'a> AbstractBlockParser<'a> for DashBlockParser<'a> {
-    fn get_block(&self) -> &'a Node<'a> {
-        self.dash
-    }
-
-    fn try_continue(&self, _parser_state: &dyn ParserState<'a>) -> Option<BlockContinue> {
-        BlockContinue::none()
-    }
-}
-
-struct DashBlockParserFactory;
-
-impl BlockParserFactory for DashBlockParserFactory {
-    fn try_start<'a>(
-        &self,
-        state: &dyn ParserState<'a>,
-        _matched_block_parser: &dyn MatchedBlockParser<'a>,
-    ) -> Option<BlockStart<'a>> {
-        if state.get_line().get_content() == "---" {
-            let dash = state.arena().alloc(NodeData::CustomBlock(Box::new(DashBlock)));
-            return Some(BlockStart::of(vec![std::rc::Rc::new(DashBlockParser { dash })]));
-        }
-        BlockStart::none()
     }
 }

@@ -103,6 +103,29 @@ fn def_contains_multiple_lines() {
 }
 
 #[test]
+fn def_contains_multiple_paragraphs() {
+    let arena = Arena::new();
+    let doc = parse(&arena, "[^1]: footnote p1\n\n    footnote p2\n");
+    assert_eq!(find_definition(doc).get_label(), "1");
+    let p1 = find::<FootnoteDefinition>(doc).get_first_child().unwrap();
+    assert!(p1.as_paragraph().is_some());
+    assert_text("footnote p1", p1.get_first_child());
+    let p2 = p1.get_next().unwrap();
+    assert!(p2.as_paragraph().is_some());
+    assert_text("footnote p2", p2.get_first_child());
+}
+
+#[test]
+fn def_followed_by_paragraph() {
+    let arena = Arena::new();
+    let doc = parse(&arena, "[^1]: footnote\n\nnormal paragraph\n");
+    assert_eq!(find_definition(doc).get_label(), "1");
+    let def = find::<FootnoteDefinition>(doc);
+    assert_text("footnote", def.get_first_child().unwrap().get_first_child());
+    assert_text("normal paragraph", def.get_next().unwrap().get_first_child());
+}
+
+#[test]
 fn def_contains_list() {
     let arena = Arena::new();
     let doc = parse(&arena, "[^1]: - foo\n    - bar\n");

@@ -66,12 +66,13 @@ impl BlockParserFactory for Factory {
         {
             let paragraph = matched_block_parser.get_paragraph_lines();
             if !paragraph.is_empty() {
+                let paragraph_lines = paragraph.get_lines().len();
                 let setext_heading =
                     HeadingParser::new(state.arena(), setext_heading_level, paragraph);
                 return Some(
                     BlockStart::of(vec![Rc::new(setext_heading)])
                         .at_index(content.len())
-                        .replace_active_block_parser(),
+                        .replace_paragraph_lines(paragraph_lines),
                 );
             }
         }

@@ -95,6 +95,14 @@ impl<'a> LinkReferenceDefinitionParser<'a> {
         self.state
     }
 
+    pub fn remove_lines(&mut self, lines: usize) -> Vec<SourceSpan> {
+        let removed_spans =
+            self.source_spans[self.source_spans.len().saturating_sub(lines)..].to_vec();
+        Self::remove_last(lines, &mut self.paragraph_lines);
+        Self::remove_last(lines, &mut self.source_spans);
+        removed_spans
+    }
+
     fn start_definition(&mut self, scanner: &mut Scanner<'a>) -> bool {
         // Finish any outstanding references now. We don't do this earlier because we need addSourceSpan to have been
         // called before we do it.
@@ -261,6 +269,10 @@ impl<'a> LinkReferenceDefinitionParser<'a> {
 
         self.reference_valid = false;
         self.destination = "";
+    }
+
+    fn remove_last<T>(n: usize, list: &mut Vec<T>) {
+        list.truncate(list.len().saturating_sub(n));
     }
 }
 

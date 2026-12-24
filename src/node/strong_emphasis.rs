@@ -2,6 +2,13 @@ use std::cell::Cell;
 
 use super::{Delimited, Node, Visitor};
 
+/// Strong emphasis, e.g.:
+///
+/// ```markdown
+/// Some **strong emphasis** or __strong emphasis__
+/// ```
+///
+/// See <https://spec.commonmark.org/0.31.2/#emphasis-and-strong-emphasis>.
 #[derive(Default)]
 pub struct StrongEmphasis<'a> {
     delimiter: Cell<Option<&'a str>>,

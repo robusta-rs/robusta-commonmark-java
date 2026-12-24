@@ -2,6 +2,17 @@ use std::cell::Cell;
 
 use super::{Node, Visitor};
 
+/// A thematic break, e.g. between text:
+///
+/// ```markdown
+/// Some text
+///
+/// ___
+///
+/// Some other text.
+/// ```
+///
+/// See <https://spec.commonmark.org/0.31.2/#thematic-breaks>.
 #[derive(Default)]
 pub struct ThematicBreak<'a> {
     literal: Cell<Option<&'a str>>,

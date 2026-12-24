@@ -94,4 +94,8 @@ impl<'a> ParagraphParser<'a> {
     pub fn get_paragraph_lines(&self) -> SourceLines<'a> {
         self.link_reference_definition_parser.borrow().get_paragraph_lines()
     }
+
+    pub fn remove_lines(&self, lines: usize) -> Vec<SourceSpan> {
+        self.link_reference_definition_parser.borrow_mut().remove_lines(lines)
+    }
 }
