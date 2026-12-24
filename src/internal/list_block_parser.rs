@@ -213,7 +213,8 @@ impl BlockParserFactory for Factory {
         }
         let marker_index = state.get_next_non_space_index();
         let marker_column = state.get_column() + state.get_indent();
-        let in_paragraph = !matched_block_parser.get_paragraph_lines().is_empty();
+        // A paragraph that only has link reference definitions so far is still open
+        let in_paragraph = matched.get_block().as_paragraph().is_some();
         let list_data = ListBlockParser::parse_list(
             state.arena(),
             state.get_line().get_content(),
