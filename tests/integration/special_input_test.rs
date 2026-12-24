@@ -213,3 +213,13 @@ fn html_block_interrupting_list() {
         "<ul>\n<li>\n<script>\n</li>\n<li>some text\nsome other text</li>\n</ul>\n</script>\n",
     );
 }
+
+#[test]
+fn emphasis_after_hard_line_break() {
+    assert_rendering("Hello  \n**Bar**\nFoo\n", "<p>Hello<br />\n<strong>Bar</strong>\nFoo</p>\n");
+
+    assert_rendering(
+        "Hello  \n**Bar**  \nFoo\n",
+        "<p>Hello<br />\n<strong>Bar</strong><br />\nFoo</p>\n",
+    );
+}

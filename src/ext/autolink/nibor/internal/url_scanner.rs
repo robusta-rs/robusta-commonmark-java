@@ -46,7 +46,7 @@ fn scheme_special(c: u8) -> bool {
 
 #[cfg(test)]
 mod tests {
-    use crate::ext::autolink::nibor::autolink_test_case::{self, assert_not_linked};
+    use crate::ext::autolink::nibor::autolink_test_case;
 
     use super::*;
 
@@ -264,5 +264,10 @@ mod tests {
     #[track_caller]
     fn assert_linked(input: &str, expected: &str) {
         autolink_test_case::assert_linked(input, expected, LinkType::Url);
+    }
+
+    #[track_caller]
+    fn assert_not_linked(input: &str) {
+        autolink_test_case::assert_not_linked(input, LinkType::Url);
     }
 }

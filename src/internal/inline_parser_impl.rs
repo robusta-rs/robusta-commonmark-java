@@ -451,14 +451,13 @@ impl<'a> InlineParserImpl<'_, 'a> {
         //   - Collapsed: `[foo][]`    (foo is both the text and label)
         //   - Shortcut:  `[foo]`      (foo is both the text and label)
 
-        let text = self.scanner.get_source(opener.content_position, before_close).get_content();
-
         // Starting position is after the closing `]`
         let after_close = self.scanner.position();
 
         // Maybe an inline link/image
         let destination_title = Self::parse_inline_destination_title(self.arena, &mut self.scanner);
         if let Some(destination_title) = destination_title {
+            let text = self.scanner.get_source(opener.content_position, before_close).get_content();
             return Some(LinkInfoImpl {
                 marker: opener.marker_node,
                 opening_bracket: opener.bracket_node,
@@ -489,6 +488,7 @@ impl<'a> InlineParserImpl<'_, 'a> {
             return None;
         }
 
+        let text = self.scanner.get_source(opener.content_position, before_close).get_content();
         Some(LinkInfoImpl {
             marker: opener.marker_node,
             opening_bracket: opener.bracket_node,
@@ -692,11 +692,9 @@ impl<'a> InlineParserImpl<'_, 'a> {
     fn parse_line_break(&mut self) -> &'a Node<'a> {
         self.scanner.next();
 
-        if self.trailing_spaces >= 2 {
-            self.arena.alloc(HardLineBreak)
-        } else {
-            self.arena.alloc(SoftLineBreak)
-        }
+        let hard = self.trailing_spaces >= 2;
+        self.trailing_spaces = 0;
+        if hard { self.arena.alloc(HardLineBreak) } else { self.arena.alloc(SoftLineBreak) }
     }
 
     /// Parse the next character as plain text, and possibly more if the following characters are non-special.

@@ -1,6 +1,6 @@
 [package]
 name = "robusta-commonmark-java"
-version = "0.26.0"
+version = "0.27.0"
 authors = ["Thomas Ropke"]
 categories = ["parser-implementations", "text-processing"]
 edition = "2024"
@@ -13,8 +13,8 @@ rust-version = "1.98.0"
 description = "A Rust port of the commonmark-java Markdown parser"
 
 [package.metadata.commonmark-java]
-version = "0.26.0"
-commit = "6874637cc60a219165259b857a07a0cad28b223a"
+version = "0.27.1"
+commit = "cded1b17fd6c557e7bd162b8cbe46e3e21f2adfe"
 
 [lints.rust]
 absolute_paths_not_starting_with_crate = "warn"
