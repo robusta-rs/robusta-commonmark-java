@@ -1,5 +1,13 @@
 # robusta-commonmark-java
 
+[![Crates.io][crates-badge]][crates-url]
+[![Docs.rs][docs-badge]][docs-url]
+
+[crates-badge]: https://img.shields.io/crates/d/robusta-commonmark-java?label=crates.io
+[crates-url]: https://crates.io/crates/robusta-commonmark-java
+[docs-badge]: https://img.shields.io/docsrs/robusta-commonmark-java
+[docs-url]: https://docs.rs/robusta-commonmark-java
+
 This is a Rust port of [commonmark-java](https://github.com/commonmark/commonmark-java), the Markdown parser that the JDK includes and that javadoc reads Markdown documentation comments with.
 
 For the same text, `robusta-commonmark-java` builds the same node tree as commonmark-java.
