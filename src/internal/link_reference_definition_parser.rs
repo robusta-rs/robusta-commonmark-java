@@ -16,7 +16,7 @@ pub struct LinkReferenceDefinitionParser<'a> {
 
     state: State,
 
-    paragraph_lines: Vec<SourceLine<'a>>,
+    paragraph_lines: SourceLines<'a>,
     definitions: Vec<&'a Node<'a>>,
     source_spans: Vec<SourceSpan>,
 
@@ -25,6 +25,7 @@ pub struct LinkReferenceDefinitionParser<'a> {
     title_delimiter: char,
     title: Option<String>,
     reference_valid: bool,
+    reference_source_span_count: usize,
 }
 
 impl<'a> LinkReferenceDefinitionParser<'a> {
@@ -32,7 +33,7 @@ impl<'a> LinkReferenceDefinitionParser<'a> {
         Self {
             arena,
             state: State::StartDefinition,
-            paragraph_lines: Vec::new(),
+            paragraph_lines: SourceLines::empty(),
             definitions: Vec::new(),
             source_spans: Vec::new(),
             label: String::new(),
@@ -40,11 +41,12 @@ impl<'a> LinkReferenceDefinitionParser<'a> {
             title_delimiter: '\0',
             title: None,
             reference_valid: false,
+            reference_source_span_count: 0,
         }
     }
 
     pub fn parse(&mut self, line: SourceLine<'a>) {
-        self.paragraph_lines.push(line);
+        self.paragraph_lines.add_line(line);
         if self.state == State::Paragraph {
             // We're in a paragraph now. Link reference definitions can only appear at the beginning, so once
             // we're in a paragraph, there's no going back.
@@ -74,11 +76,16 @@ impl<'a> LinkReferenceDefinitionParser<'a> {
 
     pub fn add_source_span(&mut self, source_span: SourceSpan) {
         self.source_spans.push(source_span);
+        // Clearing paragraph_lines commits the current line to a valid definition. Its span arrives after parsing, so
+        // record the boundary here.
+        if self.paragraph_lines.is_empty() {
+            self.reference_source_span_count = self.source_spans.len();
+        }
     }
 
     /// The lines that are normal paragraph content, without newlines
-    pub fn get_paragraph_lines(&self) -> SourceLines<'a> {
-        SourceLines::of_lines(self.paragraph_lines.clone())
+    pub fn get_paragraph_lines(&self) -> &SourceLines<'a> {
+        &self.paragraph_lines
     }
 
     pub fn get_paragraph_source_spans(&self) -> &[SourceSpan] {
@@ -98,7 +105,8 @@ impl<'a> LinkReferenceDefinitionParser<'a> {
     pub fn remove_lines(&mut self, lines: usize) -> Vec<SourceSpan> {
         let removed_spans =
             self.source_spans[self.source_spans.len().saturating_sub(lines)..].to_vec();
-        Self::remove_last(lines, &mut self.paragraph_lines);
+        let l = self.paragraph_lines.get_lines();
+        self.paragraph_lines = SourceLines::of_lines(l[..l.len().saturating_sub(lines)].to_vec());
         Self::remove_last(lines, &mut self.source_spans);
         removed_spans
     }
@@ -179,7 +187,7 @@ impl<'a> LinkReferenceDefinitionParser<'a> {
             // Destination was at end of line, so this is a valid reference for sure (and maybe a title).
             // If not at end of line, wait for title to be valid first.
             self.reference_valid = true;
-            self.paragraph_lines.clear();
+            self.paragraph_lines = SourceLines::empty();
         } else if whitespace == 0 {
             // spec: The title must be separated from the link destination by whitespace
             return false;
@@ -245,7 +253,7 @@ impl<'a> LinkReferenceDefinitionParser<'a> {
             return false;
         }
         self.reference_valid = true;
-        self.paragraph_lines.clear();
+        self.paragraph_lines = SourceLines::empty();
 
         // See if there's another definition.
         self.state = State::StartDefinition;
@@ -262,9 +270,13 @@ impl<'a> LinkReferenceDefinitionParser<'a> {
         let t = self
             .title
             .take()
+            .filter(|_| self.state != State::Title)
             .map(|title| self.arena.alloc_str(Escaping::unescape_string(&title).into_owned()));
         let definition = self.arena.alloc(LinkReferenceDefinition::new(label, d, t));
-        definition.set_source_spans(mem::take(&mut self.source_spans));
+        definition.set_source_spans(
+            self.source_spans.drain(..self.reference_source_span_count).collect(),
+        );
+        self.reference_source_span_count = 0;
         self.definitions.push(definition);
 
         self.reference_valid = false;
@@ -295,7 +307,11 @@ enum State {
 
 #[cfg(test)]
 mod tests {
-    use crate::{Arena, node::Node, parser::SourceLine};
+    use crate::{
+        Arena,
+        node::{Node, SourceSpan},
+        parser::SourceLine,
+    };
 
     use super::{LinkReferenceDefinitionParser, State};
 
@@ -467,14 +483,68 @@ mod tests {
     fn test_title_multiline4() {
         let arena = Arena::new();
         let mut parser = LinkReferenceDefinitionParser::new(&arena);
+        let definition_span = SourceSpan::of(0, 0, 0, 11);
+        let title_span = SourceSpan::of(1, 0, 12, 6);
+        let invalid_span = SourceSpan::of(2, 0, 19, 4);
         parse(&mut parser, "[foo]: /url");
+        parser.add_source_span(definition_span);
         assert_eq!(parser.get_state(), State::StartTitle);
         parse(&mut parser, "(title");
+        parser.add_source_span(title_span);
         assert_eq!(parser.get_state(), State::Title);
         parse(&mut parser, "foo(");
+        parser.add_source_span(invalid_span);
         assert_eq!(parser.get_state(), State::Paragraph);
 
         assert_def(parser.get_definitions()[0], "foo", "/url", None);
+        assert_eq!(*parser.get_definitions()[0].get_source_spans(), [definition_span]);
+        assert_paragraph_lines("(title\nfoo(", &parser);
+        assert_eq!(parser.get_paragraph_source_spans(), [title_span, invalid_span]);
+    }
+
+    #[test]
+    fn test_unclosed_multiline_title_keeps_paragraph_source_spans() {
+        let arena = Arena::new();
+        let mut parser = LinkReferenceDefinitionParser::new(&arena);
+        let definition_span = SourceSpan::of(0, 0, 0, 11);
+        let paragraph_span = SourceSpan::of(1, 0, 12, 14);
+
+        parse(&mut parser, "[foo]: /url");
+        parser.add_source_span(definition_span);
+        parse(&mut parser, "(partial title");
+        parser.add_source_span(paragraph_span);
+
+        let definitions = parser.get_definitions();
+
+        assert_eq!(definitions.len(), 1);
+        assert_def(definitions[0], "foo", "/url", None);
+        assert_eq!(*definitions[0].get_source_spans(), [definition_span]);
+        assert_paragraph_lines("(partial title", &parser);
+        assert_eq!(parser.get_paragraph_source_spans(), [paragraph_span]);
+    }
+
+    #[test]
+    fn test_multiline_title_with_trailing_garbage_keeps_paragraph_source_spans() {
+        let arena = Arena::new();
+        let mut parser = LinkReferenceDefinitionParser::new(&arena);
+        let definition_span = SourceSpan::of(0, 0, 0, 11);
+        let title_span = SourceSpan::of(1, 0, 12, 6);
+        let invalid_span = SourceSpan::of(2, 0, 19, 18);
+
+        parse(&mut parser, "[foo]: /url");
+        parser.add_source_span(definition_span);
+        parse(&mut parser, "\"title");
+        parser.add_source_span(title_span);
+        parse(&mut parser, "continued\" garbage");
+        parser.add_source_span(invalid_span);
+
+        let definitions = parser.get_definitions();
+
+        assert_eq!(definitions.len(), 1);
+        assert_def(definitions[0], "foo", "/url", None);
+        assert_eq!(*definitions[0].get_source_spans(), [definition_span]);
+        assert_paragraph_lines("\"title\ncontinued\" garbage", &parser);
+        assert_eq!(parser.get_paragraph_source_spans(), [title_span, invalid_span]);
     }
 
     #[test]

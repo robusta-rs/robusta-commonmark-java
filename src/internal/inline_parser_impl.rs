@@ -1,4 +1,4 @@
-use std::{any::Any, borrow::Cow, mem, ptr, sync::Arc};
+use std::{any::Any, borrow::Cow, cell::OnceCell, mem, ptr, sync::Arc};
 
 use rustc_hash::FxHashMap;
 
@@ -472,11 +472,12 @@ impl<'a> InlineParserImpl<'_, 'a> {
         // Maybe an inline link/image
         let destination_title = Self::parse_inline_destination_title(self.arena, &mut self.scanner);
         if let Some(destination_title) = destination_title {
-            let text = self.scanner.get_source(opener.content_position, before_close).get_content();
             return Some(LinkInfoImpl {
                 marker: opener.marker_node,
                 opening_bracket: opener.bracket_node,
-                text,
+                text_start: opener.content_position,
+                text_end: before_close,
+                text: OnceCell::new(),
                 label: None,
                 destination: Some(destination_title.destination),
                 title: destination_title.title,
@@ -503,11 +504,12 @@ impl<'a> InlineParserImpl<'_, 'a> {
             return None;
         }
 
-        let text = self.scanner.get_source(opener.content_position, before_close).get_content();
         Some(LinkInfoImpl {
             marker: opener.marker_node,
             opening_bracket: opener.bracket_node,
-            text,
+            text_start: opener.content_position,
+            text_end: before_close,
+            text: OnceCell::new(),
             label,
             destination: None,
             title: None,
@@ -1146,7 +1148,9 @@ struct DestinationTitle<'a> {
 struct LinkInfoImpl<'a> {
     marker: Option<&'a Node<'a>>,
     opening_bracket: &'a Node<'a>,
-    text: Cow<'a, str>,
+    text_start: Position,
+    text_end: Position,
+    text: OnceCell<Cow<'a, str>>,
     label: Option<Cow<'a, str>>,
     destination: Option<&'a str>,
     title: Option<&'a str>,
@@ -1162,8 +1166,10 @@ impl<'a> LinkInfo<'a> for LinkInfoImpl<'a> {
         self.opening_bracket
     }
 
-    fn text(&self) -> &str {
-        &self.text
+    fn text(&self, scanner: &Scanner<'a>) -> &str {
+        // Inline links don't need the source text unless a custom processor requests it. Copying it eagerly for each
+        // nested image would take quadratic time.
+        self.text.get_or_init(|| scanner.get_source(self.text_start, self.text_end).get_content())
     }
 
     fn label(&self) -> Option<&str> {

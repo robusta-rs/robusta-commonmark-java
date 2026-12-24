@@ -81,3 +81,44 @@ fn loose_blank_line_after_code_block() {
         "<ol>\n<li>\n<pre><code>foo\n</code></pre>\n<p>bar</p>\n</li>\n</ol>\n",
     );
 }
+
+#[test]
+fn loose_blank_line_after_html_block() {
+    assert_rendering(
+        "- <!-- comment -->\n\n  bar\n",
+        "<ul>\n<li>\n<!-- comment -->\n<p>bar</p>\n</li>\n</ul>\n",
+    );
+}
+
+#[test]
+fn loose_blank_line_after_indented_code_block() {
+    assert_rendering(
+        "-     foo\n\n  bar\n",
+        "<ul>\n<li>\n<pre><code>foo\n</code></pre>\n<p>bar</p>\n</li>\n</ul>\n",
+    );
+}
+
+#[test]
+fn loose_blank_line_after_setext_heading() {
+    assert_rendering(
+        "- foo\n  -\n\n  bar\n",
+        "<ul>\n<li>\n<h2>foo</h2>\n<p>bar</p>\n</li>\n</ul>\n",
+    );
+}
+
+#[test]
+fn tight_list_with_indented_code_block() {
+    assert_rendering(
+        "-     foo\n\n      bar\n  baz\n",
+        "<ul>\n<li>\n<pre><code>foo\n\nbar\n</code></pre>\nbaz</li>\n</ul>\n",
+    );
+}
+
+#[test]
+fn tight_outer_with_loose_nested() {
+    // The blank line is between two blocks of the nested item, not between two blocks of the outer item.
+    assert_rendering(
+        "- a\n  - b\n\n    c\n  # d\n",
+        "<ul>\n<li>a\n<ul>\n<li>\n<p>b</p>\n<p>c</p>\n</li>\n</ul>\n<h1>d</h1>\n</li>\n</ul>\n",
+    );
+}

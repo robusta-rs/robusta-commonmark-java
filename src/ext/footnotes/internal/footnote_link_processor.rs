@@ -16,7 +16,7 @@ impl LinkProcessor for FootnoteLinkProcessor {
     fn process<'a>(
         &self,
         link_info: &dyn LinkInfo<'a>,
-        _scanner: &mut Scanner<'a>,
+        scanner: &mut Scanner<'a>,
         context: &dyn InlineParserContext<'a>,
     ) -> Option<LinkResult<'a>> {
         let arena = context.arena();
@@ -37,7 +37,7 @@ impl LinkProcessor for FootnoteLinkProcessor {
             return LinkResult::none();
         }
 
-        let text = link_info.text();
+        let text = link_info.text(scanner);
         let Some(label) = text.strip_prefix('^') else {
             // Footnote reference needs to start with [^
             return LinkResult::none();

@@ -13,7 +13,9 @@ pub struct ListItemParser<'a> {
     /// this list item.
     content_indent: usize,
 
-    had_blank_line: Cell<bool>,
+    line_blank: Cell<bool>,
+
+    previous_line_blank: Cell<bool>,
 }
 
 impl<'a> ListItemParser<'a> {
@@ -21,7 +23,12 @@ impl<'a> ListItemParser<'a> {
         let block = ListItem::default();
         block.set_marker_indent(Some(marker_indent));
         block.set_content_indent(Some(content_indent));
-        Self { block: arena.alloc(block), content_indent, had_blank_line: Cell::new(false) }
+        Self {
+            block: arena.alloc(block),
+            content_indent,
+            line_blank: Cell::new(false),
+            previous_line_blank: Cell::new(false),
+        }
     }
 }
 
@@ -31,8 +38,9 @@ impl<'a> AbstractBlockParser<'a> for ListItemParser<'a> {
     }
 
     fn can_contain(&self, _child_block: &'a Node<'a>) -> bool {
-        if self.had_blank_line.get() {
-            // We saw a blank line in this list item, that means the list block is loose.
+        if self.previous_line_blank.get() {
+            // A new block starts after a blank line, and blank lines after an empty list item end the item, so this
+            // item already has a block before the blank line. That means the list block is loose.
             //
             // spec: if any of its constituent list items directly contain two block-level elements with a blank line
             // between them
@@ -48,16 +56,15 @@ impl<'a> AbstractBlockParser<'a> for ListItemParser<'a> {
     }
 
     fn try_continue(&self, state: &dyn ParserState<'a>) -> Option<BlockContinue> {
-        if state.is_blank() {
+        // Only remember whether the previous line was blank, so that blank lines inside a block that continues
+        // afterwards (e.g. a code block) don't affect if the list is tight.
+        self.previous_line_blank.set(self.line_blank.get());
+        self.line_blank.set(state.is_blank());
+        if self.line_blank.get() {
             if self.block.get_first_child().is_none() {
                 // Blank line after empty list item
                 return BlockContinue::none();
             }
-            let active_block = state.get_active_block_parser().get_block();
-            // If the active block is a code block, blank lines in it should not affect if the list is tight.
-            self.had_blank_line.set(
-                active_block.as_paragraph().is_some() || active_block.as_list_item().is_some(),
-            );
             return BlockContinue::at_index(state.get_next_non_space_index());
         }
 

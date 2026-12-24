@@ -68,7 +68,7 @@ impl BlockParserFactory for Factory {
             if !paragraph.is_empty() {
                 let paragraph_lines = paragraph.get_lines().len();
                 let setext_heading =
-                    HeadingParser::new(state.arena(), setext_heading_level, paragraph);
+                    HeadingParser::new(state.arena(), setext_heading_level, paragraph.clone());
                 return Some(
                     BlockStart::of(vec![Rc::new(setext_heading)])
                         .at_index(content.len())
