@@ -16,7 +16,7 @@ fi
 classes="$repo/target/oracle/tree_dump"
 rm -rf "$classes"
 mkdir -p "$classes"
-find "$java_ref"/commonmark{,-ext-gfm-strikethrough,-ext-gfm-tables}/src/main/java -name '*.java' ! -name module-info.java -exec \
+find "$java_ref"/commonmark{,-ext-gfm-alerts,-ext-gfm-strikethrough,-ext-gfm-tables}/src/main/java -name '*.java' ! -name module-info.java -exec \
   javac -d "$classes" -encoding UTF-8 \
   "$java_ref"/commonmark-test-util/src/main/java/org/commonmark/testutil/example/Example{,Reader}.java \
   "$repo/tools/oracle/tree_dump/TreeDump.java" {} +
@@ -30,3 +30,4 @@ for name in spec cmark-regression commonmark.js-regression; do
 done
 dump gfm-spec table
 dump gfm-spec strikethrough
+dump alerts-spec alert

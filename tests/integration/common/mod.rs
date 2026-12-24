@@ -1,3 +1,4 @@
+pub mod alert_html_node_renderer;
 pub mod example_reader;
 pub mod extensions;
 pub mod html_renderer;

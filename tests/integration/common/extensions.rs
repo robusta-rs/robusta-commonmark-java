@@ -3,7 +3,9 @@ use robusta_commonmark_java::{
         autolink::AutolinkExtension,
         footnotes::FootnotesExtension,
         front::matter::YamlFrontMatterExtension,
-        gfm::{strikethrough::StrikethroughExtension, tables::TablesExtension},
+        gfm::{
+            alerts::AlertsExtension, strikethrough::StrikethroughExtension, tables::TablesExtension,
+        },
         image::attributes::ImageAttributesExtension,
         ins::InsExtension,
         task::list::items::TaskListItemsExtension,
@@ -13,8 +15,9 @@ use robusta_commonmark_java::{
 };
 
 use super::{
-    html_renderer::HtmlRenderer, image_attributes_attribute_provider, ins_html_node_renderer,
-    strikethrough_html_node_renderer, table_html_node_renderer, task_list_item_html_node_renderer,
+    alert_html_node_renderer, html_renderer::HtmlRenderer, image_attributes_attribute_provider,
+    ins_html_node_renderer, strikethrough_html_node_renderer, table_html_node_renderer,
+    task_list_item_html_node_renderer,
 };
 
 /// A parser builder with all extensions.
@@ -24,6 +27,7 @@ pub fn parser_builder() -> Builder {
         &FootnotesExtension::create() as _,
         &ImageAttributesExtension::create() as _,
         &InsExtension::create() as _,
+        &AlertsExtension::create() as _,
         &StrikethroughExtension::create() as _,
         &TablesExtension::create() as _,
         &TaskListItemsExtension::create() as _,
@@ -42,6 +46,7 @@ pub fn renderer() -> HtmlRenderer {
 
 /// Each of these renders only the nodes of its own extension.
 fn render_custom_node<'a>(renderer: &HtmlRenderer, node: &'a Node<'a>, html: &mut String) {
+    alert_html_node_renderer::render(renderer, node, html);
     ins_html_node_renderer::render(renderer, node, html);
     strikethrough_html_node_renderer::render(renderer, node, html);
     table_html_node_renderer::render(renderer, node, html);

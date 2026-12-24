@@ -1,6 +1,8 @@
 mod common;
 
 mod abstract_visitor_test;
+mod alerts_spec_test;
+mod alerts_test;
 mod autolink_test;
 mod block_parser_factory_test;
 mod bounds_integration_test;

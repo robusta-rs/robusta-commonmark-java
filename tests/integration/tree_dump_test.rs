@@ -1,6 +1,8 @@
 use robusta_commonmark_java::{
     Arena,
-    ext::gfm::{strikethrough::StrikethroughExtension, tables::TablesExtension},
+    ext::gfm::{
+        alerts::AlertsExtension, strikethrough::StrikethroughExtension, tables::TablesExtension,
+    },
     parser::{Builder, IncludeSourceSpans, Parser},
 };
 
@@ -50,4 +52,10 @@ fn gfm_spec_tables() {
 fn gfm_spec_strikethrough() {
     let parser_builder = Parser::builder().extensions([&StrikethroughExtension::create() as _]);
     assert_trees("gfm-spec", "strikethrough", parser_builder);
+}
+
+#[test]
+fn alerts_spec() {
+    let parser_builder = Parser::builder().extensions([&AlertsExtension::create() as _]);
+    assert_trees("alerts-spec", "alert", parser_builder);
 }

@@ -88,6 +88,66 @@ fn threading() {
     });
 }
 
+#[test]
+fn max_open_block_parsers_is_opt_in() {
+    let arena = Arena::new();
+    let source = alternating_nested_list(9);
+    let document = Parser::builder().build().parse(&arena, &source);
+
+    assert_eq!(render_text(deepest_structured_paragraph(document, 9)), "level9");
+}
+
+#[test]
+fn max_open_block_parsers_preserves_seven_logical_list_levels_at_seventeen_blocks() {
+    let arena = Arena::new();
+    let source = alternating_nested_list(7);
+    let document = Parser::builder().max_open_block_parsers(17).build().parse(&arena, &source);
+
+    assert_eq!(render_text(deepest_structured_paragraph(document, 7)), "level7");
+}
+
+#[test]
+fn max_open_block_parsers_preserves_eight_logical_list_levels_at_seventeen_blocks() {
+    let arena = Arena::new();
+    let source = alternating_nested_list(8);
+    let document = Parser::builder().max_open_block_parsers(17).build().parse(&arena, &source);
+
+    assert_eq!(render_text(deepest_structured_paragraph(document, 8)), "level8");
+}
+
+#[test]
+fn max_open_block_parsers_degrades_the_ninth_logical_list_level_to_plain_text() {
+    let arena = Arena::new();
+    let source = alternating_nested_list(9);
+    let document = Parser::builder().max_open_block_parsers(17).build().parse(&arena, &source);
+    let deepest_paragraph = deepest_structured_paragraph(document, 8);
+
+    assert_eq!(render_text(deepest_paragraph), "level8\n- level9");
+    assert!(deepest_paragraph.get_next().is_none());
+}
+
+#[test]
+fn max_open_block_parsers_also_limits_mixed_list_and_block_quote_nesting() {
+    let arena = Arena::new();
+    let source = "- level1\n  > level2\n  > > level3\n  > > > level4";
+    let document = Parser::builder().max_open_block_parsers(5).build().parse(&arena, source);
+
+    let list_block = document.get_first_child().unwrap();
+    assert!(list_block.as_bullet_list().is_some());
+
+    let list_item = list_block.get_first_child().unwrap();
+    let block_quote1 = list_item.get_last_child().unwrap();
+    assert!(block_quote1.as_block_quote().is_some());
+
+    let block_quote2 = block_quote1.get_last_child().unwrap();
+    assert!(block_quote2.as_block_quote().is_some());
+
+    let deepest_paragraph = block_quote2.get_last_child().unwrap();
+    assert!(deepest_paragraph.as_paragraph().is_some());
+    assert_eq!(render_text(deepest_paragraph), "level3\n&gt; level4");
+    assert!(deepest_paragraph.get_next().is_none());
+}
+
 fn first_text<'a>(mut n: &'a Node<'a>) -> &'a str {
     loop {
         if let Some(text) = n.as_text() {
@@ -95,6 +155,35 @@ fn first_text<'a>(mut n: &'a Node<'a>) -> &'a str {
         }
         n = n.get_first_child().unwrap();
     }
+}
+
+fn deepest_structured_paragraph<'a>(document: &'a Node<'a>, levels: usize) -> &'a Node<'a> {
+    let mut node = document.get_first_child().unwrap();
+    for _ in 1..levels {
+        assert!(node.as_list_block().is_some());
+        node = node.get_first_child().unwrap().get_last_child().unwrap();
+    }
+    assert!(node.as_list_block().is_some());
+    let paragraph = node.get_first_child().unwrap().get_first_child().unwrap();
+    assert!(paragraph.as_paragraph().is_some());
+    paragraph
+}
+
+fn render_text<'a>(paragraph: &'a Node<'a>) -> String {
+    let mut html = String::new();
+    HtmlRenderer::default().render_children(paragraph, &mut html);
+    html
+}
+
+fn alternating_nested_list(levels: usize) -> String {
+    let mut indent = 0;
+    let mut lines = Vec::new();
+    for level in 1..=levels {
+        let marker = if level % 2 == 0 { "1. " } else { "- " };
+        lines.push(format!("{:indent$}{marker}level{level}", ""));
+        indent += marker.len();
+    }
+    lines.join("\n")
 }
 
 struct FakeInlineParser<'a> {

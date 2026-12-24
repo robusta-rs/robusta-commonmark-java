@@ -13,7 +13,7 @@ be recognizable next to its Java original.
 One Rust file per Java source file, same base name in snake_case (`DocumentParser.java` -> `document_parser.rs`). The
 file holds one function for each of the Java file's methods, in the methods' order, except that the methods of an
 interface are together in its `impl` block. Each function does what its method does. A Java method that only serves the
-renderers is left out.
+renderers is left out, and so is such a parameter, like the title in `AlertsExtension.Builder.addCustomType`.
 
 | commonmark-java, `commonmark/src/main/java/org/commonmark/` | Port                                                   |
 | ----------------------------------------------------------- | ------------------------------------------------------ |
@@ -125,7 +125,7 @@ The examples in `tests/fixtures/` are commonmark-java's copies of `spec.txt` fro
 [commonmark-spec](https://github.com/commonmark/commonmark-spec) and of `test/regression.txt` from
 [cmark](https://github.com/commonmark/cmark) and [commonmark.js](https://github.com/commonmark/commonmark.js), and of
 `test/spec.txt` from [cmark-gfm](https://github.com/github/cmark-gfm) (`gfm-spec.txt`). They are licensed as stated in
-those repositories.
+those repositories. `alerts-spec.txt` is commonmark-java's own.
 
 `tree_dump_test.rs` compares node trees, attributes and source spans included, with those of commonmark-java for each
 example, of `gfm-spec.txt` only for the table and strikethrough examples. `tools/oracle/tree_dump/TreeDump.java` prints
