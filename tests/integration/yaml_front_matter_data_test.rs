@@ -2,10 +2,12 @@ use robusta_commonmark_java::{
     Arena,
     ext::front::matter::{YamlFrontMatterExtension, YamlFrontMatterNode, YamlFrontMatterVisitor},
     node::{CustomNode, Node, NodeData},
-    parser::Parser,
 };
 
-use crate::common::{html_renderer::HtmlRenderer, nodes::as_custom};
+use crate::common::{
+    nodes::as_custom,
+    yaml_front_matter_test_case::{self, assert_front_matter_data, get_front_matter_content},
+};
 
 #[test]
 fn simple_value() {
@@ -111,7 +113,12 @@ fn visitor_ignores_other_custom_nodes() {
     let document = parse(&arena, "---\nhello: world\n---\n");
     document.append_child(arena.alloc(NodeData::CustomNode(Box::new(TestNode))));
 
-    assert_data(document, &[("hello", &["world"])]);
+    let mut visitor = YamlFrontMatterVisitor::new();
+    document.accept(&mut visitor);
+
+    let data = visitor.get_data();
+    assert_eq!(data.len(), 1);
+    assert_eq!(data["hello"], ["world"]);
 }
 
 #[test]
@@ -123,7 +130,12 @@ fn nodes_can_be_modified() {
     node.set_key("see".to_string());
     node.set_values(vec!["you".to_string()]);
 
-    assert_data(document, &[("see", &["you"])]);
+    let mut visitor = YamlFrontMatterVisitor::new();
+    document.accept(&mut visitor);
+
+    let data = visitor.get_data();
+    assert_eq!(data.len(), 1);
+    assert_eq!(data["see"], ["you"]);
 }
 
 #[test]
@@ -159,36 +171,51 @@ fn value_that_is_only_a_quote() {
     );
 }
 
+#[test]
+fn content_nodes_not_present() {
+    let input = "---\nhello: world\n...\n\ngreat";
+
+    assert_eq!(get_front_matter_content(&YamlFrontMatterExtension::create(), input), "");
+}
+
+#[test]
+fn front_matter_present() {
+    let arena = Arena::new();
+    let document = parse(&arena, "---\nhello: world\n...\n\ngreat");
+    let mut visitor = YamlFrontMatterVisitor::new();
+    document.accept(&mut visitor);
+
+    assert!(!visitor.get_data().is_empty());
+    assert!(visitor.is_front_matter_present());
+}
+
+#[test]
+fn front_matter_not_present() {
+    let arena = Arena::new();
+    let document = parse(&arena, "great!");
+    let mut visitor = YamlFrontMatterVisitor::new();
+    document.accept(&mut visitor);
+
+    assert!(visitor.get_data().is_empty());
+    assert!(!visitor.is_front_matter_present());
+}
+
 #[track_caller]
 fn assert_rendering(source: &str, expected: &str) {
-    let arena = Arena::new();
-    let html = HtmlRenderer::default().render(parse(&arena, source));
-    assert_eq!(html, expected, "{source:?}");
+    yaml_front_matter_test_case::assert_rendering(
+        &YamlFrontMatterExtension::create(),
+        source,
+        expected,
+    );
 }
 
 #[track_caller]
 fn assert_front_matter(input: &str, expected: &[(&str, &[&str])]) {
-    let arena = Arena::new();
-    assert_data(parse(&arena, input), expected);
-}
-
-#[track_caller]
-fn assert_data<'a>(document: &'a Node<'a>, expected: &[(&str, &[&str])]) {
-    let mut visitor = YamlFrontMatterVisitor::new();
-    document.accept(&mut visitor);
-
-    let data = visitor.get_data();
-    assert!(data.keys().eq(expected.iter().map(|(key, _)| key)), "{data:?}");
-    for (key, values) in expected {
-        assert_eq!(data[*key], *values, "{key}");
-    }
+    assert_front_matter_data(&YamlFrontMatterExtension::create(), input, expected);
 }
 
 fn parse<'a>(arena: &'a Arena<'a>, input: &'a str) -> &'a Node<'a> {
-    Parser::builder()
-        .extensions([&YamlFrontMatterExtension::create() as _])
-        .build()
-        .parse(arena, input)
+    yaml_front_matter_test_case::parse(&YamlFrontMatterExtension::create(), arena, input)
 }
 
 /// Custom node for tests

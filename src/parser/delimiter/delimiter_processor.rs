@@ -27,6 +27,14 @@ pub trait DelimiterProcessor: Any + Send + Sync {
     /// delimiters were used, which must not be greater than the length of either opener or closer.
     ///
     /// Note that removal (unlinking) of the used delimiter [`Text`](crate::node::Text) nodes is done by the caller.
+    ///
+    /// When a node is created, it is expected to be inserted directly after [`DelimiterRun::get_opener`], which is what
+    /// [`Node::insert_after`](crate::node::Node::insert_after) on that node does. The parser looks for the created node
+    /// there to know how deeply nested it is, so that
+    /// [`Builder::max_inline_nesting`](crate::parser::Builder::max_inline_nesting) can limit it (without this, input
+    /// such as a long run of delimiters around a single character nests deeply enough to break recursive consumers of
+    /// the tree, e.g. renderers). A processor that inserts the node elsewhere still works, but its nodes are not counted
+    /// towards that limit.
     fn process<'a>(
         &self,
         arena: &'a Arena<'a>,

@@ -170,6 +170,15 @@ fn emphasis_multiple_of3_rule() {
     assert_rendering("a***b* c*", "<p>a*<em><em>b</em> c</em></p>\n");
 }
 
+// https://github.com/commonmark/cmark/issues/383
+#[test]
+fn emphasis() {
+    assert_rendering(
+        "*****Hello*world****",
+        "<p>**<em><strong>Hello<em>world</em></strong></em></p>\n",
+    );
+}
+
 #[test]
 fn render_even_regexp_produces_stackoverflow() {
     render(
@@ -222,4 +231,10 @@ fn emphasis_after_hard_line_break() {
         "Hello  \n**Bar**  \nFoo\n",
         "<p>Hello<br />\n<strong>Bar</strong><br />\nFoo</p>\n",
     );
+}
+
+#[test]
+fn code_spans_after_unclosed_backticks() {
+    assert_rendering("`` `a` `c`", "<p>`` <code>a</code> <code>c</code></p>\n");
+    assert_rendering("`` `a` `c` `e`", "<p>`` <code>a</code> <code>c</code> <code>e</code></p>\n");
 }

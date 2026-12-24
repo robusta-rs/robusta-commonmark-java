@@ -18,6 +18,7 @@ pub struct InlineParserContextImpl<'c, 'a> {
     delimiter_processors: &'c [Arc<dyn DelimiterProcessor>],
     link_processors: &'c [Box<dyn LinkProcessor>],
     link_markers: &'c [char],
+    max_inline_nesting: usize,
     definitions: &'c Definitions<'a>,
 }
 
@@ -28,6 +29,7 @@ impl<'c, 'a> InlineParserContextImpl<'c, 'a> {
         delimiter_processors: &'c [Arc<dyn DelimiterProcessor>],
         link_processors: &'c [Box<dyn LinkProcessor>],
         link_markers: &'c [char],
+        max_inline_nesting: usize,
         definitions: &'c Definitions<'a>,
     ) -> Self {
         Self {
@@ -36,6 +38,7 @@ impl<'c, 'a> InlineParserContextImpl<'c, 'a> {
             delimiter_processors,
             link_processors,
             link_markers,
+            max_inline_nesting,
             definitions,
         }
     }
@@ -60,6 +63,10 @@ impl<'a> InlineParserContext<'a> for InlineParserContextImpl<'_, 'a> {
 
     fn get_custom_link_markers(&self) -> &[char] {
         self.link_markers
+    }
+
+    fn get_max_inline_nesting(&self) -> usize {
+        self.max_inline_nesting
     }
 
     fn get_link_reference_definition(
@@ -157,6 +164,10 @@ mod tests {
 
         fn get_custom_link_markers(&self) -> &[char] {
             self.inline_parser_context.get_custom_link_markers()
+        }
+
+        fn get_max_inline_nesting(&self) -> usize {
+            self.inline_parser_context.get_max_inline_nesting()
         }
 
         fn get_link_reference_definition(

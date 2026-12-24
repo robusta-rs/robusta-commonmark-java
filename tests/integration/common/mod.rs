@@ -10,6 +10,7 @@ pub mod strikethrough_html_node_renderer;
 pub mod table_html_node_renderer;
 pub mod task_list_item_html_node_renderer;
 pub mod tree_dump;
+pub mod yaml_front_matter_test_case;
 
 use std::{fs, path::Path};
 

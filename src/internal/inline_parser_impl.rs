@@ -1,4 +1,4 @@
-use std::{any::Any, borrow::Cow, mem, sync::Arc};
+use std::{any::Any, borrow::Cow, mem, ptr, sync::Arc};
 
 use rustc_hash::FxHashMap;
 
@@ -38,6 +38,16 @@ pub struct InlineParserImpl<'c, 'a> {
     link_processors: Vec<&'c dyn LinkProcessor>,
     special_characters: BitSet,
     link_markers: BitSet,
+    max_inline_nesting: usize,
+
+    /// Whether `max_inline_nesting` is in effect, i.e. whether nesting depth is tracked.
+    limit_inline_nesting: bool,
+
+    /// How deeply nested each inline node we created is, keyed by node identity. A node's depth is one more than the
+    /// deepest recorded depth among the nodes it wraps, so it accounts for its whole subtree without having to walk it.
+    /// Both emphasis-like delimiters and links/images record here and read from here, so neither can be used to hide
+    /// depth from the other. Only maintained when `limit_inline_nesting` is set.
+    nesting_depths: FxHashMap<*const Node<'a>, usize>,
 
     /// The parsers for the current snippet, each with its trigger characters
     inline_parsers: Vec<(&'c [char], Box<dyn InlineContentParser>)>,
@@ -61,6 +71,7 @@ impl<'c, 'a> InlineParserImpl<'c, 'a> {
         let delimiter_processors =
             Self::calculate_delimiter_processors(context.get_custom_delimiter_processors());
         let link_markers = Self::calculate_link_markers(context.get_custom_link_markers());
+        let max_inline_nesting = context.get_max_inline_nesting();
         Self {
             arena: context.arena(),
             context,
@@ -73,6 +84,9 @@ impl<'c, 'a> InlineParserImpl<'c, 'a> {
             delimiter_processors,
             link_processors: Self::calculate_link_processors(context.get_custom_link_processors()),
             link_markers,
+            max_inline_nesting,
+            limit_inline_nesting: max_inline_nesting != usize::MAX,
+            nesting_depths: FxHashMap::default(),
             inline_parsers: Vec::new(),
             scanner: Scanner::of(SourceLines::empty()),
             include_source_spans: false,
@@ -233,6 +247,7 @@ impl<'a> InlineParserImpl<'_, 'a> {
         self.trailing_spaces = 0;
         self.last_delimiter = None;
         self.last_bracket = None;
+        self.nesting_depths.clear();
         self.inline_parsers = self.create_inline_content_parsers();
     }
 
@@ -430,10 +445,10 @@ impl<'a> InlineParserImpl<'_, 'a> {
             let include_marker = result.is_include_marker();
 
             self.scanner.set_position(result.get_position());
-            return Some(match result.get_type() {
+            return match result.get_type() {
                 Type::Wrap => self.wrap_bracket(opener, node, include_marker),
-                Type::Replace => self.replace_bracket(opener, node, include_marker),
-            });
+                Type::Replace => Some(self.replace_bracket(opener, node, include_marker)),
+            };
         }
 
         None
@@ -505,7 +520,21 @@ impl<'a> InlineParserImpl<'_, 'a> {
         opener: &Bracket<'a>,
         wrapper_node: &'a Node<'a>,
         include_marker: bool,
-    ) -> &'a Node<'a> {
+    ) -> Option<&'a Node<'a>> {
+        // Wrapping this content would nest it one level deeper. Images can contain images, so without a limit input like
+        // `![` n times, `x`, and `](u)` n times nests arbitrarily deep, same as for delimiters. Bail out before changing
+        // anything; the caller then treats the brackets as plain text.
+        //
+        // Note that this can under-count by whatever nesting the process_delimiters call below adds to the content
+        // afterwards (e.g. `[*a*](u)` with a limit of 1 still wraps, resulting in depth 2). That's bounded: the depth
+        // recorded at the end of this method is exact by then, so anything wrapping the result sees the true depth, and
+        // the tree can exceed the limit by at most one level.
+        if self.limit_inline_nesting
+            && opener.content_nesting_depth.get() >= self.max_inline_nesting
+        {
+            return None;
+        }
+
         // Add all nodes between the opening bracket and now (closing bracket) as child nodes of the link
         let mut n = opener.bracket_node.get_next();
         while let Some(node) = n {
@@ -531,12 +560,17 @@ impl<'a> InlineParserImpl<'_, 'a> {
         opener.bracket_node.unlink();
         self.remove_last_bracket();
 
+        // Record the depth after removing the bracket, so that it counts towards the content of the enclosing bracket (if
+        // any) instead of this one. Note that process_delimiters above may have nested the content further, which
+        // content_nesting_depth includes by now.
+        self.record_nesting_depth(wrapper_node, opener.content_nesting_depth.get() + 1);
+
         // Links within links are not allowed. We found this link, so there can be no other links around it.
         if opener.marker_node.is_none() {
             self.disallow_previous_links();
         }
 
-        wrapper_node
+        Some(wrapper_node)
     }
 
     fn replace_bracket(
@@ -570,6 +604,14 @@ impl<'a> InlineParserImpl<'_, 'a> {
             n = next;
         }
 
+        // Record the depth after removing the bracket, so that it counts towards the content of the enclosing bracket (if
+        // any) instead of this one. The replacement node typically has no children (e.g. a footnote reference), but a
+        // `LinkProcessor` is free to attach some, so measure them.
+        self.record_nesting_depth(
+            node,
+            self.nesting_depth_of_siblings(node.get_first_child(), None) + 1,
+        );
+
         // Links within links are not allowed. We found this link, so there can be no other links around it.
         // Note that this makes any syntax like `[foo]` behave the same as built-in links, which is probably a good
         // default (it works for footnotes). It might be useful for a `LinkProcessor` to be able to specify the
@@ -589,7 +631,15 @@ impl<'a> InlineParserImpl<'_, 'a> {
     }
 
     fn remove_last_bracket(&mut self) {
-        self.last_bracket = self.last_bracket.and_then(|last_bracket| last_bracket.previous);
+        let Some(bracket) = self.last_bracket else { return };
+        self.last_bracket = bracket.previous;
+        // Whatever was nested inside this bracket is now content of the enclosing bracket, either as the child nodes of
+        // the link/image this bracket formed, or (if it didn't form one) as the nodes that were between the brackets.
+        if let Some(last_bracket) = self.last_bracket
+            && bracket.content_nesting_depth > last_bracket.content_nesting_depth
+        {
+            last_bracket.content_nesting_depth.set(bracket.content_nesting_depth.get());
+        }
     }
 
     fn disallow_previous_links(&self) {
@@ -789,7 +839,21 @@ impl<'a> InlineParserImpl<'_, 'a> {
     }
 
     fn process_delimiters(&mut self, stack_bottom: Option<&'a Delimiter<'a>>) {
-        let mut openers_bottom: FxHashMap<char, Option<&'a Delimiter<'a>>> = FxHashMap::default();
+        // Keep track of the bottom of each kind of opener to have a lower bound on search
+        let mut opener_bottoms: FxHashMap<DelimiterSearchKey, Option<&'a Delimiter<'a>>> =
+            FxHashMap::default();
+
+        // Some delimiter processors only consume part of a run per call (e.g. 2 characters for StrongEmphasis), so a run
+        // can be matched over and over, each time nesting the node just created one level deeper inside a new one. Input
+        // like `*` n times, `x`, and `*` n times therefore nests as deep as the input is long, which would overflow the
+        // stack of any recursive consumer of the tree (e.g. a renderer).
+        //
+        // To limit that, a match is only allowed if the node it creates would be nested at most max_inline_nesting levels
+        // deep, which is one more than the deepest of the nodes it wraps (see nesting_depths). Measuring the content this
+        // way rather than tracking the delimiters themselves also covers nesting that builds up without any delimiter
+        // being reused, e.g. `*a ` n times and ` b*` n times, where each level uses a different pair of runs.
+        //
+        // Delimiters that can't be matched are left as plain text by the cleanup at the end of this method.
 
         // find first closer above stackBottom:
         let mut closer = self.last_delimiter;
@@ -800,32 +864,59 @@ impl<'a> InlineParserImpl<'_, 'a> {
         }
         // move forward, looking for closers, and handling each
         while let Some(current) = closer {
-            let delimiter_char = current.delimiter_char;
-
-            let delimiter_processor = self.delimiter_processors.get(&delimiter_char);
+            let delimiter_processor = self.delimiter_processors.get(&current.delimiter_char);
             let Some(delimiter_processor) = delimiter_processor.filter(|_| current.can_close())
             else {
                 closer = current.next.get();
                 continue;
             };
 
+            let search_key = DelimiterSearchKey {
+                delimiter_char: current.delimiter_char,
+                // Also distinguish by length of run and whether closer can open.
+                case_number: current.original_length() % 3 + if current.can_open() { 3 } else { 0 },
+            };
+            let opener_bottom = opener_bottoms.get(&search_key).copied().flatten();
+
             let opening_delimiter_char = delimiter_processor.get_opening_character();
 
             // Found delimiter closer. Now look back for first matching opener.
             let mut used_delims = 0;
             let mut found_opener = None;
-            let mut potential_opener_found = false;
-            let opener_bottom = openers_bottom.get(&delimiter_char).copied().flatten();
+            let mut match_depth = 0;
+            let mut created_node = None;
             let mut opener = current.previous.get();
+            // The depth of the content is monotonically non-decreasing as opener moves further back (the range it would
+            // wrap only grows), so instead of rescanning that ever-growing range from scratch for every candidate --
+            // which would make a single closer's search quadratic -- extend a running maximum, scanning each
+            // newly-exposed segment once.
+            let mut scan_boundary = current.get_closer();
+            let mut content_depth = 0;
             while let Some(candidate) = opener
                 && opener != stack_bottom
                 && opener != opener_bottom
             {
+                if self.limit_inline_nesting {
+                    content_depth = content_depth.max(self.nesting_depth_of_siblings(
+                        candidate.get_opener().get_next(),
+                        Some(scan_boundary),
+                    ));
+                    scan_boundary = candidate.get_opener();
+                    if content_depth >= self.max_inline_nesting {
+                        // Because the depth only grows as we move further back, no opener can match anymore.
+                        break;
+                    }
+                }
+
                 if candidate.can_open() && candidate.delimiter_char == opening_delimiter_char {
-                    potential_opener_found = true;
                     used_delims = delimiter_processor.process(self.arena, candidate, current);
                     if used_delims > 0 {
                         found_opener = Some(candidate);
+                        match_depth = content_depth + 1;
+                        // The node process() just created is conventionally inserted right after the opener's innermost
+                        // remaining character (all built-in and extension `DelimiterProcessor`s follow this); grab it
+                        // now, before the character removal below unlinks that very character.
+                        created_node = candidate.get_opener().get_next();
                         break;
                     }
                 }
@@ -833,20 +924,12 @@ impl<'a> InlineParserImpl<'_, 'a> {
             }
 
             let Some(opener) = found_opener else {
-                if !potential_opener_found {
-                    // Set lower bound for future searches for openers.
-                    // Only do this when we didn't even have a potential
-                    // opener (one that matches the character and can open).
-                    // If an opener was rejected because of the number of
-                    // delimiters (e.g. because of the "multiple of 3" rule),
-                    // we want to consider it next time because the number
-                    // of delimiters can change as we continue processing.
-                    openers_bottom.insert(delimiter_char, current.previous.get());
-                    if !current.can_open() {
-                        // We can remove a closer that can't be an opener,
-                        // once we've seen there's no matching opener:
-                        self.remove_delimiter_keep_node(current);
-                    }
+                // Set lower bound for future searches for openers.
+                opener_bottoms.insert(search_key, current.previous.get());
+                if !current.can_open() {
+                    // We can remove a closer that can't be an opener,
+                    // once we've seen there's no matching opener:
+                    self.remove_delimiter_keep_node(current);
                 }
                 closer = current.next.get();
                 continue;
@@ -862,6 +945,10 @@ impl<'a> InlineParserImpl<'_, 'a> {
             }
 
             self.remove_delimiters_between(opener, current);
+
+            if let Some(created_node) = created_node {
+                self.record_nesting_depth(created_node, match_depth);
+            }
 
             // No delimiter characters left to process, so we can remove delimiter and the now empty node.
             if opener.length() == 0 {
@@ -881,6 +968,43 @@ impl<'a> InlineParserImpl<'_, 'a> {
         {
             self.remove_delimiter_keep_node(last_delimiter);
         }
+    }
+
+    /// Remember how deeply nested a node we just created is, so that anything wrapping it later sees the depth it
+    /// contributes: an enclosing delimiter pair looks it up via [`Self::nesting_depth_of_siblings`] (it needs the depth
+    /// of a range of nodes), an enclosing bracket via the running maximum on [`Bracket::content_nesting_depth`] (it needs
+    /// the depth of all content since the bracket was opened, so it can avoid looking at the nodes at all).
+    fn record_nesting_depth(&mut self, node: &'a Node<'a>, depth: usize) {
+        if !self.limit_inline_nesting {
+            return;
+        }
+        self.nesting_depths.insert(ptr::from_ref(node), depth);
+        if let Some(last_bracket) = self.last_bracket
+            && depth > last_bracket.content_nesting_depth.get()
+        {
+            last_bracket.content_nesting_depth.set(depth);
+        }
+    }
+
+    /// The deepest recorded nesting depth among the siblings starting at `first`, up to (excluding) `end` (or to the last
+    /// sibling if `end` is `None`). Only these direct siblings are inspected, not their descendants -- each recorded depth
+    /// already accounts for its own subtree.
+    fn nesting_depth_of_siblings(
+        &self,
+        first: Option<&'a Node<'a>>,
+        end: Option<&'a Node<'a>>,
+    ) -> usize {
+        let mut depth = 0;
+        let mut node = first;
+        while let Some(current) = node
+            && node != end
+        {
+            if let Some(node_depth) = self.nesting_depths.get(&ptr::from_ref(current)) {
+                depth = depth.max(*node_depth);
+            }
+            node = current.get_next();
+        }
+        depth
     }
 
     fn remove_delimiters_between(&mut self, opener: &'a Delimiter<'a>, closer: &'a Delimiter<'a>) {
@@ -918,19 +1042,27 @@ impl<'a> InlineParserImpl<'_, 'a> {
 
     fn merge_child_text_nodes(&self, node: &'a Node<'a>) {
         // No children, no need for merging
-        if let (Some(first_child), Some(last_child)) =
-            (node.get_first_child(), node.get_last_child())
-        {
-            self.merge_text_nodes_inclusive(first_child, last_child);
+        if node.get_first_child().is_none() {
+            return;
+        }
+
+        // Merge adjacent text nodes among the children of `node` and, iteratively, of all its descendants. An explicit
+        // stack is used rather than recursion so that deeply nested inline content (e.g. thousands of nested emphasis)
+        // cannot overflow the call stack. Each parent's text runs are disjoint from its descendants', so the order in
+        // which parents are processed does not affect the result.
+        let mut parents = vec![node];
+        while let Some(parent) = parents.pop() {
+            self.merge_text_nodes_inclusive(parent, &mut parents);
         }
     }
 
-    fn merge_text_nodes_inclusive(&self, from_node: &'a Node<'a>, to_node: &'a Node<'a>) {
+    fn merge_text_nodes_inclusive(&self, parent: &'a Node<'a>, parents: &mut Vec<&'a Node<'a>>) {
         let mut first = None;
         let mut last = None;
         let mut length = 0;
 
-        let mut node = Some(from_node);
+        let mut node = parent.get_first_child();
+        let to_node = parent.get_last_child();
         while let Some(current) = node {
             if let Some(text) = current.as_text() {
                 first = first.or(node);
@@ -940,9 +1072,12 @@ impl<'a> InlineParserImpl<'_, 'a> {
                 self.merge_if_needed(first.take(), last.take(), length);
                 length = 0;
 
-                self.merge_child_text_nodes(current);
+                // Defer this child's own children to the outer loop instead of recursing.
+                if current.get_first_child().is_some() {
+                    parents.push(current);
+                }
             }
-            if current == to_node {
+            if node == to_node {
                 break;
             }
             node = current.get_next();
@@ -988,6 +1123,12 @@ impl<'a> InlineParserImpl<'_, 'a> {
             }
         }
     }
+}
+
+#[derive(PartialEq, Eq, Hash)]
+struct DelimiterSearchKey {
+    delimiter_char: char,
+    case_number: usize,
 }
 
 struct DelimiterData<'a> {

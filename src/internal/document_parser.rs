@@ -99,6 +99,7 @@ pub struct DocumentParser<'a, 'p> {
     link_markers: &'p [char],
     include_source_spans: IncludeSourceSpans,
     max_open_block_parsers: usize,
+    max_inline_nesting: usize,
     document_block_parser: Rc<DocumentBlockParser<'a>>,
     definitions: Definitions<'a>,
 
@@ -121,6 +122,7 @@ impl<'a, 'p> DocumentParser<'a, 'p> {
         link_markers: &'p [char],
         include_source_spans: IncludeSourceSpans,
         max_open_block_parsers: usize,
+        max_inline_nesting: usize,
     ) -> Self {
         let document_block_parser = Rc::new(DocumentBlockParser::new(arena));
         let mut parser = Self {
@@ -142,6 +144,7 @@ impl<'a, 'p> DocumentParser<'a, 'p> {
             link_markers,
             include_source_spans,
             max_open_block_parsers,
+            max_inline_nesting,
             document_block_parser: Rc::clone(&document_block_parser),
             definitions: Definitions::default(),
             open_block_parsers: Vec::new(),
@@ -489,6 +492,7 @@ impl<'a, 'p> DocumentParser<'a, 'p> {
             self.delimiter_processors,
             self.link_processors,
             self.link_markers,
+            self.max_inline_nesting,
             &self.definitions,
         );
         let mut inline_parser = self.inline_parser_factory.create(&context);

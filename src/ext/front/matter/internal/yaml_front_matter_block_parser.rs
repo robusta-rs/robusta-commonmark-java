@@ -1,14 +1,17 @@
 use std::{
-    cell::{Cell, RefCell},
+    cell::RefCell,
     rc::Rc,
-    sync::LazyLock,
+    sync::{Arc, LazyLock},
 };
 
 use regex::Regex;
 
 use crate::{
     Arena,
-    ext::front::matter::{YamlFrontMatterBlock, YamlFrontMatterNode},
+    ext::front::matter::{
+        YamlFrontMatterBlock,
+        parser::{FrontMatterParser, FrontMatterParserFactory, SeparatorRole},
+    },
     node::{Node, NodeData},
     parser::block::{
         AbstractBlockParser, BlockContinue, BlockParserFactory, BlockStart, MatchedBlockParser,
@@ -17,39 +20,29 @@ use crate::{
 };
 
 // `\s` and `.` as Java matches them: `\s` is ASCII, and `.` is no line terminator
-const S: &str = r"[ \t\n\x0B\x0C\r]";
-const DOT: &str = r"[^\n\r\x{85}\x{2028}\x{2029}]";
+pub const S: &str = r"[ \t\n\x0B\x0C\r]";
+pub const DOT: &str = r"[^\n\r\x{85}\x{2028}\x{2029}]";
 
-static REGEX_METADATA: LazyLock<Regex> =
-    LazyLock::new(|| regex(&format!("^[ ]{{0,3}}([A-Za-z0-9._-]+):{S}*({DOT}*)$")));
-static REGEX_METADATA_LIST: LazyLock<Regex> =
-    LazyLock::new(|| regex(&format!("^[ ]+-{S}*({DOT}*)$")));
-static REGEX_METADATA_LITERAL: LazyLock<Regex> =
-    LazyLock::new(|| regex(&format!("^{S}*({DOT}*)$")));
 static REGEX_BEGIN: LazyLock<Regex> = LazyLock::new(|| regex(&format!("^-{{3}}({S}{DOT}*)?$")));
 static REGEX_END: LazyLock<Regex> =
     LazyLock::new(|| regex(&format!(r"^(-{{3}}|\.{{3}})({S}{DOT}*)?$")));
 
-fn regex(pattern: &str) -> Regex {
+pub fn regex(pattern: &str) -> Regex {
     Regex::new(pattern).expect("valid pattern")
 }
 
 pub struct YamlFrontMatterBlockParser<'a> {
     arena: &'a Arena<'a>,
-    in_literal: Cell<bool>,
-    current_key: RefCell<Option<String>>,
-    current_values: RefCell<Vec<String>>,
     block: &'a Node<'a>,
+    front_matter_parser: RefCell<Box<dyn FrontMatterParser>>,
 }
 
 impl<'a> YamlFrontMatterBlockParser<'a> {
-    fn new(arena: &'a Arena<'a>) -> Self {
+    fn new(arena: &'a Arena<'a>, front_matter_parser: Box<dyn FrontMatterParser>) -> Self {
         Self {
             arena,
-            in_literal: Cell::new(false),
-            current_key: RefCell::new(None),
-            current_values: RefCell::new(Vec::new()),
             block: arena.alloc(NodeData::CustomBlock(Box::new(YamlFrontMatterBlock))),
+            front_matter_parser: RefCell::new(front_matter_parser),
         }
     }
 }
@@ -60,69 +53,30 @@ impl<'a> AbstractBlockParser<'a> for YamlFrontMatterBlockParser<'a> {
     }
 
     fn try_continue(&self, parser_state: &dyn ParserState<'a>) -> Option<BlockContinue> {
-        let line = parser_state.get_line().get_content();
+        let line = parser_state.get_line();
+        let mut front_matter_parser = self.front_matter_parser.borrow_mut();
 
-        if REGEX_END.is_match(line) {
-            self.append_current_node();
-            return BlockContinue::finished();
+        if REGEX_END.is_match(line.get_content()) {
+            return match front_matter_parser.on_ending_separator(self.arena, self.block, line) {
+                SeparatorRole::BlockEnd => BlockContinue::finished(),
+                SeparatorRole::Content => BlockContinue::at_index(parser_state.get_index()),
+            };
         }
 
-        if let Some(captures) = REGEX_METADATA.captures(line) {
-            self.append_current_node();
-
-            let (_, [key, value]) = captures.extract();
-            self.in_literal.set(value == "|");
-            self.current_key.replace(Some(key.to_string()));
-            let mut values = Vec::new();
-            if value != "|" && !value.is_empty() {
-                values.push(Self::parse_string(value));
-            }
-            self.current_values.replace(values);
-        } else if self.in_literal.get() {
-            if let Some(captures) = REGEX_METADATA_LITERAL.captures(line) {
-                let value = captures[1].trim_matches(|c| c <= ' ');
-                let mut current_values = self.current_values.borrow_mut();
-                if let [current_value] = current_values.as_mut_slice() {
-                    current_value.push('\n');
-                    current_value.push_str(value);
-                } else {
-                    current_values.push(value.to_string());
-                }
-            }
-        } else if let Some(captures) = REGEX_METADATA_LIST.captures(line) {
-            self.current_values.borrow_mut().push(Self::parse_string(&captures[1]));
-        }
-
+        front_matter_parser.on_next_line(self.arena, self.block, line);
         BlockContinue::at_index(parser_state.get_index())
     }
 }
 
-impl YamlFrontMatterBlockParser<'_> {
-    /// What Java's `tryContinue` does at the end of the block and before each key.
-    fn append_current_node(&self) {
-        if let Some(key) = self.current_key.take() {
-            let node = YamlFrontMatterNode::new(key, self.current_values.take());
-            self.block.append_child(self.arena.alloc(NodeData::CustomNode(Box::new(node))));
-        }
-    }
-
-    fn parse_string(s: &str) -> String {
-        // Limited parsing of https://yaml.org/spec/1.2.2/#73-flow-scalar-styles
-        // We assume input is well-formed and otherwise treat it as a plain string. In a real
-        // parser, e.g. `'foo` would be invalid because it's missing a trailing `'`.
-        // A value that is only a quote is a plain string too, where Java throws an exception.
-        if let Some(inner) = s.strip_prefix('\'').and_then(|s| s.strip_suffix('\'')) {
-            inner.replace("''", "'")
-        } else if let Some(inner) = s.strip_prefix('"').and_then(|s| s.strip_suffix('"')) {
-            // Only support escaped `\` and `"`, nothing else.
-            inner.replace("\\\"", "\"").replace("\\\\", "\\")
-        } else {
-            s.to_string()
-        }
-    }
+pub struct Factory {
+    front_matter_parser_factory: Arc<dyn FrontMatterParserFactory>,
 }
 
-pub struct Factory;
+impl Factory {
+    pub fn new(factory: Arc<dyn FrontMatterParserFactory>) -> Self {
+        Self { front_matter_parser_factory: factory }
+    }
+}
 
 impl BlockParserFactory for Factory {
     fn try_start<'a>(
@@ -137,7 +91,10 @@ impl BlockParserFactory for Factory {
             && parent.get_first_child().is_none()
             && REGEX_BEGIN.is_match(line)
         {
-            let block_parser = YamlFrontMatterBlockParser::new(state.arena());
+            let block_parser = YamlFrontMatterBlockParser::new(
+                state.arena(),
+                self.front_matter_parser_factory.create(),
+            );
             return Some(
                 BlockStart::of(vec![Rc::new(block_parser)])
                     .at_index(state.get_next_non_space_index()),
@@ -159,9 +116,6 @@ mod tests {
         for line_terminator in ['\n', '\r', '\u{85}', '\u{2028}', '\u{2029}'] {
             assert!(!REGEX_BEGIN.is_match(&format!("--- foo{line_terminator}")));
             assert!(!REGEX_END.is_match(&format!("... foo{line_terminator}")));
-            assert!(!REGEX_METADATA.is_match(&format!("key: foo{line_terminator}")));
-            assert!(!REGEX_METADATA_LIST.is_match(&format!(" - foo{line_terminator}")));
-            assert!(!REGEX_METADATA_LITERAL.is_match(&format!("foo{line_terminator}")));
         }
     }
 }

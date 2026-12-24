@@ -28,7 +28,17 @@ const ATTRIBUTE_VALUE_END: AsciiMatcher = AsciiMatcher::builder()
     .build();
 
 /// Attempt to parse inline HTML.
-pub struct HtmlInlineParser;
+#[derive(Default)]
+pub struct HtmlInlineParser {
+    // A scan that ran to the end of the input without finding the terminator it was looking for proves that no later scan
+    // in the same inline snippet can find it either (inline parsing only moves forward). Remembering that stops each `<`
+    // from scanning the rest of the input again, which would be quadratic for input like `<!--` repeated many times. A
+    // parser is created for each inline snippet, so these don't need to be reset.
+    no_processing_instruction_end: bool,
+    no_comment_end: bool,
+    no_cdata_end: bool,
+    no_declaration_end: bool,
+}
 
 impl InlineContentParser for HtmlInlineParser {
     fn try_parse<'a>(
@@ -51,7 +61,7 @@ impl InlineContentParser for HtmlInlineParser {
                 return Self::html_inline(arena, start, scanner);
             }
         } else if c == '?' {
-            if Self::try_processing_instruction(scanner) {
+            if self.try_processing_instruction(scanner) {
                 return Self::html_inline(arena, start, scanner);
             }
         } else if c == '!' {
@@ -59,14 +69,14 @@ impl InlineContentParser for HtmlInlineParser {
             scanner.next();
             let c = scanner.peek();
             if c == '-' {
-                if Self::try_comment(scanner) {
+                if self.try_comment(scanner) {
                     return Self::html_inline(arena, start, scanner);
                 }
             } else if c == '[' {
-                if Self::try_cdata(scanner) {
+                if self.try_cdata(scanner) {
                     return Self::html_inline(arena, start, scanner);
                 }
-            } else if ASCII_LETTER.matches(c) && Self::try_declaration(scanner) {
+            } else if ASCII_LETTER.matches(c) && self.try_declaration(scanner) {
                 return Self::html_inline(arena, start, scanner);
             }
         }
@@ -133,23 +143,36 @@ impl HtmlInlineParser {
         false
     }
 
-    fn try_processing_instruction(scanner: &mut Scanner<'_>) -> bool {
+    fn try_processing_instruction(&mut self, scanner: &mut Scanner<'_>) -> bool {
         // spec: A processing instruction consists of the string <?, a string of characters not including the string ?>,
         // and the string ?>.
+        if self.no_processing_instruction_end {
+            return false;
+        }
         scanner.next();
-        while scanner.find('?').is_some_and(|count| count > 0) {
+        let mut found = scanner.find('?');
+        while found.is_some_and(|count| count > 0) {
             scanner.next();
             if scanner.next_char('>') {
                 return true;
             }
+            found = scanner.find('?');
         }
+        // The loop also ends when a `?` is found directly at the current position, which is not the end of the input, so
+        // only remember the miss when the scan really did reach the end.
+        self.no_processing_instruction_end = found.is_none();
         false
     }
 
-    fn try_comment(scanner: &mut Scanner<'_>) -> bool {
+    fn try_comment(&mut self, scanner: &mut Scanner<'_>) -> bool {
         // spec: An [HTML comment](@) consists of `<!-->`, `<!--->`, or  `<!--`, a string of
         // characters not including the string `-->`, and `-->` (see the
         // [HTML spec](https://html.spec.whatwg.org/multipage/parsing.html#markup-declaration-open-state)).
+
+        if self.no_comment_end {
+            // Both `<!-->` and `<!--->` contain `-->` themselves, so this can't skip a valid short comment either.
+            return false;
+        }
 
         // Skip first `-`
         scanner.next();
@@ -168,12 +191,18 @@ impl HtmlInlineParser {
             scanner.next();
         }
 
+        // The loop above only ends when the scan reached the end of the input.
+        self.no_comment_end = true;
         false
     }
 
-    fn try_cdata(scanner: &mut Scanner<'_>) -> bool {
+    fn try_cdata(&mut self, scanner: &mut Scanner<'_>) -> bool {
         // spec: A CDATA section consists of the string <![CDATA[, a string of characters not including the string ]]>,
         // and the string ]]>.
+
+        if self.no_cdata_end {
+            return false;
+        }
 
         // Skip `[`
         scanner.next();
@@ -185,14 +214,19 @@ impl HtmlInlineParser {
                 }
                 scanner.next();
             }
+            // The loop above only ends when the scan reached the end of the input.
+            self.no_cdata_end = true;
         }
 
         false
     }
 
-    fn try_declaration(scanner: &mut Scanner<'_>) -> bool {
+    fn try_declaration(&mut self, scanner: &mut Scanner<'_>) -> bool {
         // spec: A declaration consists of the string <!, an ASCII letter, zero or more characters not including
         // the character >, and the character >.
+        if self.no_declaration_end {
+            return false;
+        }
         scanner.match_(&ASCII_LETTER);
         if scanner.whitespace() == 0 {
             return false;
@@ -201,6 +235,8 @@ impl HtmlInlineParser {
             scanner.next();
             return true;
         }
+        // `find` only finds nothing when it reached the end of the input.
+        self.no_declaration_end = true;
         false
     }
 }
@@ -213,6 +249,6 @@ impl InlineContentParserFactory for Factory {
     }
 
     fn create(&self) -> Box<dyn InlineContentParser> {
-        Box::new(HtmlInlineParser)
+        Box::new(HtmlInlineParser::default())
     }
 }
