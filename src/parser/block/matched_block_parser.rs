@@ -1,3 +1,5 @@
+use std::cell::Ref;
+
 use crate::parser::SourceLines;
 
 use super::BlockParser;
@@ -12,5 +14,5 @@ pub trait MatchedBlockParser<'a> {
     /// Returns the current paragraph lines if the matched block is a paragraph, or an empty list. If you want to use
     /// some or all of the lines for starting a new block instead, use
     /// [`BlockStart::replace_paragraph_lines`](super::BlockStart::replace_paragraph_lines).
-    fn get_paragraph_lines(&self) -> SourceLines<'a>;
+    fn get_paragraph_lines(&self) -> Ref<'_, SourceLines<'a>>;
 }

@@ -1,4 +1,9 @@
-use std::{io, iter, rc::Rc, sync::Arc};
+use std::{
+    cell::{Ref, RefCell},
+    io, iter,
+    rc::Rc,
+    sync::Arc,
+};
 
 use crate::{
     Arena,
@@ -383,6 +388,10 @@ impl<'a, 'p> DocumentParser<'a, 'p> {
     }
 
     fn set_new_index(&mut self, new_index: usize) {
+        if new_index == self.index {
+            // Staying where we are, so keep a partially consumed tab (e.g. after ">\t") as it is
+            return;
+        }
         if new_index >= self.next_non_space {
             // We can start from here, no need to calculate tab stops again
             self.index = self.next_non_space;
@@ -475,7 +484,7 @@ impl<'a, 'p> DocumentParser<'a, 'p> {
         if self.open_block_parsers.len() > self.max_open_block_parsers {
             return None;
         }
-        let matched_block_parser = MatchedBlockParserImpl { matched_block_parser: block_parser };
+        let matched_block_parser = MatchedBlockParserImpl::new(block_parser);
         self.block_parser_factories
             .iter()
             .find_map(|block_parser_factory| {
@@ -669,6 +678,14 @@ impl<'a> ParserState<'a> for DocumentParser<'a, '_> {
 
 struct MatchedBlockParserImpl<'b, 'a> {
     matched_block_parser: &'b dyn BlockParser<'a>,
+    /// What `get_paragraph_lines` borrows if the matched block is not a paragraph
+    empty: RefCell<SourceLines<'a>>,
+}
+
+impl<'b, 'a> MatchedBlockParserImpl<'b, 'a> {
+    fn new(matched_block_parser: &'b dyn BlockParser<'a>) -> Self {
+        Self { matched_block_parser, empty: RefCell::default() }
+    }
 }
 
 impl<'a> MatchedBlockParser<'a> for MatchedBlockParserImpl<'_, 'a> {
@@ -676,10 +693,10 @@ impl<'a> MatchedBlockParser<'a> for MatchedBlockParserImpl<'_, 'a> {
         self.matched_block_parser
     }
 
-    fn get_paragraph_lines(&self) -> SourceLines<'a> {
+    fn get_paragraph_lines(&self) -> Ref<'_, SourceLines<'a>> {
         match self.matched_block_parser.as_paragraph_parser() {
             Some(paragraph_parser) => paragraph_parser.get_paragraph_lines(),
-            None => SourceLines::empty(),
+            None => self.empty.borrow(),
         }
     }
 }

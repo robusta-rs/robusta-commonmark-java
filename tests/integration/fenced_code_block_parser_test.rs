@@ -12,6 +12,25 @@ fn backtick_info() {
 }
 
 #[test]
+fn backtick_info_can_start_with_tilde() {
+    let arena = Arena::new();
+    let document = Parser::builder().build().parse(&arena, "```~/.bashrc\ncode\n```\n");
+    let code_block = document.get_first_child().unwrap().as_fenced_code_block().unwrap();
+    assert_eq!(code_block.get_fence_character(), Some("`"));
+    assert_eq!(code_block.get_opening_fence_length(), Some(3));
+    assert_eq!(code_block.get_info(), "~/.bashrc");
+    assert_eq!(code_block.get_literal(), "code\n");
+}
+
+#[test]
+fn tilde_info_can_start_with_backtick() {
+    assert_rendering(
+        "~~~`info`\ncode\n~~~\n",
+        "<pre><code class=\"language-`info`\">code\n</code></pre>\n",
+    );
+}
+
+#[test]
 fn backtick_info_doesnt_allow_backtick() {
     assert_rendering(
         "```info ` test\ncode\n```",

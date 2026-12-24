@@ -1,6 +1,6 @@
 use crate::node::Node;
 
-use super::Position;
+use super::{Position, Scanner};
 
 /// A parsed link/image. There are different types of links.
 ///
@@ -39,7 +39,11 @@ pub trait LinkInfo<'a> {
     fn opening_bracket(&self) -> &'a Node<'a>;
 
     /// The text between the first brackets, e.g. `foo` in `[foo][bar]`.
-    fn text(&self) -> &str;
+    ///
+    /// Call this during link processing with the scanner passed to
+    /// [`LinkProcessor::process`](super::LinkProcessor::process). The text is extracted without changing the scanner's
+    /// position.
+    fn text(&self, scanner: &Scanner<'a>) -> &str;
 
     /// The label, or `None` for inline links or for shortcut links (in which case [`Self::text`] should be used as the
     /// label).

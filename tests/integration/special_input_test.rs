@@ -238,3 +238,11 @@ fn code_spans_after_unclosed_backticks() {
     assert_rendering("`` `a` `c`", "<p>`` <code>a</code> <code>c</code></p>\n");
     assert_rendering("`` `a` `c` `e`", "<p>`` <code>a</code> <code>c</code> <code>e</code></p>\n");
 }
+
+#[test]
+fn html_block_in_block_quote_after_partially_consumed_tab() {
+    // The tab after ">" is 3 columns wide; one is consumed by the block quote marker and the remaining 2 belong to
+    // the HTML block content, same as for other block types
+    assert_rendering(">\t<div>", "<blockquote>\n  <div>\n</blockquote>\n");
+    assert_rendering("> <div>\n>\tfoo", "<blockquote>\n<div>\n  foo\n</blockquote>\n");
+}

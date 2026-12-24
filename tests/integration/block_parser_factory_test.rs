@@ -124,7 +124,7 @@ impl BlockParserFactory for StarHeadingBlockParserFactory {
         let content = matched_block_parser.get_paragraph_lines();
         if state.get_line().get_content().starts_with("***") {
             let heading = state.arena().alloc(NodeData::CustomBlock(Box::new(StarHeading)));
-            let block_parser = StarHeadingBlockParser { content, heading };
+            let block_parser = StarHeadingBlockParser { content: content.clone(), heading };
             Some(BlockStart::of(vec![Rc::new(block_parser)]).replace_active_block_parser())
         } else {
             BlockStart::none()

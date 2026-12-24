@@ -128,22 +128,18 @@ impl<'a> FencedCodeBlockParser<'a> {
     // spec: A code fence is a sequence of at least three consecutive backtick characters (`) or tildes (~). (Tildes and
     // backticks cannot be mixed.)
     fn check_opener(arena: &'a Arena<'a>, line: &str, index: usize, indent: usize) -> Option<Self> {
-        let mut backticks = 0;
-        let mut tildes = 0;
-        for b in &line.as_bytes()[index..] {
-            match b {
-                b'`' => backticks += 1,
-                b'~' => tildes += 1,
-                _ => break,
-            }
-        }
-        if backticks >= 3 && tildes == 0 {
+        // The fence is only the run of the first character, the info string can start directly after it with the other
+        // character (e.g. "```~" or "~~~`").
+        let length = line.len();
+        let backticks = Characters::skip('`', line, index, length) - index;
+        let tildes = Characters::skip('~', line, index, length) - index;
+        if backticks >= 3 {
             // spec: If the info string comes after a backtick fence, it may not contain any backtick characters.
             if Characters::find('`', line, index + backticks).is_some() {
                 return None;
             }
             Some(Self::new(arena, '`', backticks, indent))
-        } else if tildes >= 3 && backticks == 0 {
+        } else if tildes >= 3 {
             // spec: Info strings for tilde code blocks can contain backticks and tildes
             Some(Self::new(arena, '~', tildes, indent))
         } else {

@@ -25,7 +25,8 @@ impl LinkProcessor for CoreLinkProcessor {
         }
 
         let label = link_info.label();
-        let r#ref = label.filter(|label| !label.is_empty()).unwrap_or_else(|| link_info.text());
+        let r#ref =
+            label.filter(|label| !label.is_empty()).unwrap_or_else(|| link_info.text(scanner));
         let def = context
             .get_definition(TypeId::of::<LinkReferenceDefinition>(), r#ref)
             .and_then(Node::as_link_reference_definition);

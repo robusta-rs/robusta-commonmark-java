@@ -1,4 +1,7 @@
-use std::{any::TypeId, cell::RefCell};
+use std::{
+    any::TypeId,
+    cell::{Ref, RefCell},
+};
 
 use crate::{
     Arena,
@@ -70,7 +73,7 @@ impl<'a> AbstractBlockParser<'a> for ParagraphParser<'a> {
     }
 
     fn parse_inlines(&self, inline_parser: &mut dyn InlineParser<'a>) {
-        let lines = self.get_paragraph_lines();
+        let lines = self.get_paragraph_lines().clone();
         if !lines.is_empty() {
             inline_parser.parse(lines, self.block);
         }
@@ -91,8 +94,11 @@ impl<'a> ParagraphParser<'a> {
         }
     }
 
-    pub fn get_paragraph_lines(&self) -> SourceLines<'a> {
-        self.link_reference_definition_parser.borrow().get_paragraph_lines()
+    pub fn get_paragraph_lines(&self) -> Ref<'_, SourceLines<'a>> {
+        Ref::map(
+            self.link_reference_definition_parser.borrow(),
+            LinkReferenceDefinitionParser::get_paragraph_lines,
+        )
     }
 
     pub fn remove_lines(&self, lines: usize) -> Vec<SourceSpan> {

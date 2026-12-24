@@ -206,11 +206,28 @@ fn nested_images() {
 }
 
 #[test]
+fn nested_images_parsing() {
+    let n = 80_000;
+    let md = format!("{}x{}", "![".repeat(n), "](u)".repeat(n)); // ~480 KB
+    assert_timeout(|| {
+        Parser::builder().build().parse(&Arena::new(), &md);
+    });
+}
+
+#[test]
 fn nested_emphasis_and_images_interleaved() {
     // Alternating between the two, to check that neither can be used to hide nesting from the limit of the other.
     let n = 20_000;
     assert_nesting_limited(&format!("{}x{}", "*![".repeat(n), "](u)*".repeat(n)));
     assert_nesting_limited(&format!("{}x{}", "![*".repeat(n), "*](u)".repeat(n)));
+}
+
+#[test]
+fn paragraph_of_lines_that_try_block_starts() {
+    // Lines that don't start with a letter make the parser try every block start (e.g. lists) while the paragraph
+    // stays open; that must not cost O(lines) per line.
+    let n = 1_000_000;
+    assert_rendering(&"1\n".repeat(n), &format!("<p>{}1</p>\n", "1\n".repeat(n - 1)));
 }
 
 /// Assert that the source can be parsed and rendered without a stack overflow, and that the resulting tree is not nested
