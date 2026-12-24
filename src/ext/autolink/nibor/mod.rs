@@ -1,7 +1,7 @@
 // Directory adapted from https://github.com/robinst/autolink-java/tree/8b07a6911fd62871042c5b63412d3ac3489a0531/src/main/java/org/nibor/autolink
 // Directory adapted from https://github.com/robinst/autolink-java/tree/8b07a6911fd62871042c5b63412d3ac3489a0531/src/test/java/org/nibor/autolink
 
-//! What the extension uses of `org.nibor.autolink`: the URL and email links
+//! What the extension uses of `org.nibor.autolink`
 
 #[cfg(test)]
 mod autolink_test_case;

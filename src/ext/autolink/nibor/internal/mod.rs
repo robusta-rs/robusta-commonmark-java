@@ -4,3 +4,4 @@ pub mod scanner;
 mod scanners;
 pub mod span_impl;
 pub mod url_scanner;
+pub mod www_scanner;

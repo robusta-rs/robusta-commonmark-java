@@ -5,4 +5,6 @@ pub enum LinkType {
     Url,
     /// Email address such as `foo@example.com`
     Email,
+    /// URL such as `www.example.com`
+    Www,
 }

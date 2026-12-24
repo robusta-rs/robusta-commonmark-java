@@ -1,6 +1,9 @@
 use crate::{
     Arena,
-    ext::autolink::nibor::{LinkExtractor, LinkSpanImpl, LinkType, Span},
+    ext::autolink::{
+        AutolinkType,
+        nibor::{LinkExtractor, LinkSpanImpl, LinkType, Span},
+    },
     node::{AbstractVisitor, Link, Node, SourceSpan, Text},
     parser::PostProcessor,
 };
@@ -10,8 +13,19 @@ pub struct AutolinkPostProcessor {
 }
 
 impl AutolinkPostProcessor {
-    pub fn new() -> Self {
-        Self { link_extractor: LinkExtractor }
+    pub fn new(link_types: &[AutolinkType]) -> Self {
+        assert!(!link_types.is_empty(), "link_types must not be empty");
+
+        let types: Vec<_> = link_types
+            .iter()
+            .map(|link_type| match link_type {
+                AutolinkType::Url => LinkType::Url,
+                AutolinkType::Email => LinkType::Email,
+                AutolinkType::Www => LinkType::Www,
+            })
+            .collect();
+
+        Self { link_extractor: LinkExtractor::builder().link_types(&types).build() }
     }
 
     fn linkify<'a>(
@@ -91,10 +105,11 @@ fn get_destination<'a>(
     link_span: &LinkSpanImpl,
     link_text: &'a str,
 ) -> &'a str {
-    if link_span.get_type() == LinkType::Email {
-        arena.alloc_str(format!("mailto:{link_text}"))
-    } else {
-        link_text
+    match link_span.get_type() {
+        LinkType::Email => arena.alloc_str(format!("mailto:{link_text}")),
+        // Use http instead of https (see https://github.github.com/gfm/#extended-www-autolink)
+        LinkType::Www => arena.alloc_str(format!("http://{link_text}")),
+        LinkType::Url => link_text,
     }
 }
 

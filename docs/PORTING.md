@@ -30,8 +30,8 @@ An extension is in the module that its Java package names: `commonmark-ext-gfm-t
 
 `commonmark-ext-autolink` finds links with [autolink-java](https://github.com/robinst/autolink-java), at the version
 that its `pom.xml` names. What it uses of that library is ported by the same rules to `src/ext/autolink/nibor/`: finding
-URLs, and email addresses whose domain has a dot. The crate [linkify](https://github.com/robinst/linkify), by the same
-author, finds other links than autolink-java.
+URLs, `www` addresses, and email addresses whose domain has a dot. The crate
+[linkify](https://github.com/robinst/linkify), by the same author, finds other links than autolink-java.
 
 `parser/block/AbstractBlockParserFactory.java` declares no methods and has no Rust file: implement
 `BlockParserFactory`. `Escaping.escapeHtml` and `Escaping.percentEncodeUrl` only serve the renderers.

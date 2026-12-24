@@ -1,6 +1,6 @@
 use robusta_commonmark_java::{
     Arena,
-    ext::autolink::AutolinkExtension,
+    ext::autolink::{AutolinkExtension, AutolinkType},
     node::SourceSpan,
     parser::{IncludeSourceSpans, Parser},
 };
@@ -52,6 +52,24 @@ fn dont_link_text_within_links() {
         "<http://example.com>",
         "<p><a href=\"http://example.com\">http://example.com</a></p>\n",
     );
+}
+
+#[test]
+fn www_links() {
+    assert_rendering(
+        "www.example.com",
+        "<p><a href=\"http://www.example.com\">www.example.com</a></p>\n",
+    );
+}
+
+#[test]
+fn no_www_links() {
+    let arena = Arena::new();
+    let extension =
+        AutolinkExtension::builder().link_types([AutolinkType::Url, AutolinkType::Email]).build();
+    let parser = Parser::builder().extensions([&extension as _]).build();
+    let html = HtmlRenderer::default().render(parser.parse(&arena, "www.example.com"));
+    assert_eq!(html, "<p>www.example.com</p>\n");
 }
 
 #[test]
