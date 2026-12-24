@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.33.1](https://github.com/robusta-rs/robusta-commonmark-java/compare/v0.33.0...v0.33.1) - 2026-12-24
+
+### Fixed
+
+- parse texts that panic only with source spans ([#33](https://github.com/robusta-rs/robusta-commonmark-java/pull/33))
+
 ## [0.33.0](https://github.com/robusta-rs/robusta-commonmark-java/compare/v0.29.0...v0.33.0) - 2026-12-24
 
 ### Added
