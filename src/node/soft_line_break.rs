@@ -1,5 +1,13 @@
 use super::{Node, Visitor};
 
+/// A soft line break (as opposed to a [`HardLineBreak`](crate::node::HardLineBreak)), e.g. between:
+///
+/// ```markdown
+/// foo
+/// bar
+/// ```
+///
+/// See <https://spec.commonmark.org/0.31.2/#soft-line-breaks>.
 #[derive(Default)]
 pub struct SoftLineBreak;
 

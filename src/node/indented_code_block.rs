@@ -2,6 +2,16 @@ use std::cell::Cell;
 
 use super::{Node, Visitor};
 
+/// An indented code block, e.g.:
+///
+/// ```markdown
+/// Code follows:
+///
+///     foo
+///     bar
+/// ```
+///
+/// See <https://spec.commonmark.org/0.31.2/#indented-code-blocks>.
 #[derive(Default)]
 pub struct IndentedCodeBlock<'a> {
     literal: Cell<&'a str>,

@@ -55,11 +55,6 @@ fn separator_needs_pipes() {
 }
 
 #[test]
-fn header_must_be_one_line() {
-    assert_rendering("No\nAbc|Def\n---|---", "<p>No\nAbc|Def\n---|---</p>\n");
-}
-
-#[test]
 fn one_head_no_body() {
     assert_rendering(
         "Abc|Def\n---|---",
@@ -358,6 +353,15 @@ fn dangling_pipe() {
 }
 
 #[test]
+fn interrupts_paragraph() {
+    assert_rendering(
+        "text\n|a  |\n|---|\n|b  |",
+        "<p>text</p>\n<table>\n<thead>\n<tr>\n<th>a</th>\n</tr>\n</thead>\n\
+         <tbody>\n<tr>\n<td>b</td>\n</tr>\n</tbody>\n</table>\n",
+    );
+}
+
+#[test]
 fn column_width_is_recorded() {
     let arena = Arena::new();
     let parser = Parser::builder().extensions([&TablesExtension::create() as _]).build();
@@ -403,6 +407,30 @@ fn source_spans() {
     assert_spans(body_row3, &[(4, 0, 30, 3)]);
     assert_spans(body_row3.get_first_child().unwrap(), &[]);
     assert_spans(body_row3.get_last_child().unwrap(), &[]);
+}
+
+#[test]
+fn source_spans_when_interrupting() {
+    let arena = Arena::new();
+    let parser = Parser::builder()
+        .extensions([&TablesExtension::create() as _])
+        .include_source_spans(IncludeSourceSpans::BlocksAndInlines)
+        .build();
+    let document = parser.parse(&arena, "a\nbc\n|de|\n|---|\n|fg|");
+
+    let paragraph = document.get_first_child().unwrap();
+    let [text, soft_line_break, text2] = get_children(paragraph)[..] else {
+        panic!("Expected three nodes");
+    };
+    assert_eq!(text.as_text().unwrap().get_literal(), "a");
+    assert!(soft_line_break.as_soft_line_break().is_some());
+    assert_eq!(text2.as_text().unwrap().get_literal(), "bc");
+
+    assert_spans(paragraph, &[(0, 0, 0, 1), (1, 0, 2, 2)]);
+
+    let table = document.get_last_child().unwrap();
+    assert!(as_custom::<TableBlock>(table).is_some());
+    assert_spans(table, &[(2, 0, 5, 4), (3, 0, 10, 5), (4, 0, 16, 4)]);
 }
 
 /// Spans in a cell are too far left after an escaped pipe, here so far that the last one starts at the `\0`, whose

@@ -2,6 +2,13 @@ use std::cell::Cell;
 
 use super::{Node, Visitor};
 
+/// Inline code span, e.g.:
+///
+/// ```markdown
+/// Some `inline code`
+/// ```
+///
+/// See <https://spec.commonmark.org/0.31.2/#code-spans>.
 #[derive(Default)]
 pub struct Code<'a> {
     literal: Cell<&'a str>,
@@ -16,6 +23,8 @@ impl<'a> Code<'a> {
         visitor.visit_code(node, self);
     }
 
+    /// The literal text in the code span (note that it's not necessarily the raw text between backticks, e.g. when
+    /// spaces are stripped)
     pub fn get_literal(&self) -> &'a str {
         self.literal.get()
     }

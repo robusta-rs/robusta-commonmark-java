@@ -1,6 +1,7 @@
 use robusta_commonmark_java::{
     ext::{
         autolink::AutolinkExtension,
+        footnotes::FootnotesExtension,
         front::matter::YamlFrontMatterExtension,
         gfm::{strikethrough::StrikethroughExtension, tables::TablesExtension},
         image::attributes::ImageAttributesExtension,
@@ -20,6 +21,7 @@ use super::{
 pub fn parser_builder() -> Builder {
     Parser::builder().extensions([
         &AutolinkExtension::create() as _,
+        &FootnotesExtension::create() as _,
         &ImageAttributesExtension::create() as _,
         &InsExtension::create() as _,
         &StrikethroughExtension::create() as _,

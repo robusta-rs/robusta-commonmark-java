@@ -4,6 +4,16 @@ use crate::Arena;
 
 use super::{Node, Visitor};
 
+/// A fenced code block, e.g.:
+///
+/// ````markdown
+/// ```
+/// foo
+/// bar
+/// ```
+/// ````
+///
+/// See <https://spec.commonmark.org/0.31.2/#fenced-code-blocks>.
 #[derive(Default)]
 pub struct FencedCodeBlock<'a> {
     fence_character: Cell<Option<&'a str>>,

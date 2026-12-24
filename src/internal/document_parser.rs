@@ -270,9 +270,25 @@ impl<'a, 'p> DocumentParser<'a, 'p> {
             }
 
             let mut replaced_source_spans = None;
-            if block_start.is_replace_active_block_parser() {
-                let replaced_block = self.prepare_active_block_parser_for_replacement();
-                replaced_source_spans = Some(replaced_block.get_source_spans().to_vec());
+            if block_start.get_replace_paragraph_lines() >= 1
+                || block_start.is_replace_active_block_parser()
+            {
+                let active_block_parser = Rc::clone(
+                    &self.open_block_parsers[self.open_block_parsers.len() - 1].block_parser,
+                );
+                if let Some(paragraph_parser) = active_block_parser.as_paragraph_parser() {
+                    let lines = if block_start.is_replace_active_block_parser() {
+                        usize::MAX
+                    } else {
+                        block_start.get_replace_paragraph_lines()
+                    };
+                    replaced_source_spans =
+                        Some(self.replace_paragraph_lines(lines, paragraph_parser));
+                } else if block_start.is_replace_active_block_parser() {
+                    replaced_source_spans = Some(
+                        self.prepare_active_block_parser_for_replacement(&*active_block_parser),
+                    );
+                }
             }
 
             for new_block_parser in block_start.get_block_parsers() {
@@ -496,22 +512,30 @@ impl<'a, 'p> DocumentParser<'a, 'p> {
         self.open_block_parsers.pop().expect("the document's block parser is open until the end")
     }
 
-    fn prepare_active_block_parser_for_replacement(&mut self) -> &'a Node<'a> {
-        // Note that we don't want to parse inlines, as it's getting replaced.
-        let old = self.deactivate_block_parser().block_parser;
-        if let Some(paragraph_parser) = old.as_paragraph_parser() {
-            // Collect any link reference definitions. Note that replacing the active block parser is done after a
-            // block parser got the current paragraph content using MatchedBlockParser#getContentString. In case the
-            // paragraph started with link reference definitions, we parse and strip them before the block parser gets
-            // the content. We want to keep them.
-            // If no replacement happens, we collect the definitions as part of finalizing blocks.
-            self.add_definitions_from(paragraph_parser);
-        }
+    fn replace_paragraph_lines(
+        &mut self,
+        lines: usize,
+        paragraph_parser: &ParagraphParser<'a>,
+    ) -> Vec<SourceSpan> {
+        // Remove lines from paragraph as the new block is using them.
+        // If all lines are used, this also unlinks the Paragraph block.
+        let source_spans = paragraph_parser.remove_lines(lines);
+        // Close the paragraph block parser, which will finalize it.
+        self.close_block_parsers(1);
+        source_spans
+    }
+
+    fn prepare_active_block_parser_for_replacement(
+        &mut self,
+        block_parser: &dyn BlockParser<'a>,
+    ) -> Vec<SourceSpan> {
+        // Note that we don't want to parse inlines here, as it's getting replaced.
+        self.deactivate_block_parser();
 
         // Do this so that source positions are calculated, which we will carry over to the replacing block.
-        old.close_block();
-        old.get_block().unlink();
-        old.get_block()
+        block_parser.close_block();
+        block_parser.get_block().unlink();
+        block_parser.get_block().get_source_spans().to_vec()
     }
 
     fn finalize_and_process(mut self) -> &'a Node<'a> {

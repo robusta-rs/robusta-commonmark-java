@@ -4,6 +4,17 @@ use crate::Arena;
 
 use super::{ListBlock, Node, Visitor};
 
+/// A bullet list, e.g.:
+///
+/// ```markdown
+/// - One
+/// - Two
+/// - Three
+/// ```
+///
+/// The children are [`ListItem`](crate::node::ListItem) blocks, which contain other blocks (or nested lists).
+///
+/// See <https://spec.commonmark.org/0.31.2/#list-items>.
 #[derive(Default)]
 pub struct BulletList<'a> {
     pub list_block: ListBlock,

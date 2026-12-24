@@ -279,7 +279,7 @@ impl BlockParserFactory for Factory {
         matched_block_parser: &dyn MatchedBlockParser<'a>,
     ) -> Option<BlockStart<'a>> {
         let paragraph_lines = matched_block_parser.get_paragraph_lines();
-        if let [paragraph] = *paragraph_lines.get_lines()
+        if let [.., paragraph] = *paragraph_lines.get_lines()
             && Characters::find('|', paragraph.get_content(), 0).is_some()
         {
             let line = state.get_line();
@@ -294,7 +294,7 @@ impl BlockParserFactory for Factory {
                     return Some(
                         BlockStart::of(vec![Rc::new(table)])
                             .at_index(state.get_index())
-                            .replace_active_block_parser(),
+                            .replace_paragraph_lines(1),
                     );
                 }
             }

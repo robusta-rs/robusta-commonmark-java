@@ -1,6 +1,8 @@
 use super::{Node, Visitor};
 
 /// A paragraph block, contains inline nodes such as [`Text`](crate::node::Text).
+///
+/// See <https://spec.commonmark.org/0.31.2/#paragraphs>.
 #[derive(Default)]
 pub struct Paragraph;
 

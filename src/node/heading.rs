@@ -2,6 +2,16 @@ use std::cell::Cell;
 
 use super::{Node, Visitor};
 
+/// A heading, e.g.:
+///
+/// ```markdown
+/// First heading
+/// =============
+///
+/// ## Another heading
+/// ```
+///
+/// See <https://spec.commonmark.org/0.31.2/#atx-headings> and <https://spec.commonmark.org/0.31.2/#setext-headings>.
 #[derive(Default)]
 pub struct Heading {
     level: Cell<usize>,

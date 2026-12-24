@@ -2,6 +2,7 @@ mod common;
 
 mod abstract_visitor_test;
 mod autolink_test;
+mod block_parser_factory_test;
 mod bounds_integration_test;
 mod delimited_test;
 mod delimiter_processor_test;

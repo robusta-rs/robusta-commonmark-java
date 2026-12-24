@@ -2,7 +2,7 @@ use std::any::Any;
 
 use super::{Node, Visitor};
 
-/// Base of the inline nodes that extensions add.
+/// A node that extensions can implement to define custom nodes (not part of the core specification).
 ///
 /// `(custom as &dyn Any).downcast_ref::<T>()` finds out which one a node is.
 pub trait CustomNode: Any {
