@@ -6,6 +6,7 @@ on:
   push:
     branches:
       - main
+      - release/*
 
 jobs:
   release-plz:
@@ -26,5 +27,20 @@ jobs:
           permission-pull-requests: write
 
       - uses: oxc-project/release-plz@e2b12f55ad64a22af8e93634b94439c42913afca # v1.0.6
+        if: ${{ github.ref_name == 'main' }}
         with:
           PAT: ${{ steps.app-token.outputs.token }}
+
+      # A release branch only publishes: release-plz can prepare a release only after the newest version on crates.io.
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        if: ${{ github.ref_name != 'main' }}
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: release-plz/action@adcc7904c46f9595dab7534d05c3fee773eac4bc # v0.5.122
+        if: ${{ github.ref_name != 'main' }}
+        with:
+          command: release
+        env:
+          GITHUB_TOKEN: ${{ steps.app-token.outputs.token }}
