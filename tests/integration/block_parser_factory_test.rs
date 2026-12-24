@@ -55,6 +55,36 @@ fn replace_active_block_parser() {
     assert_eq!(*bc.get_source_spans(), [SourceSpan::of(1, 0, 2, 2)]);
 }
 
+#[test]
+fn replace_active_block_parser_after_link_reference_definition_with_unclosed_title() {
+    let parser = Parser::builder()
+        .custom_block_parser_factory(StarHeadingBlockParserFactory)
+        .include_source_spans(IncludeSourceSpans::BlocksAndInlines)
+        .build();
+
+    let arena = Arena::new();
+    let doc = parser.parse(&arena, "[foo]: /url\n\"title\n***\n");
+
+    let def = doc.get_first_child().unwrap();
+    let definition = def.as_link_reference_definition().unwrap();
+    assert_eq!(definition.get_label(), "foo");
+    assert_eq!(definition.get_destination(), "/url");
+    assert_eq!(definition.get_title(), None);
+    assert_eq!(*def.get_source_spans(), [SourceSpan::of(0, 0, 0, 11)]);
+
+    let heading = def.get_next().unwrap();
+    assert!(as_custom::<StarHeading>(heading).is_some());
+    assert!(heading.get_next().is_none());
+    let text = heading.get_first_child().unwrap();
+    assert_eq!(text.as_text().unwrap().get_literal(), "\"title");
+    assert!(text.get_next().is_none());
+    assert_eq!(
+        *heading.get_source_spans(),
+        [SourceSpan::of(1, 0, 12, 6), SourceSpan::of(2, 0, 19, 3)]
+    );
+    assert_eq!(*text.get_source_spans(), [SourceSpan::of(1, 0, 12, 6)]);
+}
+
 struct DashBlock;
 
 impl CustomBlock for DashBlock {}

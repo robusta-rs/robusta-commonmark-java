@@ -105,6 +105,29 @@ The port builds a different tree in these cases only:
 - A front matter value that is only a `'` or a `"` stays as it is. commonmark-java throws an exception.
 - Without source spans, commonmark-java adds a `null` to the spans of a `TableBody` for each of its rows. The port adds
   nothing.
+- On some texts that commonmark-java parses without source spans, it throws an exception with them. The port builds the
+  same tree as without them. There are two causes:
+  - A custom block parser replaces more lines than the paragraph has after a link reference definition. An example is a
+    block parser that starts at `%` and calls `replace_paragraph_lines(usize::MAX)`:
+
+    ```text
+    [a]: /u
+    %
+    ```
+
+    The port has the fix from commonmark-java's
+    [`a1f1656f`](https://github.com/commonmark/commonmark-java/commit/a1f1656fbfd525d8c11059f36ea2d4c1008518d7), with its
+    tests. This exception ends with the first release that contains that commit.
+  - With the source spans of inline nodes, a line's content is longer than its span, because it starts with the rest of a
+    tab, expanded to spaces. An example, where `→` is a tab, is this text with the footnotes extension and
+    `max_open_block_parsers(4)`, where commonmark-java and the port take the last `>` for such a tab:
+
+    ```text
+    > > > [^1]: a
+    > > >→  b
+    ```
+
+    `Scanner::get_source` ends the span of a text from a single line at the end of the line's span.
 
 Which characters are punctuation, and how the letters of a link label fold, follows the Unicode version of the crates
 and of Rust, as it follows the JDK's in commonmark-java.
@@ -117,6 +140,11 @@ commonmark-java's.
 In a table cell, commonmark-java counts the spans of inline nodes on the cell's content, where an escaped pipe is one
 character shorter than in the line. The port does the same, but in bytes, so when the cell also has a character that is
 not ASCII, or U+0000, a span after the escaped pipe can differ from commonmark-java's.
+
+Where the content of a line starts with the rest of a tab, expanded to spaces, as in a table row after `>` and a tab,
+commonmark-java counts the spans of table cells and inline nodes on that content, so they can be off from where the
+nodes are in the line. The port does the same, but in bytes, so when the line also has a character that is not ASCII, or
+U+0000, they can differ from commonmark-java's.
 
 When the autolink extension splits a text, commonmark-java counts the spans of the parts on the text's literal, which
 differs from the source where that has an entity or a backslash escape. The port does the same, but in bytes, so when
