@@ -171,11 +171,10 @@ impl<'a> Node<'a> {
         if let Some(last_child) = self.last_child.get() {
             last_child.next.set(Some(child));
             child.prev.set(Some(last_child));
-            self.last_child.set(Some(child));
         } else {
             self.first_child.set(Some(child));
-            self.last_child.set(Some(child));
         }
+        self.last_child.set(Some(child));
     }
 
     /// # Panics

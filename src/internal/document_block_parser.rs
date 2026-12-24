@@ -1,10 +1,7 @@
 use crate::{
     Arena,
     node::{Document, Node},
-    parser::{
-        SourceLine,
-        block::{AbstractBlockParser, BlockContinue, ParserState},
-    },
+    parser::block::{AbstractBlockParser, BlockContinue, ParserState},
 };
 
 pub struct DocumentBlockParser<'a> {
@@ -33,6 +30,4 @@ impl<'a> AbstractBlockParser<'a> for DocumentBlockParser<'a> {
     fn try_continue(&self, state: &dyn ParserState<'a>) -> Option<BlockContinue> {
         BlockContinue::at_index(state.get_index())
     }
-
-    fn add_line(&self, _line: SourceLine<'a>) {}
 }
