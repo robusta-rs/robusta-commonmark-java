@@ -7,6 +7,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.29.0](https://github.com/robusta-rs/robusta-commonmark-java/compare/v0.22.0...v0.29.0) - 2026-12-24
+
+### Added
+
+- port commonmark-java 0.29.0 ([#25](https://github.com/robusta-rs/robusta-commonmark-java/pull/25))
+- port commonmark-java 0.28.0 ([#24](https://github.com/robusta-rs/robusta-commonmark-java/pull/24))
+- port commonmark-java 0.27.0 and 0.27.1 ([#23](https://github.com/robusta-rs/robusta-commonmark-java/pull/23))
+- port commonmark-java 0.26.0 ([#22](https://github.com/robusta-rs/robusta-commonmark-java/pull/22))
+- port commonmark-java 0.25.0 and 0.25.1 ([#21](https://github.com/robusta-rs/robusta-commonmark-java/pull/21))
+- [**breaking**] port commonmark-java 0.24.0 ([#20](https://github.com/robusta-rs/robusta-commonmark-java/pull/20))
+- [**breaking**] port commonmark-java 0.23.0 ([#19](https://github.com/robusta-rs/robusta-commonmark-java/pull/19))
+
+### Other
+
+- push formatting and dependency fixes to pull requests ([#13](https://github.com/robusta-rs/robusta-commonmark-java/pull/13))
+
 ## [0.22.0](https://github.com/robusta-rs/robusta-commonmark-java/releases/tag/v0.22.0) - 2026-12-23
 
 ### Added
