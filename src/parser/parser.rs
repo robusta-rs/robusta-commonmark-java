@@ -39,6 +39,7 @@ pub struct Parser {
     post_processors: Vec<Box<dyn PostProcessor>>,
     include_source_spans: IncludeSourceSpans,
     max_open_block_parsers: usize,
+    max_inline_nesting: usize,
 }
 
 impl Parser {
@@ -57,6 +58,7 @@ impl Parser {
             link_markers: builder.link_markers,
             include_source_spans: builder.include_source_spans,
             max_open_block_parsers: builder.max_open_block_parsers,
+            max_inline_nesting: builder.max_inline_nesting,
         };
 
         // Try to construct an inline parser. Invalid configuration might result in a panic, which we want to detect as
@@ -69,6 +71,7 @@ impl Parser {
             &parser.delimiter_processors,
             &parser.link_processors,
             &parser.link_markers,
+            parser.max_inline_nesting,
             &definitions,
         );
         parser.inline_parser_factory.create(&context);
@@ -121,6 +124,7 @@ impl Parser {
             &self.link_markers,
             self.include_source_spans,
             self.max_open_block_parsers,
+            self.max_inline_nesting,
         )
     }
 
@@ -143,6 +147,7 @@ pub struct Builder {
     inline_parser_factory: Option<Box<dyn InlineParserFactory>>,
     include_source_spans: IncludeSourceSpans,
     max_open_block_parsers: usize,
+    max_inline_nesting: usize,
 }
 
 impl Default for Builder {
@@ -157,7 +162,8 @@ impl Default for Builder {
             enabled_block_types: DocumentParser::get_default_block_parser_types().to_vec(),
             inline_parser_factory: None,
             include_source_spans: IncludeSourceSpans::default(),
-            max_open_block_parsers: usize::MAX,
+            max_open_block_parsers: 100,
+            max_inline_nesting: 100,
         }
     }
 }
@@ -215,13 +221,35 @@ impl Builder {
     /// Limit how many block parsers may be open at once while parsing.
     ///
     /// Once the limit is reached, additional block starts are treated as plain text instead of creating deeper nested
-    /// block structure.
+    /// block structure. The document root parser is not counted.
     ///
-    /// The document root parser is not counted. The default is unlimited, so callers that keep using
-    /// `Parser::builder().build()` preserve behavior.
+    /// The default is 100; use [`usize::MAX`] for no limit.
     #[must_use]
     pub fn max_open_block_parsers(mut self, max_open_block_parsers: usize) -> Self {
         self.max_open_block_parsers = max_open_block_parsers;
+        self
+    }
+
+    /// Limit how deeply inline nodes may nest inside each other while parsing, to protect against malicious input. This
+    /// covers emphasis-like delimiters (e.g. `*` or the ins extension's `+`) as well as images, both of which can nest
+    /// arbitrarily deep for a small amount of input:
+    ///
+    /// - Some delimiter processors only consume part of a run of delimiters at a time (e.g. two `*` characters for
+    ///   [`StrongEmphasis`](crate::node::StrongEmphasis)), so a run of delimiters around a single character can nest one
+    ///   level deeper for each pair that's consumed, as in `format!("{0}x{0}", "*".repeat(n))`.
+    /// - Images can contain images, as in `format!("{}x{}", "![".repeat(n), "](u)".repeat(n))`.
+    ///
+    /// Once the limit is reached, the delimiters or brackets that would nest another level are treated as plain text
+    /// instead. Note that the limit applies to the nesting of the resulting nodes, no matter which of the above (or which
+    /// combination of them) produced it.
+    ///
+    /// Deeply nested inline nodes are a problem for any code that walks the resulting tree recursively, such as an
+    /// [`AbstractVisitor`](crate::node::AbstractVisitor), which would otherwise overflow the stack.
+    ///
+    /// The default is 100; use [`usize::MAX`] for no limit.
+    #[must_use]
+    pub fn max_inline_nesting(mut self, max_inline_nesting: usize) -> Self {
+        self.max_inline_nesting = max_inline_nesting;
         self
     }
 

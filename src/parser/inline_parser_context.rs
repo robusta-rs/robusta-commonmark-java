@@ -11,6 +11,8 @@ use super::{
 };
 
 /// Context for inline parsing.
+///
+/// *This trait is not intended to be implemented by clients.*
 pub trait InlineParserContext<'a> {
     /// The arena to create nodes in.
     fn arena(&self) -> &'a Arena<'a>;
@@ -29,6 +31,9 @@ pub trait InlineParserContext<'a> {
 
     /// Custom link markers that have been configured with [`Builder::link_marker`](super::Builder::link_marker).
     fn get_custom_link_markers(&self) -> &[char];
+
+    /// The limit configured with [`Builder::max_inline_nesting`](super::Builder::max_inline_nesting).
+    fn get_max_inline_nesting(&self) -> usize;
 
     /// Look up a [`LinkReferenceDefinition`] for a given label.
     ///

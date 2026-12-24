@@ -15,4 +15,4 @@ pub use table_body::TableBody;
 pub use table_cell::{Alignment, TableCell};
 pub use table_head::TableHead;
 pub use table_row::TableRow;
-pub use tables_extension::TablesExtension;
+pub use tables_extension::{Builder, TablesExtension};

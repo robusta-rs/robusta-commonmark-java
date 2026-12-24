@@ -376,6 +376,17 @@ fn column_width_is_recorded() {
 }
 
 #[test]
+#[should_panic(
+    expected = "Aborting parsing because maximum number of cells reached (max_cells = 6)"
+)]
+fn errors_when_max_cells_limit_exceeded() {
+    let extension = TablesExtension::builder().max_cells(Some(6)).build();
+    let parser = Parser::builder().extensions([&extension as _]).build();
+    // Note that even omitted cells count towards the limit as they result in an empty cell
+    parser.parse(&Arena::new(), " A|B|C\n-|-|-\n1|2\nbad");
+}
+
+#[test]
 fn source_spans() {
     let arena = Arena::new();
     let parser = Parser::builder()

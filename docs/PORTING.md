@@ -54,6 +54,10 @@ Rust has no overloading. The first overload keeps the name, and the others add w
 | `DocumentParser.parse(String)`, `parse(Reader)`     | `parse`, `parse_reader`                           |
 | `Visitor.visit(Text)`, ...                          | `visit_text`, ...                                 |
 
+A public nested class or interface keeps its name too, in the module of the outer one (`Parser.Builder` ->
+`parser::Builder`). Where such names clash, the outer name goes in front (`FrontMatterParser.Factory` ->
+`FrontMatterParserFactory`).
+
 ## Types
 
 - **Nodes** are `&'a Node<'a>`, allocated in an `Arena<'a>` that takes the place of Java's heap. Their fields are cells,
@@ -76,7 +80,9 @@ Rust has no overloading. The first overload keeps the name, and the others add w
 - **`Set<Character>`** of trigger characters or link markers is a slice of `char`.
 - **`LinkedHashMap`** is `IndexMap` with `FxBuildHasher`, which keeps the order of insertion too.
 - **`Closeable`** has no `close`: dropping the value closes it.
-- **An exception for a wrong argument or configuration** is a panic. `parse_reader` returns an `io::Result`.
+- **An exception for a wrong argument or configuration** is a panic, and so is the one for a table with more cells than
+  `max_cells` allows. `parse_reader` returns an `io::Result`.
+- **`Integer.MAX_VALUE`** that means "no limit" is `usize::MAX`.
 - **`Set<Class<? extends Block>>`** in `Builder.enabledBlockTypes` is the `BlockType` enum, so there is no unknown class
   to reject.
 
@@ -89,6 +95,8 @@ Rust has no overloading. The first overload keeps the name, and the others add w
   `ParserState.getColumn()` are UTF-16 code units.
 - Java's regular expressions match `\s`, `\w` and case-insensitive letters in ASCII only, `$` also before a final line
   terminator, and `.` no line terminator, of which Java has more than `\n`. The Rust patterns spell that out.
+- A possessive quantifier (`*+`), which keeps Java from overflowing the stack, is a plain one: the `regex` crate has
+  none, needs none, and matches the same text here.
 
 ## Exceptions
 

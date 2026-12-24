@@ -32,6 +32,11 @@ pub struct Bracket<'a> {
 
     /// Whether there is an unescaped bracket (opening or closing) after this opening bracket in the text parsed so far.
     pub bracket_after: Cell<bool>,
+
+    /// How deeply nested the most deeply nested node in the content of this bracket is, updated as nodes are added. Used
+    /// to limit nesting when this bracket forms a link/image, without having to look at the content nodes (of which
+    /// there can be many).
+    pub content_nesting_depth: Cell<usize>,
 }
 
 impl<'a> Bracket<'a> {
@@ -52,6 +57,7 @@ impl<'a> Bracket<'a> {
             previous_delimiter,
             allowed: Cell::new(true),
             bracket_after: Cell::new(false),
+            content_nesting_depth: Cell::new(0),
         }
     }
 

@@ -22,16 +22,25 @@ pub struct TableBlockParser<'a> {
     block: &'a Node<'a>,
     row_lines: RefCell<Vec<SourceLine<'a>>>,
     columns: Vec<TableCellInfo>,
+    max_cells: Option<usize>,
+    cells: Cell<usize>,
     can_have_lazy_continuation_lines: Cell<bool>,
 }
 
 impl<'a> TableBlockParser<'a> {
-    fn new(arena: &'a Arena<'a>, columns: Vec<TableCellInfo>, header_line: SourceLine<'a>) -> Self {
+    fn new(
+        arena: &'a Arena<'a>,
+        columns: Vec<TableCellInfo>,
+        header_line: SourceLine<'a>,
+        max_cells: Option<usize>,
+    ) -> Self {
         Self {
             arena,
             block: arena.alloc(NodeData::CustomBlock(Box::new(TableBlock))),
             row_lines: RefCell::new(vec![header_line]),
             columns,
+            max_cells,
+            cells: Cell::new(0),
             can_have_lazy_continuation_lines: Cell::new(true),
         }
     }
@@ -126,6 +135,13 @@ impl<'a> TableBlockParser<'a> {
         header: bool,
         inline_parser: &mut dyn InlineParser<'a>,
     ) -> &'a Node<'a> {
+        if let Some(max_cells) = self.max_cells {
+            assert!(
+                self.cells.get() < max_cells,
+                "Aborting parsing because maximum number of cells reached (max_cells = {max_cells})"
+            );
+            self.cells.update(|cells| cells + 1);
+        }
         let table_cell = TableCell::default();
         table_cell.set_header(header);
         if let Some(cell_info) = self.columns.get(column) {
@@ -270,7 +286,15 @@ impl<'a> TableBlockParser<'a> {
     }
 }
 
-pub struct Factory;
+pub struct Factory {
+    max_cells: Option<usize>,
+}
+
+impl Factory {
+    pub fn new(max_cells: Option<usize>) -> Self {
+        Self { max_cells }
+    }
+}
 
 impl BlockParserFactory for Factory {
     fn try_start<'a>(
@@ -290,9 +314,10 @@ impl BlockParserFactory for Factory {
             {
                 let header_cells = TableBlockParser::split(state.arena(), paragraph);
                 if columns.len() >= header_cells.len() {
-                    let table = TableBlockParser::new(state.arena(), columns, paragraph);
+                    let parser =
+                        TableBlockParser::new(state.arena(), columns, paragraph, self.max_cells);
                     return Some(
-                        BlockStart::of(vec![Rc::new(table)])
+                        BlockStart::of(vec![Rc::new(parser)])
                             .at_index(state.get_index())
                             .replace_paragraph_lines(1),
                     );

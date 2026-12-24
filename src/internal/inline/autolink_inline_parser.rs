@@ -7,14 +7,17 @@ use crate::{
     parser::beta::{
         InlineContentParser, InlineContentParserFactory, InlineParserState, ParsedInline,
     },
+    text::AsciiMatcher,
 };
+
+const ANGLE_BRACKETS: AsciiMatcher = AsciiMatcher::builder().c('<').c('>').build();
 
 static URI: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new(r"^[a-zA-Z][a-zA-Z0-9.+-]{1,31}:[^<>\x00-\x20]*$").expect("valid pattern")
 });
 
 static EMAIL: LazyLock<Regex> = LazyLock::new(|| {
-    Regex::new(r"^([a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)*)$")
+    Regex::new(r"^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)*$")
         .expect("valid pattern")
 });
 
@@ -30,7 +33,11 @@ impl InlineContentParser for AutolinkInlineParser {
         let scanner = inline_parser_state.scanner();
         scanner.next();
         let text_start = scanner.position();
-        if scanner.find('>').is_some_and(|count| count > 0) {
+        if scanner.find_matcher(&ANGLE_BRACKETS).is_some_and(|count| count > 0) {
+            if scanner.peek() != '>' {
+                return ParsedInline::none();
+            }
+
             let text_source = scanner.get_source(text_start, scanner.position());
             let content = arena.alloc_str(text_source.get_content());
             scanner.next();

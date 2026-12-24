@@ -1,13 +1,20 @@
+use rustc_hash::FxHashMap;
+
 use crate::{
     node::{Code, Text},
     parser::beta::{
-        InlineContentParser, InlineContentParserFactory, InlineParserState, ParsedInline,
+        InlineContentParser, InlineContentParserFactory, InlineParserState, ParsedInline, Position,
     },
     text::Characters,
 };
 
 /// Attempt to parse backticks, returning either a backtick code span or a literal sequence of backticks.
-pub struct BackticksInlineParser;
+#[derive(Default)]
+pub struct BackticksInlineParser {
+    /// Keep track of positions of backtick runs to avoid repeated scanning with pathological inputs
+    backtick_positions: FxHashMap<usize, Position>,
+    scanned_to_end: bool,
+}
 
 impl InlineContentParser for BackticksInlineParser {
     fn try_parse<'a>(
@@ -17,13 +24,29 @@ impl InlineContentParser for BackticksInlineParser {
         let arena = inline_parser_state.arena();
         let scanner = inline_parser_state.scanner();
         let start = scanner.position();
-        let opening_ticks = scanner.match_multiple('`');
+        let opening_length = scanner.match_multiple('`');
         let after_opening = scanner.position();
+
+        if self.scanned_to_end {
+            let potential_closer = self.backtick_positions.get(&opening_length);
+            if potential_closer.is_none_or(|potential_closer| *potential_closer <= start) {
+                // We have already scanned the whole input before and know there's no matching closer, so no need to scan
+                // again; this is plain text.
+                let source = scanner.get_source(start, after_opening);
+                let text = arena.alloc(Text::new(arena.alloc_str(source.get_content())));
+                return ParsedInline::of(text, after_opening);
+            }
+        }
 
         while scanner.find('`').is_some_and(|count| count > 0) {
             let before_closing = scanner.position();
-            let count = scanner.match_multiple('`');
-            if count == opening_ticks {
+            let length = scanner.match_multiple('`');
+            // Keep track of last position of backticks run of this length. Once the whole input has been scanned, the
+            // map already holds the last positions, so don't overwrite them with earlier ones.
+            if !self.scanned_to_end {
+                self.backtick_positions.insert(length, before_closing);
+            }
+            if length == opening_length {
                 let mut content = scanner.get_source(after_opening, before_closing).get_content();
                 if content.contains('\n') {
                     content = content.replace('\n', " ").into();
@@ -44,6 +67,10 @@ impl InlineContentParser for BackticksInlineParser {
             }
         }
 
+        // Once we've scanned through the whole input, we have positions of any potential closing backticks (of any
+        // length).
+        self.scanned_to_end = true;
+
         // If we got here, we didn't find a matching closing backtick sequence.
         let source = scanner.get_source(start, after_opening);
         let text = arena.alloc(Text::new(arena.alloc_str(source.get_content())));
@@ -59,6 +86,6 @@ impl InlineContentParserFactory for Factory {
     }
 
     fn create(&self) -> Box<dyn InlineContentParser> {
-        Box::new(BackticksInlineParser)
+        Box::new(BackticksInlineParser::default())
     }
 }

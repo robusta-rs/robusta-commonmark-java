@@ -39,4 +39,6 @@ mod task_list_items_test;
 mod thematic_break_parser_test;
 mod tree_dump_test;
 mod usage_example_test;
-mod yaml_front_matter_test;
+mod yaml_front_matter_custom_parser_test;
+mod yaml_front_matter_data_test;
+mod yaml_front_matter_raw_content_test;
