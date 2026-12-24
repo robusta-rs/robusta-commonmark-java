@@ -7,6 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.33.0](https://github.com/robusta-rs/robusta-commonmark-java/compare/v0.29.0...v0.33.0) - 2026-12-24
+
+### Added
+
+- port commonmark-java 0.33.0 ([#31](https://github.com/robusta-rs/robusta-commonmark-java/pull/31))
+- port commonmark-java 0.32.0 ([#29](https://github.com/robusta-rs/robusta-commonmark-java/pull/29))
+- [**breaking**] port commonmark-java 0.31.0 ([#28](https://github.com/robusta-rs/robusta-commonmark-java/pull/28))
+- port commonmark-java 0.30.0 and 0.30.1 ([#26](https://github.com/robusta-rs/robusta-commonmark-java/pull/26))
+
+### Other
+
+- link crates.io and docs.rs from the README ([#32](https://github.com/robusta-rs/robusta-commonmark-java/pull/32))
+- build the tests with optimizations ([#30](https://github.com/robusta-rs/robusta-commonmark-java/pull/30))
+
 ## [0.29.0](https://github.com/robusta-rs/robusta-commonmark-java/compare/v0.22.0...v0.29.0) - 2026-12-24
 
 ### Added
