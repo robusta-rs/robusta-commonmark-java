@@ -150,17 +150,13 @@ impl HtmlInlineParser {
             return false;
         }
         scanner.next();
-        let mut found = scanner.find('?');
-        while found.is_some_and(|count| count > 0) {
+        while scanner.find('?').is_some() {
             scanner.next();
             if scanner.next_char('>') {
                 return true;
             }
-            found = scanner.find('?');
         }
-        // The loop also ends when a `?` is found directly at the current position, which is not the end of the input, so
-        // only remember the miss when the scan really did reach the end.
-        self.no_processing_instruction_end = found.is_none();
+        self.no_processing_instruction_end = true;
         false
     }
 
@@ -228,9 +224,6 @@ impl HtmlInlineParser {
             return false;
         }
         scanner.match_(&ASCII_LETTER);
-        if scanner.whitespace() == 0 {
-            return false;
-        }
         if scanner.find('>').is_some() {
             scanner.next();
             return true;

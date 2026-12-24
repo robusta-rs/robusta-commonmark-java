@@ -5,6 +5,7 @@ use robusta_commonmark_java::{
         Parser,
         beta::{InlineContentParser, InlineContentParserFactory, InlineParserState, ParsedInline},
     },
+    text::AsciiMatcher,
 };
 
 use crate::common::nodes::{as_custom, find};
@@ -49,6 +50,55 @@ fn bang_inline_content_parser() {
     assert_eq!(bang.get_next().unwrap().as_text().unwrap().get_literal(), "notimage");
 }
 
+#[test]
+fn backward_search_inline_content_parser() {
+    let arena = Arena::new();
+    let parser = Parser::builder()
+        .custom_inline_content_parser_factory(DestinationInlineParserFactory)
+        .build();
+    let find_inline = |doc| find(doc, |node| as_custom::<DestinationInline>(node).map(|_| node));
+    let destination = |node| as_custom::<DestinationInline>(node).unwrap().destination.as_str();
+    let literal =
+        |node: Option<&Node<'_>>| node.unwrap().as_text().unwrap().get_literal().to_string();
+
+    let doc = parser.parse(&arena, "img(a-link) more text");
+    let inline = find_inline(doc).unwrap();
+    assert_eq!(literal(inline.get_previous()), "img");
+    assert_eq!(destination(inline), "a-link");
+    assert_eq!(literal(inline.get_next()), " more text");
+
+    let doc = parser.parse(&arena, "img(a-link-)more-text) more text");
+    let inline = find_inline(doc).unwrap();
+    assert_eq!(literal(inline.get_previous()), "img");
+    assert_eq!(destination(inline), "a-link-)more-text");
+    assert_eq!(literal(inline.get_next()), " more text");
+
+    let doc = parser.parse(&arena, "img(a-link-)more-text)");
+    let inline = find_inline(doc).unwrap();
+    assert_eq!(destination(inline), "a-link-)more-text");
+    assert!(inline.get_next().is_none());
+
+    let doc = parser.parse(&arena, "img() more text");
+    let inline = find_inline(doc).unwrap();
+    assert_eq!(destination(inline), "");
+    assert_eq!(literal(inline.get_next()), " more text");
+
+    let doc = parser.parse(&arena, "img(not-a-link more text");
+    assert!(find_inline(doc).is_none());
+    assert_eq!(
+        literal(doc.get_first_child().unwrap().get_first_child()),
+        "img(not-a-link more text"
+    );
+
+    // The ')' before the saved opening position is outside the inclusive bound.
+    let doc = parser.parse(&arena, "before)img(not-a-link more text");
+    assert!(find_inline(doc).is_none());
+    assert_eq!(
+        literal(doc.get_first_child().unwrap().get_first_child()),
+        "before)img(not-a-link more text"
+    );
+}
+
 struct DollarInline {
     literal: String,
     index: usize,
@@ -90,6 +140,49 @@ impl InlineContentParserFactory for DollarInlineParserFactory {
 
     fn create(&self) -> Box<dyn InlineContentParser> {
         Box::new(DollarInlineParser { index: 0 })
+    }
+}
+
+/// Custom image-like syntax `(destination)` whose destination may itself contain `)`. The closer is the last `)` before
+/// whitespace or the end of input, and it must not be before the opening parenthesis.
+struct DestinationInline {
+    destination: String,
+}
+
+impl CustomNode for DestinationInline {}
+
+struct DestinationInlineParser;
+
+impl InlineContentParser for DestinationInlineParser {
+    fn try_parse<'a>(
+        &mut self,
+        inline_parser_state: &mut dyn InlineParserState<'a>,
+    ) -> Option<ParsedInline<'a>> {
+        let whitespace = AsciiMatcher::builder().any_of(" \t\n\x0B\x0C\r".chars()).build();
+        let arena = inline_parser_state.arena();
+        let scanner = inline_parser_state.scanner();
+        scanner.next();
+        let content_start = scanner.position();
+        scanner.find_matcher(&whitespace);
+        if scanner.find_prev(')', content_start).is_none() {
+            return ParsedInline::none();
+        }
+        let destination =
+            scanner.get_source(content_start, scanner.position()).get_content().into_owned();
+        scanner.next();
+        ParsedInline::of(custom_node(arena, DestinationInline { destination }), scanner.position())
+    }
+}
+
+struct DestinationInlineParserFactory;
+
+impl InlineContentParserFactory for DestinationInlineParserFactory {
+    fn get_trigger_characters(&self) -> &[char] {
+        &['(']
+    }
+
+    fn create(&self) -> Box<dyn InlineContentParser> {
+        Box::new(DestinationInlineParser)
     }
 }
 

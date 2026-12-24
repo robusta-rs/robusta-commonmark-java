@@ -55,6 +55,12 @@ fn surrogate_pair_in_link_destination() {
 }
 
 #[test]
+fn html_block_declaration_with_lowercase_letter() {
+    assert_rendering("<!doctype html>", "<!doctype html>\n");
+    assert_rendering("<!x\nfoo>\nbar", "<!x\nfoo>\n<p>bar</p>\n");
+}
+
+#[test]
 fn indented_code_block_with_mixed_tabs_and_spaces() {
     assert_rendering("    foo\n\tbar", "<pre><code>foo\nbar\n</code></pre>\n");
 }
@@ -109,6 +115,36 @@ fn link_label_with_bracket() {
     assert_rendering("[a[b]\n\n[a[b]: /", "<p>[a[b]</p>\n<p>[a[b]: /</p>\n");
     assert_rendering("[a]b]\n\n[a]b]: /", "<p>[a]b]</p>\n<p>[a]b]: /</p>\n");
     assert_rendering("[a[b]]\n\n[a[b]]: /", "<p>[a[b]]</p>\n<p>[a[b]]: /</p>\n");
+}
+
+#[test]
+fn link_reference_definition_with_unbalanced_parens() {
+    // Parentheses in a link destination must be balanced, otherwise it's not a definition
+    assert_rendering("[foo]: (", "<p>[foo]: (</p>\n");
+    assert_rendering("[foo]: (\nbar", "<p>[foo]: (\nbar</p>\n");
+    assert_rendering("[foo]: a(b\n\n[foo]", "<p>[foo]: a(b</p>\n<p>[foo]</p>\n");
+    assert_rendering(
+        "[foo]: a(b \"t\"\n\n[foo]",
+        "<p>[foo]: a(b &quot;t&quot;</p>\n<p>[foo]</p>\n",
+    );
+    assert_rendering("[foo]: a(b\t'q'\n\n[foo]", "<p>[foo]: a(b\t'q'</p>\n<p>[foo]</p>\n");
+    assert_rendering("[foo]: a(b) \"t\"\n\n[foo]", "<p><a href=\"a(b)\" title=\"t\">foo</a></p>\n");
+}
+
+#[test]
+fn list_can_not_interrupt_paragraph_with_only_link_reference_definitions() {
+    // The paragraph is still open, so the same rules apply as for a paragraph with text: an ordered list must start with
+    // 1 and an empty list item can not interrupt it
+    assert_rendering(
+        "[foo]: /url\n2. a\n\n[foo]",
+        "<p>2. a</p>\n<p><a href=\"/url\">foo</a></p>\n",
+    );
+    assert_rendering("[foo]: /url\n-\n\n[foo]", "<p>-</p>\n<p><a href=\"/url\">foo</a></p>\n");
+    assert_rendering("[foo]: /url \"t\"\n2. a", "<p>2. a</p>\n");
+    assert_rendering("> [foo]: /url\n> 2. a", "<blockquote>\n<p>2. a</p>\n</blockquote>\n");
+    // These can interrupt it
+    assert_rendering("[foo]: /url\n1. a", "<ol>\n<li>a</li>\n</ol>\n");
+    assert_rendering("[foo]: /url\n- a", "<ul>\n<li>a</li>\n</ul>\n");
 }
 
 #[test]

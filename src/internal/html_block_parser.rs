@@ -76,7 +76,7 @@ static BLOCK_PATTERNS: [(Pattern, Option<Pattern>); 7] = [
     ),
     (pattern!("^<!--"), Some(pattern!("-->"))),
     (pattern!("^<[?]"), Some(pattern!(r"\?>"))),
-    (pattern!("^<![A-Z]"), Some(pattern!(">"))),
+    (pattern!("^<![A-Za-z]"), Some(pattern!(">"))),
     (pattern!(r"^<!\[CDATA\["), Some(pattern!(r"\]\]>"))),
     (
         pattern!(

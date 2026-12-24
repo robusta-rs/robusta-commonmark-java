@@ -111,7 +111,7 @@ impl LinkScanner {
         while scanner.has_next() {
             let c = scanner.peek();
             match c {
-                ' ' => return !empty,
+                ' ' => return !empty && parens == 0,
                 '\\' => {
                     scanner.next();
                     if Self::is_escapable(scanner.peek()) {
@@ -136,14 +136,14 @@ impl LinkScanner {
                 _ => {
                     // or control character
                     if c.is_control() {
-                        return !empty;
+                        return !empty && parens == 0;
                     }
                     scanner.next();
                 }
             }
             empty = false;
         }
-        true
+        parens == 0
     }
 
     pub fn is_escapable(c: char) -> bool {
