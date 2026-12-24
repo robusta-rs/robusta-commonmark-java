@@ -2,11 +2,11 @@ use std::sync::LazyLock;
 
 use regex::Regex;
 
-use crate::node::{Link, Text};
-
-use super::{
-    inline_content_parser::InlineContentParser, inline_parser_state::InlineParserState,
-    parsed_inline::ParsedInline,
+use crate::{
+    node::{Link, Text},
+    parser::beta::{
+        InlineContentParser, InlineContentParserFactory, InlineParserState, ParsedInline,
+    },
 };
 
 static URI: LazyLock<Regex> = LazyLock::new(|| {
@@ -23,7 +23,7 @@ pub struct AutolinkInlineParser;
 
 impl InlineContentParser for AutolinkInlineParser {
     fn try_parse<'a>(
-        &self,
+        &mut self,
         inline_parser_state: &mut dyn InlineParserState<'a>,
     ) -> Option<ParsedInline<'a>> {
         let arena = inline_parser_state.arena();
@@ -52,5 +52,17 @@ impl InlineContentParser for AutolinkInlineParser {
             }
         }
         ParsedInline::none()
+    }
+}
+
+pub struct Factory;
+
+impl InlineContentParserFactory for Factory {
+    fn get_trigger_characters(&self) -> &[char] {
+        &['<']
+    }
+
+    fn create(&self) -> Box<dyn InlineContentParser> {
+        Box::new(AutolinkInlineParser)
     }
 }

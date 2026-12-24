@@ -28,7 +28,7 @@ impl SourceSpans {
 
         if let Some(a) = self.source_spans.last_mut()
             && a.get_line_index() == b.get_line_index()
-            && a.get_column_index().checked_add_signed(a.get_length()) == Some(b.get_column_index())
+            && a.get_column_index() + a.get_length() == b.get_column_index()
         {
             *a = SourceSpan::of(
                 a.get_line_index(),

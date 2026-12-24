@@ -18,18 +18,15 @@ use std::fmt;
 ///
 /// Note that the column index and length are measured in UTF-8 bytes, so that they slice a line's `str`. commonmark-java
 /// measures them in Java characters (UTF-16 code units).
-///
-/// The length is signed because commonmark-java counts a block's span on a lazy continuation line from the column the
-/// block had on an earlier line, which a short line does not reach.
 #[derive(Clone, Copy, PartialEq, Eq, Hash)]
 pub struct SourceSpan {
     line_index: usize,
     column_index: usize,
-    length: isize,
+    length: usize,
 }
 
 impl SourceSpan {
-    pub fn of(line_index: usize, column_index: usize, length: isize) -> Self {
+    pub fn of(line_index: usize, column_index: usize, length: usize) -> Self {
         Self { line_index, column_index, length }
     }
 
@@ -44,7 +41,7 @@ impl SourceSpan {
     }
 
     /// Length of the span in bytes
-    pub fn get_length(self) -> isize {
+    pub fn get_length(self) -> usize {
         self.length
     }
 }

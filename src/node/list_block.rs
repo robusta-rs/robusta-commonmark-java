@@ -7,7 +7,7 @@ pub struct ListBlock {
 }
 
 impl ListBlock {
-    /// Whether this list is tight or loose, see <https://spec.commonmark.org/0.28/#tight>.
+    /// Whether this list is tight or loose, see <https://spec.commonmark.org/0.31.2/#tight>.
     pub fn is_tight(&self) -> bool {
         self.tight.get()
     }

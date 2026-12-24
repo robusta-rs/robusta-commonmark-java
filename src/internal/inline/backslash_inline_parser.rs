@@ -1,11 +1,9 @@
 use crate::{
     internal::util::link_scanner::LinkScanner,
     node::{HardLineBreak, Text},
-};
-
-use super::{
-    inline_content_parser::InlineContentParser, inline_parser_state::InlineParserState,
-    parsed_inline::ParsedInline,
+    parser::beta::{
+        InlineContentParser, InlineContentParserFactory, InlineParserState, ParsedInline,
+    },
 };
 
 /// Parse a backslash-escaped special character, adding either the escaped  character, a hard line break
@@ -14,7 +12,7 @@ pub struct BackslashInlineParser;
 
 impl InlineContentParser for BackslashInlineParser {
     fn try_parse<'a>(
-        &self,
+        &mut self,
         inline_parser_state: &mut dyn InlineParserState<'a>,
     ) -> Option<ParsedInline<'a>> {
         let arena = inline_parser_state.arena();
@@ -35,5 +33,17 @@ impl InlineContentParser for BackslashInlineParser {
         } else {
             ParsedInline::of(arena.alloc(Text::new("\\")), scanner.position())
         }
+    }
+}
+
+pub struct Factory;
+
+impl InlineContentParserFactory for Factory {
+    fn get_trigger_characters(&self) -> &[char] {
+        &['\\']
+    }
+
+    fn create(&self) -> Box<dyn InlineContentParser> {
+        Box::new(BackslashInlineParser)
     }
 }

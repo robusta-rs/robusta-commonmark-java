@@ -43,7 +43,7 @@ impl<'a> AbstractVisitor<'a> for SourceSpanMarkersVisitor {
             for source_span in parent.get_source_spans().iter() {
                 let line = source_span.get_line_index();
                 let start = source_span.get_column_index();
-                let end = start.checked_add_signed(source_span.get_length()).unwrap();
+                let end = start + source_span.get_length();
                 let opener = OPENING[self.marker_index % OPENING.len()];
                 let closer = CLOSING[self.marker_index % CLOSING.len()];
                 self.markers.entry((line, start)).or_default().push(opener);

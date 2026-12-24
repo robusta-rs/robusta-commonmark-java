@@ -405,12 +405,34 @@ fn source_spans() {
     assert_spans(body_row3.get_last_child().unwrap(), &[]);
 }
 
+/// Spans in a cell are too far left after an escaped pipe, here so far that the last one starts at the `\0`, whose
+/// replacement is longer than it.
+#[test]
+fn source_spans_with_escaped_pipes_and_null_character() {
+    let arena = Arena::new();
+    let parser = Parser::builder()
+        .extensions([&TablesExtension::create() as _])
+        .include_source_spans(IncludeSourceSpans::BlocksAndInlines)
+        .build();
+    let document = parser.parse(&arena, "|a|\n|-|\n|\\|\\|\\|\\|\\|\\|\0`a`x|\n");
+
+    let body = document.get_first_child().and_then(Node::get_last_child).unwrap();
+    let cell = body.get_first_child().and_then(Node::get_first_child).unwrap();
+    assert_spans(cell, &[(2, 1, 17)]);
+    let [text1, code, text2] = get_children(cell)[..] else {
+        panic!("Expected three nodes");
+    };
+    assert_spans(text1, &[(2, 1, 9)]);
+    assert_spans(code, &[(2, 10, 3)]);
+    assert_spans(text2, &[(2, 13, 1)]);
+}
+
 /// Asserts the source spans of a row, and of each cell and the text in it.
 #[track_caller]
 fn assert_row_spans<'a>(
     row: &'a Node<'a>,
-    expected: (usize, usize, isize),
-    expected_cells: [(usize, usize, isize); 2],
+    expected: (usize, usize, usize),
+    expected_cells: [(usize, usize, usize); 2],
 ) {
     assert!(as_custom::<TableRow>(row).is_some());
     assert_spans(row, &[expected]);
@@ -424,7 +446,7 @@ fn assert_row_spans<'a>(
 }
 
 #[track_caller]
-fn assert_spans<'a>(node: &'a Node<'a>, expected: &[(usize, usize, isize)]) {
+fn assert_spans<'a>(node: &'a Node<'a>, expected: &[(usize, usize, usize)]) {
     let expected: Vec<_> = expected
         .iter()
         .map(|(line, column, length)| SourceSpan::of(*line, *column, *length))

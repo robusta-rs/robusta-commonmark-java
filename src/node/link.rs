@@ -19,7 +19,7 @@ use super::{Node, Visitor};
 /// Note that the text in the link can contain inline formatting, so it could also contain an
 /// [`Image`](crate::node::Image) or [`Emphasis`](crate::node::Emphasis), etc.
 ///
-/// See <http://spec.commonmark.org/0.26/#links>.
+/// See <http://spec.commonmark.org/0.31.2/#links>.
 #[derive(Default)]
 pub struct Link<'a> {
     destination: Cell<&'a str>,

@@ -1,8 +1,8 @@
-use std::cell::RefCell;
+use std::{any::TypeId, cell::RefCell};
 
 use crate::{
     Arena,
-    node::{Node, Paragraph, SourceSpan},
+    node::{DefinitionMap, LinkReferenceDefinition, Node, Paragraph, SourceSpan},
     parser::{
         InlineParser, SourceLine, SourceLines,
         block::{AbstractBlockParser, BlockContinue, ParserState},
@@ -43,8 +43,23 @@ impl<'a> AbstractBlockParser<'a> for ParagraphParser<'a> {
         self.link_reference_definition_parser.borrow_mut().add_source_span(source_span);
     }
 
+    fn get_definitions(&self) -> Vec<DefinitionMap<'a>> {
+        let mut map = DefinitionMap::new(TypeId::of::<LinkReferenceDefinition>());
+        for node in self.link_reference_definition_parser.borrow_mut().get_definitions() {
+            if let Some(def) = node.as_link_reference_definition() {
+                map.put_if_absent(def.get_label(), node);
+            }
+        }
+        vec![map]
+    }
+
     fn close_block(&self) {
-        let link_reference_definition_parser = self.link_reference_definition_parser.borrow();
+        let mut link_reference_definition_parser =
+            self.link_reference_definition_parser.borrow_mut();
+        for def in link_reference_definition_parser.get_definitions() {
+            self.block.insert_before(def);
+        }
+
         if link_reference_definition_parser.get_paragraph_lines().is_empty() {
             self.block.unlink();
         } else {
@@ -78,9 +93,5 @@ impl<'a> ParagraphParser<'a> {
 
     pub fn get_paragraph_lines(&self) -> SourceLines<'a> {
         self.link_reference_definition_parser.borrow().get_paragraph_lines()
-    }
-
-    pub fn get_definitions(&self) -> Vec<&'a Node<'a>> {
-        self.link_reference_definition_parser.borrow_mut().get_definitions().to_vec()
     }
 }

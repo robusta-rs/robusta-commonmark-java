@@ -1,13 +1,16 @@
-use std::{any::Any, borrow::Cow, sync::Arc};
+use std::{any::Any, borrow::Cow, mem, sync::Arc};
 
 use rustc_hash::FxHashMap;
 
 use crate::{
     Arena,
-    node::{HardLineBreak, Image, Link, Node, SoftLineBreak, SourceSpans, Text},
+    node::{HardLineBreak, Node, SoftLineBreak, SourceSpans, Text},
     parser::{
         InlineParser, InlineParserContext, SourceLines,
-        beta::Scanner,
+        beta::{
+            InlineContentParser, InlineContentParserFactory, InlineParserState, LinkInfo,
+            LinkProcessor, Position, Scanner,
+        },
         delimiter::{DelimiterProcessor, DelimiterRun},
     },
     text::Characters,
@@ -17,35 +20,27 @@ use super::{
     bracket::Bracket,
     delimiter::Delimiter,
     inline::{
-        asterisk_delimiter_processor::ASTERISK_DELIMITER_PROCESSOR,
-        autolink_inline_parser::AutolinkInlineParser,
-        backslash_inline_parser::BackslashInlineParser,
-        backticks_inline_parser::BackticksInlineParser, entity_inline_parser::EntityInlineParser,
-        html_inline_parser::HtmlInlineParser, inline_content_parser::InlineContentParser,
-        inline_parser_state::InlineParserState,
+        asterisk_delimiter_processor::ASTERISK_DELIMITER_PROCESSOR, autolink_inline_parser,
+        backslash_inline_parser, backticks_inline_parser, core_link_processor::CoreLinkProcessor,
+        entity_inline_parser, html_inline_parser, link_result_impl::Type,
         underscore_delimiter_processor::UNDERSCORE_DELIMITER_PROCESSOR,
     },
     staggered_delimiter_processor::StaggeredDelimiterProcessor,
     util::{escaping::Escaping, link_scanner::LinkScanner},
 };
 
-type InlineContentParsers = &'static [&'static dyn InlineContentParser];
-
-const INLINE_PARSERS: [(char, InlineContentParsers); 4] = [
-    ('\\', &[&BackslashInlineParser]),
-    ('`', &[&BackticksInlineParser]),
-    ('&', &[&EntityInlineParser]),
-    ('<', &[&AutolinkInlineParser, &HtmlInlineParser]),
-];
-
 pub struct InlineParserImpl<'c, 'a> {
     arena: &'a Arena<'a>,
 
-    special_characters: BitSet,
-    delimiter_processors: FxHashMap<char, Arc<dyn DelimiterProcessor>>,
     context: &'c dyn InlineParserContext<'a>,
-    inline_parsers: FxHashMap<char, InlineContentParsers>,
+    inline_content_parser_factories: Vec<&'c dyn InlineContentParserFactory>,
+    delimiter_processors: FxHashMap<char, Arc<dyn DelimiterProcessor>>,
+    link_processors: Vec<&'c dyn LinkProcessor>,
+    special_characters: BitSet,
+    link_markers: BitSet,
 
+    /// The parsers for the current snippet, each with its trigger characters
+    inline_parsers: Vec<(&'c [char], Box<dyn InlineContentParser>)>,
     scanner: Scanner<'a>,
     include_source_spans: bool,
     trailing_spaces: usize,
@@ -59,19 +54,26 @@ pub struct InlineParserImpl<'c, 'a> {
 }
 
 impl<'c, 'a> InlineParserImpl<'c, 'a> {
-    pub fn new(inline_parser_context: &'c dyn InlineParserContext<'a>) -> Self {
-        let delimiter_processors = Self::calculate_delimiter_processors(
-            inline_parser_context.get_custom_delimiter_processors(),
+    pub fn new(context: &'c dyn InlineParserContext<'a>) -> Self {
+        let inline_content_parser_factories = Self::calculate_inline_content_parser_factories(
+            context.get_custom_inline_content_parser_factories(),
         );
-        let inline_parsers = FxHashMap::from_iter(INLINE_PARSERS);
+        let delimiter_processors =
+            Self::calculate_delimiter_processors(context.get_custom_delimiter_processors());
+        let link_markers = Self::calculate_link_markers(context.get_custom_link_markers());
         Self {
-            arena: inline_parser_context.arena(),
+            arena: context.arena(),
+            context,
             special_characters: Self::calculate_special_characters(
-                delimiter_processors.keys().chain(inline_parsers.keys()),
+                &link_markers,
+                delimiter_processors.keys(),
+                &inline_content_parser_factories,
             ),
+            inline_content_parser_factories,
             delimiter_processors,
-            context: inline_parser_context,
-            inline_parsers,
+            link_processors: Self::calculate_link_processors(context.get_custom_link_processors()),
+            link_markers,
+            inline_parsers: Vec::new(),
             scanner: Scanner::of(SourceLines::empty()),
             include_source_spans: false,
             trailing_spaces: 0,
@@ -80,16 +82,26 @@ impl<'c, 'a> InlineParserImpl<'c, 'a> {
         }
     }
 
-    fn calculate_special_characters<'s, I: Iterator<Item = &'s char>>(characters: I) -> BitSet {
-        let mut bit_set = BitSet::default();
-        for c in characters {
-            bit_set.set(*c);
-        }
-        bit_set.set('[');
-        bit_set.set(']');
-        bit_set.set('!');
-        bit_set.set('\n');
-        bit_set
+    fn calculate_inline_content_parser_factories(
+        custom_factories: &'c [Box<dyn InlineContentParserFactory>],
+    ) -> Vec<&'c dyn InlineContentParserFactory> {
+        // Custom parsers can override built-in parsers if they want, so make sure they are tried first
+        let core_factories: [&dyn InlineContentParserFactory; 5] = [
+            &backslash_inline_parser::Factory,
+            &backticks_inline_parser::Factory,
+            &entity_inline_parser::Factory,
+            &autolink_inline_parser::Factory,
+            &html_inline_parser::Factory,
+        ];
+        custom_factories.iter().map(|factory| &**factory).chain(core_factories).collect()
+    }
+
+    fn calculate_link_processors(
+        link_processors: &'c [Box<dyn LinkProcessor>],
+    ) -> Vec<&'c dyn LinkProcessor> {
+        // Custom link processors can override the built-in behavior, so make sure they are tried first
+        let core_processors: [&dyn LinkProcessor; 1] = [&CoreLinkProcessor];
+        link_processors.iter().map(|processor| &**processor).chain(core_processors).collect()
     }
 
     fn calculate_delimiter_processors(
@@ -149,6 +161,43 @@ impl<'c, 'a> InlineParserImpl<'c, 'a> {
             "Delimiter processor conflict with delimiter char '{delimiter_char}'"
         );
     }
+
+    fn calculate_link_markers(link_markers: &[char]) -> BitSet {
+        let mut bit_set = BitSet::default();
+        for c in link_markers {
+            bit_set.set(*c);
+        }
+        bit_set.set('!');
+        bit_set
+    }
+
+    fn calculate_special_characters<'s, I: Iterator<Item = &'s char>>(
+        link_markers: &BitSet,
+        delimiter_characters: I,
+        inline_content_parser_factories: &[&dyn InlineContentParserFactory],
+    ) -> BitSet {
+        let mut bit_set = link_markers.clone();
+        for c in delimiter_characters {
+            bit_set.set(*c);
+        }
+        for factory in inline_content_parser_factories {
+            for c in factory.get_trigger_characters() {
+                bit_set.set(*c);
+            }
+        }
+        bit_set.set('[');
+        bit_set.set(']');
+        bit_set.set('!');
+        bit_set.set('\n');
+        bit_set
+    }
+
+    fn create_inline_content_parsers(&self) -> Vec<(&'c [char], Box<dyn InlineContentParser>)> {
+        self.inline_content_parser_factories
+            .iter()
+            .map(|factory| (factory.get_trigger_characters(), factory.create()))
+            .collect()
+    }
 }
 
 impl<'a> InlineParserState<'a> for InlineParserImpl<'_, 'a> {
@@ -184,6 +233,7 @@ impl<'a> InlineParserImpl<'_, 'a> {
         self.trailing_spaces = 0;
         self.last_delimiter = None;
         self.last_bracket = None;
+        self.inline_parsers = self.create_inline_content_parsers();
     }
 
     fn text(&self, source_lines: &SourceLines<'a>) -> &'a Node<'a> {
@@ -200,11 +250,19 @@ impl<'a> InlineParserImpl<'_, 'a> {
 
         match c {
             '[' => return Some(vec![self.parse_open_bracket()]),
-            '!' => return Some(vec![self.parse_bang()]),
             ']' => return Some(vec![self.parse_close_bracket()]),
             '\n' => return Some(vec![self.parse_line_break()]),
             Scanner::END => return None,
             _ => {}
+        }
+
+        if self.link_markers.get(c) {
+            let marker_position = self.scanner.position();
+            if let Some(nodes) = self.parse_link_marker() {
+                return Some(nodes);
+            }
+            // Reset and try other things (e.g. inline parsers below)
+            self.scanner.set_position(marker_position);
         }
 
         // No inline parser, delimiter or other special handling.
@@ -212,22 +270,30 @@ impl<'a> InlineParserImpl<'_, 'a> {
             return Some(vec![self.parse_text()]);
         }
 
-        if let Some(inline_parsers) = self.inline_parsers.get(&c).copied() {
-            let position = self.scanner.position();
-            for inline_parser in inline_parsers {
-                if let Some(parsed_inline) = inline_parser.try_parse(self) {
-                    let parsed_inline_impl = parsed_inline.0;
-                    let node = parsed_inline_impl.get_node();
-                    self.scanner.set_position(parsed_inline_impl.get_position());
-                    if self.include_source_spans && node.get_source_spans().is_empty() {
-                        let source = self.scanner.get_source(position, self.scanner.position());
-                        node.set_source_spans(source.get_source_spans());
-                    }
-                    return Some(vec![node]);
+        let position = self.scanner.position();
+        // Each parser gets this as its state, so the list can't stay borrowed
+        let mut inline_parsers = mem::take(&mut self.inline_parsers);
+        let parsed_inline = inline_parsers
+            .iter_mut()
+            .filter(|(trigger_characters, _)| trigger_characters.contains(&c))
+            .find_map(|(_, inline_parser)| {
+                let parsed_inline = inline_parser.try_parse(self);
+                if parsed_inline.is_none() {
+                    // Reset position
+                    self.scanner.set_position(position);
                 }
-                // Reset position
-                self.scanner.set_position(position);
+                parsed_inline
+            });
+        self.inline_parsers = inline_parsers;
+        if let Some(parsed_inline) = parsed_inline {
+            let parsed_inline_impl = parsed_inline.0;
+            let node = parsed_inline_impl.get_node();
+            self.scanner.set_position(parsed_inline_impl.get_position());
+            if self.include_source_spans && node.get_source_spans().is_empty() {
+                let source = self.scanner.get_source(position, self.scanner.position());
+                node.set_source_spans(source.get_source_spans());
             }
+            return Some(vec![node]);
         }
 
         if let Some(delimiter_processor) = self.delimiter_processors.get(&c).cloned()
@@ -286,26 +352,31 @@ impl<'a> InlineParserImpl<'_, 'a> {
         node
     }
 
-    /// If next character is [, and ! delimiter to delimiter stack and add a text node to block's children.
-    /// Otherwise just add a text node.
-    fn parse_bang(&mut self) -> &'a Node<'a> {
-        let start = self.scanner.position();
+    /// If next character is `[`, add a bracket to the stack.
+    /// Otherwise, return `None`.
+    fn parse_link_marker(&mut self) -> Option<Vec<&'a Node<'a>>> {
+        let marker_position = self.scanner.position();
         self.scanner.next();
+        let bracket_position = self.scanner.position();
         if self.scanner.next_char('[') {
             let content_position = self.scanner.position();
-            let node = self.text(&self.scanner.get_source(start, content_position));
+            let bang_node = self.text(&self.scanner.get_source(marker_position, bracket_position));
+            let bracket_node =
+                self.text(&self.scanner.get_source(bracket_position, content_position));
 
             // Add entry to stack for this opener
-            self.add_bracket(Bracket::image(
-                node,
-                start,
+            self.add_bracket(Bracket::with_marker(
+                bang_node,
+                marker_position,
+                bracket_node,
+                bracket_position,
                 content_position,
                 self.last_bracket,
                 self.last_delimiter,
             ));
-            node
+            Some(vec![bang_node, bracket_node])
         } else {
-            self.text(&self.scanner.get_source(start, self.scanner.position()))
+            None
         }
     }
 
@@ -323,114 +394,189 @@ impl<'a> InlineParserImpl<'_, 'a> {
         };
 
         if !opener.allowed.get() {
-            // Matching opener but it's not allowed, just return a literal.
+            // Matching opener, but it's not allowed, just return a literal.
             self.remove_last_bracket();
             return self.text(&self.scanner.get_source(before_close, after_close));
         }
 
-        // Check to see if we have a link/image
-
-        let mut dest = None;
-        let mut title = None;
-
-        // Maybe a inline link like `[foo](/uri "title")`
-        if self.scanner.next_char('(') {
-            self.scanner.whitespace();
-            dest = self.parse_link_destination();
-            if dest.is_none() {
-                self.scanner.set_position(after_close);
-            } else {
-                let whitespace = self.scanner.whitespace();
-                // title needs a whitespace before
-                if whitespace >= 1 {
-                    title = self.parse_link_title();
-                    self.scanner.whitespace();
-                }
-                if !self.scanner.next_char(')') {
-                    // Don't have a closing `)`, so it's not a destination and title -> reset.
-                    // Note that something like `[foo](` could be valid, `(` will just be text.
-                    self.scanner.set_position(after_close);
-                    dest = None;
-                    title = None;
-                }
-            }
+        if let Some(link_or_image) = self.parse_link_or_image(opener, before_close) {
+            return link_or_image;
         }
+        self.scanner.set_position(after_close);
 
-        // Maybe a reference link like `[foo][bar]`, `[foo][]` or `[foo]`.
-        // Note that even `[foo](` could be a valid link if there's a reference, which is why this is not just an `else`
-        // here.
-        if dest.is_none() {
-            // See if there's a link label like `[bar]` or `[]`
-            let mut r#ref = self.parse_link_label();
-            if r#ref.is_none() {
-                self.scanner.set_position(after_close);
-            }
-            if r#ref.as_ref().is_none_or(|r#ref| r#ref.is_empty()) && !opener.bracket_after.get() {
-                // If the second label is empty `[foo][]` or missing `[foo]`, then the first label is the reference.
-                // But it can only be a reference when there's no (unescaped) bracket in it.
-                // If there is, we don't even need to try to look up the reference. This is an optimization.
-                r#ref = Some(
-                    self.scanner.get_source(opener.content_position, before_close).get_content(),
-                );
-            }
+        // Nothing parsed, just parse the bracket as text and continue
+        self.remove_last_bracket();
+        self.text(&self.scanner.get_source(before_close, after_close))
+    }
 
-            if let Some(r#ref) = r#ref
-                && let Some(definition) = self.context.get_link_reference_definition(&r#ref)
-            {
-                dest = Some(definition.get_destination());
-                title = definition.get_title();
-            }
-        }
+    fn parse_link_or_image(
+        &mut self,
+        opener: &'a Bracket<'a>,
+        before_close: Position,
+    ) -> Option<&'a Node<'a>> {
+        let link_info = self.parse_link_info(opener, before_close)?;
+        let processor_start_position = self.scanner.position();
 
-        if let Some(dest) = dest {
-            // If we got here, we have a link or image
-            let link_or_image = if opener.image {
-                self.arena.alloc(Image::new(dest, title))
-            } else {
-                self.arena.alloc(Link::new(dest, title))
+        for link_processor in &self.link_processors {
+            let link_result = link_processor.process(&link_info, &mut self.scanner, self.context);
+            let Some(link_result) = link_result else {
+                // Reset position in case the processor used the scanner, and it didn't work out.
+                self.scanner.set_position(processor_start_position);
+                continue;
             };
 
-            // Add all nodes between the opening bracket and now (closing bracket) as child nodes of the link
-            let mut node = opener.node.get_next();
-            while let Some(child) = node {
-                let next = child.get_next();
-                link_or_image.append_child(child);
-                node = next;
-            }
+            let result = link_result.0;
+            let node = result.get_node();
+            let include_marker = result.is_include_marker();
 
-            if self.include_source_spans {
-                let source =
-                    self.scanner.get_source(opener.marker_position, self.scanner.position());
-                link_or_image.set_source_spans(source.get_source_spans());
-            }
-
-            // Process delimiters such as emphasis inside link/image
-            self.process_delimiters(opener.previous_delimiter);
-            self.merge_child_text_nodes(link_or_image);
-            // We don't need the corresponding text node anymore, we turned it into a link/image node
-            opener.node.unlink();
-            self.remove_last_bracket();
-
-            // Links within links are not allowed. We found this link, so there can be no other link around it.
-            if !opener.image {
-                let mut bracket = self.last_bracket;
-                while let Some(current) = bracket {
-                    if !current.image {
-                        // Disallow link opener. It will still get matched, but will not result in a link.
-                        current.allowed.set(false);
-                    }
-                    bracket = current.previous;
-                }
-            }
-
-            link_or_image
-        } else {
-            // No link or image, parse just the bracket as text and continue
-            self.remove_last_bracket();
-
-            self.scanner.set_position(after_close);
-            self.text(&self.scanner.get_source(before_close, after_close))
+            self.scanner.set_position(result.get_position());
+            return Some(match result.get_type() {
+                Type::Wrap => self.wrap_bracket(opener, node, include_marker),
+                Type::Replace => self.replace_bracket(opener, node, include_marker),
+            });
         }
+
+        None
+    }
+
+    fn parse_link_info(
+        &mut self,
+        opener: &Bracket<'a>,
+        before_close: Position,
+    ) -> Option<LinkInfoImpl<'a>> {
+        // Check to see if we have a link (or image, with a ! in front). The different types:
+        // - Inline:       `[foo](/uri)` or with optional title `[foo](/uri "title")`
+        // - Reference links
+        //   - Full:      `[foo][bar]` (foo is the text and bar is the label that needs to match a reference)
+        //   - Collapsed: `[foo][]`    (foo is both the text and label)
+        //   - Shortcut:  `[foo]`      (foo is both the text and label)
+
+        let text = self.scanner.get_source(opener.content_position, before_close).get_content();
+
+        // Starting position is after the closing `]`
+        let after_close = self.scanner.position();
+
+        // Maybe an inline link/image
+        let destination_title = Self::parse_inline_destination_title(self.arena, &mut self.scanner);
+        if let Some(destination_title) = destination_title {
+            return Some(LinkInfoImpl {
+                marker: opener.marker_node,
+                opening_bracket: opener.bracket_node,
+                text,
+                label: None,
+                destination: Some(destination_title.destination),
+                title: destination_title.title,
+                after_text_bracket: after_close,
+            });
+        }
+        // Not an inline link/image, rewind back to after `]`.
+        self.scanner.set_position(after_close);
+
+        // Maybe a reference link/image like `[foo][bar]`, `[foo][]` or `[foo]`.
+        // Note that even `[foo](` could be a valid link if foo is a reference, which is why we try this even if the `(`
+        // failed to be parsed as an inline link/image before.
+
+        // See if there's a link label like `[bar]` or `[]`
+        let label = Self::parse_link_label(&mut self.scanner);
+        if label.is_none() {
+            // No label, rewind back
+            self.scanner.set_position(after_close);
+        }
+        let text_is_reference = label.as_ref().is_none_or(|label| label.is_empty());
+        if opener.bracket_after.get() && text_is_reference && opener.marker_node.is_none() {
+            // In case of shortcut or collapsed links, the text is used as the reference. But the reference is not allowed to
+            // contain an unescaped bracket, so if that's the case we don't need to continue. This is an optimization.
+            return None;
+        }
+
+        Some(LinkInfoImpl {
+            marker: opener.marker_node,
+            opening_bracket: opener.bracket_node,
+            text,
+            label,
+            destination: None,
+            title: None,
+            after_text_bracket: after_close,
+        })
+    }
+
+    fn wrap_bracket(
+        &mut self,
+        opener: &Bracket<'a>,
+        wrapper_node: &'a Node<'a>,
+        include_marker: bool,
+    ) -> &'a Node<'a> {
+        // Add all nodes between the opening bracket and now (closing bracket) as child nodes of the link
+        let mut n = opener.bracket_node.get_next();
+        while let Some(node) = n {
+            let next = node.get_next();
+            wrapper_node.append_child(node);
+            n = next;
+        }
+
+        if self.include_source_spans {
+            let marker_position = opener.marker_position.filter(|_| include_marker);
+            let start_position = marker_position.unwrap_or(opener.bracket_position);
+            let source = self.scanner.get_source(start_position, self.scanner.position());
+            wrapper_node.set_source_spans(source.get_source_spans());
+        }
+
+        // Process delimiters such as emphasis inside link/image
+        self.process_delimiters(opener.previous_delimiter);
+        self.merge_child_text_nodes(wrapper_node);
+        // We don't need the corresponding text node anymore, we turned it into a link/image node
+        if let Some(marker_node) = opener.marker_node.filter(|_| include_marker) {
+            marker_node.unlink();
+        }
+        opener.bracket_node.unlink();
+        self.remove_last_bracket();
+
+        // Links within links are not allowed. We found this link, so there can be no other link around it.
+        if opener.marker_node.is_none() {
+            let mut bracket = self.last_bracket;
+            while let Some(current) = bracket {
+                if current.marker_node.is_none() {
+                    // Disallow link opener. It will still get matched, but will not result in a link.
+                    current.allowed.set(false);
+                }
+                bracket = current.previous;
+            }
+        }
+
+        wrapper_node
+    }
+
+    fn replace_bracket(
+        &mut self,
+        opener: &Bracket<'a>,
+        node: &'a Node<'a>,
+        include_marker: bool,
+    ) -> &'a Node<'a> {
+        // Remove delimiters (but keep text nodes)
+        while let Some(last_delimiter) = self.last_delimiter
+            && self.last_delimiter != opener.previous_delimiter
+        {
+            self.remove_delimiter_keep_node(last_delimiter);
+        }
+
+        if self.include_source_spans {
+            let marker_position = opener.marker_position.filter(|_| include_marker);
+            let start_position = marker_position.unwrap_or(opener.bracket_position);
+            let source = self.scanner.get_source(start_position, self.scanner.position());
+            node.set_source_spans(source.get_source_spans());
+        }
+
+        self.remove_last_bracket();
+
+        // Remove nodes that we added since the opener, because we're replacing them
+        let marker_node = opener.marker_node.filter(|_| include_marker);
+        let mut n = Some(marker_node.unwrap_or(opener.bracket_node));
+        while let Some(node) = n {
+            let next = node.get_next();
+            node.unlink();
+            n = next;
+        }
+        node
     }
 
     fn add_bracket(&mut self, bracket: Bracket<'a>) {
@@ -444,16 +590,43 @@ impl<'a> InlineParserImpl<'_, 'a> {
         self.last_bracket = self.last_bracket.and_then(|last_bracket| last_bracket.previous);
     }
 
-    /// Attempt to parse link destination, returning the string or `None` if no match.
-    fn parse_link_destination(&mut self) -> Option<&'a str> {
-        let delimiter = self.scanner.peek();
-        let start = self.scanner.position();
-        if !LinkScanner::scan_link_destination(&mut self.scanner) {
+    /// Try to parse the destination and an optional title for an inline link/image.
+    fn parse_inline_destination_title(
+        arena: &'a Arena<'a>,
+        scanner: &mut Scanner<'a>,
+    ) -> Option<DestinationTitle<'a>> {
+        if !scanner.next_char('(') {
             return None;
         }
 
-        let raw_destination = self.scanner.get_source(start, self.scanner.position()).get_content();
-        let raw_destination = self.arena.alloc_str(raw_destination);
+        scanner.whitespace();
+        let destination = Self::parse_link_destination(arena, scanner)?;
+
+        let mut title = None;
+        let whitespace = scanner.whitespace();
+        // title needs a whitespace before
+        if whitespace >= 1 {
+            title = Self::parse_link_title(arena, scanner);
+            scanner.whitespace();
+        }
+        if !scanner.next_char(')') {
+            // Don't have a closing `)`, so it's not a destination and title.
+            // Note that something like `[foo](` could still be valid later, `(` will just be text.
+            return None;
+        }
+        Some(DestinationTitle { destination, title })
+    }
+
+    /// Attempt to parse link destination, returning the string or `None` if no match.
+    fn parse_link_destination(arena: &'a Arena<'a>, scanner: &mut Scanner<'a>) -> Option<&'a str> {
+        let delimiter = scanner.peek();
+        let start = scanner.position();
+        if !LinkScanner::scan_link_destination(scanner) {
+            return None;
+        }
+
+        let raw_destination = scanner.get_source(start, scanner.position()).get_content();
+        let raw_destination = arena.alloc_str(raw_destination);
         let dest = if delimiter == '<' {
             // chop off surrounding <..>:
             &raw_destination[1..raw_destination.len() - 1]
@@ -461,41 +634,40 @@ impl<'a> InlineParserImpl<'_, 'a> {
             raw_destination
         };
 
-        Some(self.arena.alloc_str(Escaping::unescape_string(dest)))
+        Some(arena.alloc_str(Escaping::unescape_string(dest)))
     }
 
     /// Attempt to parse link title (sans quotes), returning the string or `None` if no match.
-    fn parse_link_title(&mut self) -> Option<&'a str> {
-        let start = self.scanner.position();
-        if !LinkScanner::scan_link_title(&mut self.scanner) {
+    fn parse_link_title(arena: &'a Arena<'a>, scanner: &mut Scanner<'a>) -> Option<&'a str> {
+        let start = scanner.position();
+        if !LinkScanner::scan_link_title(scanner) {
             return None;
         }
 
         // chop off ', " or parens
-        let raw_title = self
-            .arena
-            .alloc_str(self.scanner.get_source(start, self.scanner.position()).get_content());
+        let raw_title =
+            arena.alloc_str(scanner.get_source(start, scanner.position()).get_content());
         let title = &raw_title[1..raw_title.len() - 1];
-        Some(self.arena.alloc_str(Escaping::unescape_string(title)))
+        Some(arena.alloc_str(Escaping::unescape_string(title)))
     }
 
     /// Attempt to parse a link label, returning the label between the brackets or `None`.
-    fn parse_link_label(&mut self) -> Option<Cow<'a, str>> {
-        if !self.scanner.next_char('[') {
+    fn parse_link_label(scanner: &mut Scanner<'a>) -> Option<Cow<'a, str>> {
+        if !scanner.next_char('[') {
             return None;
         }
 
-        let start = self.scanner.position();
-        if !LinkScanner::scan_link_label_content(&mut self.scanner) {
+        let start = scanner.position();
+        if !LinkScanner::scan_link_label_content(scanner) {
             return None;
         }
-        let end = self.scanner.position();
+        let end = scanner.position();
 
-        if !self.scanner.next_char(']') {
+        if !scanner.next_char(']') {
             return None;
         }
 
-        let content = self.scanner.get_source(start, end).get_content();
+        let content = scanner.get_source(start, end).get_content();
         // spec: A link label can have at most 999 characters inside the square brackets.
         if LinkScanner::is_label_too_long(&content) {
             return None;
@@ -813,8 +985,54 @@ struct DelimiterData<'a> {
     can_open: bool,
 }
 
+/// A destination and optional title for a link or image.
+struct DestinationTitle<'a> {
+    destination: &'a str,
+    title: Option<&'a str>,
+}
+
+struct LinkInfoImpl<'a> {
+    marker: Option<&'a Node<'a>>,
+    opening_bracket: &'a Node<'a>,
+    text: Cow<'a, str>,
+    label: Option<Cow<'a, str>>,
+    destination: Option<&'a str>,
+    title: Option<&'a str>,
+    after_text_bracket: Position,
+}
+
+impl<'a> LinkInfo<'a> for LinkInfoImpl<'a> {
+    fn marker(&self) -> Option<&'a Node<'a>> {
+        self.marker
+    }
+
+    fn opening_bracket(&self) -> &'a Node<'a> {
+        self.opening_bracket
+    }
+
+    fn text(&self) -> &str {
+        &self.text
+    }
+
+    fn label(&self) -> Option<&str> {
+        self.label.as_deref()
+    }
+
+    fn destination(&self) -> Option<&'a str> {
+        self.destination
+    }
+
+    fn title(&self) -> Option<&'a str> {
+        self.title
+    }
+
+    fn after_text_bracket(&self) -> Position {
+        self.after_text_bracket
+    }
+}
+
 /// The characters whose bit is set, as `java.util.BitSet`.
-#[derive(Default)]
+#[derive(Clone, Default)]
 struct BitSet {
     words: Vec<u64>,
 }

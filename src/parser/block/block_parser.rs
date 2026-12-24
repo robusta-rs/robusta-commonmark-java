@@ -1,6 +1,6 @@
 use crate::{
     internal::{list_block_parser::ListBlockParser, paragraph_parser::ParagraphParser},
-    node::{Node, SourceSpan},
+    node::{DefinitionMap, Node, SourceSpan},
     parser::{InlineParser, SourceLine},
 };
 
@@ -37,6 +37,10 @@ pub trait BlockParser<'a> {
     /// [`AbstractBlockParser`](super::AbstractBlockParser) adds it to the block. Unless you have some complicated
     /// parsing where you need to check source positions, you don't need to override this.
     fn add_source_span(&self, source_span: SourceSpan);
+
+    /// Return definitions parsed by this parser. The definitions returned here can later be accessed during inline
+    /// parsing via [`InlineParserContext::get_definition`](crate::parser::InlineParserContext::get_definition).
+    fn get_definitions(&self) -> Vec<DefinitionMap<'a>>;
 
     fn close_block(&self);
 

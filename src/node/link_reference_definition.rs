@@ -11,7 +11,7 @@ use super::{Node, Visitor};
 /// They can be referenced anywhere else in the document to produce a link using `[foo]`. The definitions themselves are
 /// usually not rendered in the final output.
 ///
-/// See <https://spec.commonmark.org/0.29/#link-reference-definition>.
+/// See <https://spec.commonmark.org/0.31.2/#link-reference-definition>.
 #[derive(Default)]
 pub struct LinkReferenceDefinition<'a> {
     label: Cell<&'a str>,

@@ -76,7 +76,7 @@ fn create_text_node<'a>(
     let text = &literal[begin_index..end_index];
     let text_node = arena.alloc(Text::new(text));
     if let Some(source_span) = source_span {
-        let length = (end_index - begin_index) as isize;
+        let length = end_index - begin_index;
         text_node.add_source_span(SourceSpan::of(
             source_span.get_line_index(),
             begin_index,

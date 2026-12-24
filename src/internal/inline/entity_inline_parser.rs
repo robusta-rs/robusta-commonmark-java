@@ -2,13 +2,11 @@ use crate::{
     Arena,
     internal::util::html5_entities::Html5Entities,
     node::Text,
-    parser::beta::{Position, Scanner},
+    parser::beta::{
+        InlineContentParser, InlineContentParserFactory, InlineParserState, ParsedInline, Position,
+        Scanner,
+    },
     text::{AsciiMatcher, CharMatcher},
-};
-
-use super::{
-    inline_content_parser::InlineContentParser, inline_parser_state::InlineParserState,
-    parsed_inline::ParsedInline,
 };
 
 const HEX: AsciiMatcher =
@@ -17,12 +15,12 @@ const DEC: AsciiMatcher = AsciiMatcher::builder().range('0', '9').build();
 const ENTITY_START: AsciiMatcher = AsciiMatcher::builder().range('A', 'Z').range('a', 'z').build();
 const ENTITY_CONTINUE: AsciiMatcher = ENTITY_START.new_builder().range('0', '9').build();
 
-/// Attempts to parse a HTML entity or numeric character reference.
+/// Attempts to parse an HTML entity or numeric character reference.
 pub struct EntityInlineParser;
 
 impl InlineContentParser for EntityInlineParser {
     fn try_parse<'a>(
-        &self,
+        &mut self,
         inline_parser_state: &mut dyn InlineParserState<'a>,
     ) -> Option<ParsedInline<'a>> {
         let arena = inline_parser_state.arena();
@@ -66,5 +64,17 @@ impl EntityInlineParser {
         let text = arena.alloc_str(scanner.get_source(start, scanner.position()).get_content());
         let literal = arena.alloc_str(Html5Entities::entity_to_string(text));
         ParsedInline::of(arena.alloc(Text::new(literal)), scanner.position())
+    }
+}
+
+pub struct Factory;
+
+impl InlineContentParserFactory for Factory {
+    fn get_trigger_characters(&self) -> &[char] {
+        &['&']
+    }
+
+    fn create(&self) -> Box<dyn InlineContentParser> {
+        Box::new(EntityInlineParser)
     }
 }

@@ -28,11 +28,7 @@ impl<'a> SourceLine<'a> {
         let new_source_span =
             self.source_span.filter(|_| begin_index != end_index).map(|source_span| {
                 let column_index = source_span.get_column_index() + begin_index;
-                SourceSpan::of(
-                    source_span.get_line_index(),
-                    column_index,
-                    (end_index - begin_index) as isize,
-                )
+                SourceSpan::of(source_span.get_line_index(), column_index, end_index - begin_index)
             });
         Self::of(new_content, new_source_span)
     }

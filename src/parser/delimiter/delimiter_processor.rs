@@ -7,6 +7,8 @@ use super::DelimiterRun;
 /// Custom delimiter processor for additional delimiters besides `_` and `*`.
 ///
 /// Note that the same instance may be used by multiple parsers.
+///
+/// See also [`InlineContentParserFactory`](crate::parser::beta::InlineContentParserFactory).
 pub trait DelimiterProcessor: Any + Send + Sync {
     /// The character that marks the beginning of a delimited node, must not clash with any built-in special characters.
     fn get_opening_character(&self) -> char;

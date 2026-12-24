@@ -10,7 +10,7 @@ use super::util::{escaping::Escaping, link_scanner::LinkScanner};
 
 /// Parser for link reference definitions at the beginning of a paragraph.
 ///
-/// See <https://spec.commonmark.org/0.29/#link-reference-definition>.
+/// See <https://spec.commonmark.org/0.31.2/#link-reference-definitions>.
 pub struct LinkReferenceDefinitionParser<'a> {
     arena: &'a Arena<'a>,
 
@@ -64,6 +64,9 @@ impl<'a> LinkReferenceDefinitionParser<'a> {
             // Parsing failed, which means we fall back to treating text as a paragraph.
             if !success {
                 self.state = State::Paragraph;
+                // If parsing of the title part failed, we still have a valid reference that we can add, and we need to
+                // do it before the source span for this line is added.
+                self.finish_reference();
                 return;
             }
         }
@@ -210,7 +213,8 @@ impl<'a> LinkReferenceDefinitionParser<'a> {
     fn title(&mut self, scanner: &mut Scanner<'a>) -> bool {
         let start = scanner.position();
         if !LinkScanner::scan_link_title_content(scanner, self.title_delimiter) {
-            // Invalid title, stop
+            // Invalid title, stop. Title collected so far must not be used.
+            self.title = None;
             return false;
         }
 
@@ -228,6 +232,8 @@ impl<'a> LinkReferenceDefinitionParser<'a> {
         scanner.whitespace();
         if scanner.has_next() {
             // spec: No further non-whitespace characters may occur on the line.
+            // Title collected so far must not be used.
+            self.title = None;
             return false;
         }
         self.reference_valid = true;
@@ -429,6 +435,34 @@ mod tests {
         assert_eq!(parser.get_state(), State::StartDefinition);
 
         assert_def(parser.get_definitions()[0], "foo", "/url", Some("\ntitle"));
+    }
+
+    #[test]
+    fn test_title_multiline3() {
+        let arena = Arena::new();
+        let mut parser = LinkReferenceDefinitionParser::new(&arena);
+        parse(&mut parser, "[foo]: /url");
+        assert_eq!(parser.get_state(), State::StartTitle);
+        // Note that this looks like a valid title until we parse "bad", at which point we need to treat the whole line
+        // as a paragraph line and discard any already parsed title.
+        parse(&mut parser, "\"title\" bad");
+        assert_eq!(parser.get_state(), State::Paragraph);
+
+        assert_def(parser.get_definitions()[0], "foo", "/url", None);
+    }
+
+    #[test]
+    fn test_title_multiline4() {
+        let arena = Arena::new();
+        let mut parser = LinkReferenceDefinitionParser::new(&arena);
+        parse(&mut parser, "[foo]: /url");
+        assert_eq!(parser.get_state(), State::StartTitle);
+        parse(&mut parser, "(title");
+        assert_eq!(parser.get_state(), State::Title);
+        parse(&mut parser, "foo(");
+        assert_eq!(parser.get_state(), State::Paragraph);
+
+        assert_def(parser.get_definitions()[0], "foo", "/url", None);
     }
 
     #[test]

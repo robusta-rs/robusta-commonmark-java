@@ -2,7 +2,7 @@ use super::{Node, NodeData};
 
 /// Block nodes such as paragraphs, list blocks, code blocks etc.
 impl<'a> Node<'a> {
-    /// Whether this is a block node, as opposed to an inline node or a link reference definition.
+    /// Whether this is a block node, as opposed to an inline node.
     pub fn is_block(&self) -> bool {
         matches!(
             self.data(),
@@ -14,6 +14,7 @@ impl<'a> Node<'a> {
                 | NodeData::Heading(_)
                 | NodeData::HtmlBlock(_)
                 | NodeData::IndentedCodeBlock(_)
+                | NodeData::LinkReferenceDefinition(_)
                 | NodeData::ListItem(_)
                 | NodeData::OrderedList(_)
                 | NodeData::Paragraph(_)

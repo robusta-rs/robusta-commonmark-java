@@ -1,26 +1,43 @@
-use std::sync::Arc;
+use std::{any::TypeId, sync::Arc};
 
 use crate::{
     Arena,
-    node::LinkReferenceDefinition,
-    parser::{InlineParserContext, delimiter::DelimiterProcessor},
+    node::{LinkReferenceDefinition, Node},
+    parser::{
+        InlineParserContext,
+        beta::{InlineContentParserFactory, LinkProcessor},
+        delimiter::DelimiterProcessor,
+    },
 };
 
-use super::link_reference_definitions::LinkReferenceDefinitions;
+use super::definitions::Definitions;
 
 pub struct InlineParserContextImpl<'c, 'a> {
     arena: &'a Arena<'a>,
+    inline_content_parser_factories: &'c [Box<dyn InlineContentParserFactory>],
     delimiter_processors: &'c [Arc<dyn DelimiterProcessor>],
-    link_reference_definitions: &'c LinkReferenceDefinitions<'a>,
+    link_processors: &'c [Box<dyn LinkProcessor>],
+    link_markers: &'c [char],
+    definitions: &'c Definitions<'a>,
 }
 
 impl<'c, 'a> InlineParserContextImpl<'c, 'a> {
     pub fn new(
         arena: &'a Arena<'a>,
+        inline_content_parser_factories: &'c [Box<dyn InlineContentParserFactory>],
         delimiter_processors: &'c [Arc<dyn DelimiterProcessor>],
-        link_reference_definitions: &'c LinkReferenceDefinitions<'a>,
+        link_processors: &'c [Box<dyn LinkProcessor>],
+        link_markers: &'c [char],
+        definitions: &'c Definitions<'a>,
     ) -> Self {
-        Self { arena, delimiter_processors, link_reference_definitions }
+        Self {
+            arena,
+            inline_content_parser_factories,
+            delimiter_processors,
+            link_processors,
+            link_markers,
+            definitions,
+        }
     }
 }
 
@@ -29,21 +46,41 @@ impl<'a> InlineParserContext<'a> for InlineParserContextImpl<'_, 'a> {
         self.arena
     }
 
+    fn get_custom_inline_content_parser_factories(&self) -> &[Box<dyn InlineContentParserFactory>] {
+        self.inline_content_parser_factories
+    }
+
     fn get_custom_delimiter_processors(&self) -> &[Arc<dyn DelimiterProcessor>] {
         self.delimiter_processors
+    }
+
+    fn get_custom_link_processors(&self) -> &[Box<dyn LinkProcessor>] {
+        self.link_processors
+    }
+
+    fn get_custom_link_markers(&self) -> &[char] {
+        self.link_markers
     }
 
     fn get_link_reference_definition(
         &self,
         label: &str,
     ) -> Option<&'a LinkReferenceDefinition<'a>> {
-        self.link_reference_definitions.get(label)
+        self.get_definition(TypeId::of::<LinkReferenceDefinition>(), label)
+            .and_then(Node::as_link_reference_definition)
+    }
+
+    fn get_definition(&self, r#type: TypeId, label: &str) -> Option<&'a Node<'a>> {
+        self.definitions.get_definition(r#type, label)
     }
 }
 
 #[cfg(test)]
 mod tests {
-    use std::sync::{Arc, Mutex};
+    use std::{
+        any::TypeId,
+        sync::{Arc, Mutex},
+    };
 
     use crate::{
         Arena,
@@ -51,6 +88,7 @@ mod tests {
         node::{LinkReferenceDefinition, Node},
         parser::{
             InlineParser, InlineParserContext, InlineParserFactory, Parser, SourceLines,
+            beta::{InlineContentParserFactory, LinkProcessor},
             delimiter::DelimiterProcessor,
         },
     };
@@ -103,16 +141,35 @@ mod tests {
             self.inline_parser_context.arena()
         }
 
+        fn get_custom_inline_content_parser_factories(
+            &self,
+        ) -> &[Box<dyn InlineContentParserFactory>] {
+            self.inline_parser_context.get_custom_inline_content_parser_factories()
+        }
+
         fn get_custom_delimiter_processors(&self) -> &[Arc<dyn DelimiterProcessor>] {
             self.inline_parser_context.get_custom_delimiter_processors()
+        }
+
+        fn get_custom_link_processors(&self) -> &[Box<dyn LinkProcessor>] {
+            self.inline_parser_context.get_custom_link_processors()
+        }
+
+        fn get_custom_link_markers(&self) -> &[char] {
+            self.inline_parser_context.get_custom_link_markers()
         }
 
         fn get_link_reference_definition(
             &self,
             label: &str,
         ) -> Option<&'a LinkReferenceDefinition<'a>> {
+            self.get_definition(TypeId::of::<LinkReferenceDefinition>(), label)
+                .and_then(Node::as_link_reference_definition)
+        }
+
+        fn get_definition(&self, r#type: TypeId, label: &str) -> Option<&'a Node<'a>> {
             self.lookups.lock().unwrap().push(label.to_string());
-            self.inline_parser_context.get_link_reference_definition(label)
+            self.inline_parser_context.get_definition(r#type, label)
         }
     }
 }
