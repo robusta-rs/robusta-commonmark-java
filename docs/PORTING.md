@@ -68,7 +68,10 @@ Rust has no overloading. The first overload keeps the name, and the others add w
 - **`Span` and `LinkSpan`** of autolink-java are the `Span` enum, and matching on it is `instanceof LinkSpan`.
 - **Block parsers** are shared (`Rc`) between the list of open ones and the list of all, so their methods take `&self`.
   `as_list_block_parser` and `as_paragraph_parser` stand for the two `instanceof` checks on them.
+- **`DefinitionMap<D>`** holds nodes, and a `TypeId` takes the place of the `Class<D>`: `getDefinition(D.class, label)`
+  is `get_definition(TypeId::of::<D>(), label)`, which returns the node.
 - **`null`** is `Option`, and so is a `-1` that means "none".
+- **`Set<Character>`** of trigger characters or link markers is a slice of `char`.
 - **`LinkedHashMap`** is `IndexMap` with `FxBuildHasher`, which keeps the order of insertion too.
 - **An exception for a wrong argument or configuration** is a panic. `parse_reader` returns an `io::Result`.
 - **`Set<Class<? extends Block>>`** in `Builder.enabledBlockTypes` is the `BlockType` enum, so there is no unknown class
@@ -96,9 +99,10 @@ The port builds a different tree in these cases only:
 Which characters are punctuation, and how the letters of a link label fold, follows the Unicode version of the crates
 and of Rust, as it follows the JDK's in commonmark-java.
 
-On a lazy continuation line, commonmark-java gives a nested block the column that the block had on an earlier line. The
-port does the same, which is why the length of a `SourceSpan` can be negative. The kept column counts bytes of the earlier
-line, so when either line has a character that is not ASCII, or U+0000, that span differs from commonmark-java's.
+On a lazy continuation line, commonmark-java starts the span of a nested block at the column that the block had on an
+earlier line, or where the line continues the open blocks, whichever comes first. The port does the same, but in bytes,
+so when a footnote label before the block has a character that is not ASCII, or U+0000, that span can differ from
+commonmark-java's.
 
 In a table cell, commonmark-java counts the spans of inline nodes on the cell's content, where an escaped pipe is one
 character shorter than in the line. The port does the same, but in bytes, so when the cell also has a character that is

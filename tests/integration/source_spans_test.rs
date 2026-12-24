@@ -388,6 +388,16 @@ fn link_reference_definition_with_title() {
 }
 
 #[test]
+fn link_reference_definition_with_title_invalid() {
+    let arena = Arena::new();
+    let doc = parser().parse(&arena, "[foo]: /url\n\"title\" ok\n");
+    let def = doc.get_first_child().unwrap();
+    let paragraph = doc.get_last_child().unwrap();
+    assert_eq!(*def.get_source_spans(), [SourceSpan::of(0, 0, 11)]);
+    assert_eq!(*paragraph.get_source_spans(), [SourceSpan::of(1, 0, 10)]);
+}
+
+#[test]
 fn link_reference_definition_heading() {
     // This is probably the trickiest because we have a link reference definition at the start of a paragraph
     // that gets replaced because of a heading. Phew.
@@ -399,6 +409,53 @@ fn link_reference_definition_heading() {
 
     let heading = document.get_last_child().unwrap();
     assert_eq!(*heading.get_source_spans(), [SourceSpan::of(1, 0, 7), SourceSpan::of(2, 0, 3)]);
+}
+
+#[test]
+fn lazy_continuation_lines() {
+    // From https://spec.commonmark.org/0.31.2/#example-250
+    assert_nested_spans(
+        "> > > foo\nbar\n",
+        &[
+            [SourceSpan::of(0, 0, 9), SourceSpan::of(1, 0, 3)],
+            [SourceSpan::of(0, 2, 7), SourceSpan::of(1, 0, 3)],
+            [SourceSpan::of(0, 4, 5), SourceSpan::of(1, 0, 3)],
+            [SourceSpan::of(0, 6, 3), SourceSpan::of(1, 0, 3)],
+        ],
+    );
+
+    // Adding one character to the last line
+    assert_nested_spans(
+        "> > > foo\nbars\n",
+        &[
+            [SourceSpan::of(0, 0, 9), SourceSpan::of(1, 0, 4)],
+            [SourceSpan::of(0, 2, 7), SourceSpan::of(1, 0, 4)],
+            [SourceSpan::of(0, 4, 5), SourceSpan::of(1, 0, 4)],
+            [SourceSpan::of(0, 6, 3), SourceSpan::of(1, 0, 4)],
+        ],
+    );
+
+    // From https://spec.commonmark.org/0.31.2/#example-292
+    assert_nested_spans(
+        "> 1. > Blockquote\ncontinued here.",
+        &[
+            [SourceSpan::of(0, 0, 17), SourceSpan::of(1, 0, 15)],
+            [SourceSpan::of(0, 2, 15), SourceSpan::of(1, 0, 15)],
+            [SourceSpan::of(0, 2, 15), SourceSpan::of(1, 0, 15)],
+            [SourceSpan::of(0, 5, 12), SourceSpan::of(1, 0, 15)],
+            [SourceSpan::of(0, 7, 10), SourceSpan::of(1, 0, 15)],
+        ],
+    );
+
+    // Lazy continuation line for nested blockquote
+    assert_nested_spans(
+        "> > foo\n> bar\n",
+        &[
+            [SourceSpan::of(0, 0, 7), SourceSpan::of(1, 0, 5)],
+            [SourceSpan::of(0, 2, 5), SourceSpan::of(1, 2, 3)],
+            [SourceSpan::of(0, 4, 3), SourceSpan::of(1, 2, 3)],
+        ],
+    );
 }
 
 #[test]
@@ -595,25 +652,21 @@ fn null_character_in_nested_block_quotes() {
     assert_eq!(*outer.get_source_spans(), [SourceSpan::of(0, 0, 100_001)]);
 }
 
-/// The inner block quotes keep the columns they had on the first line, as in commonmark-java.
-#[test]
-fn lazy_continuation_line_shorter_than_block_column() {
-    let arena = Arena::new();
-    let document = parser().parse(&arena, "> > > foo\nba\n");
-    let outer = document.get_first_child().unwrap();
-    assert_eq!(*outer.get_source_spans(), [SourceSpan::of(0, 0, 9), SourceSpan::of(1, 0, 2)]);
-    let middle = outer.get_first_child().unwrap();
-    assert_eq!(*middle.get_source_spans(), [SourceSpan::of(0, 2, 7)]);
-    let inner = middle.get_first_child().unwrap();
-    assert_eq!(*inner.get_source_spans(), [SourceSpan::of(0, 4, 5), SourceSpan::of(1, 4, -2)]);
-
-    // The column that the inner block quote keeps is inside the replacement of the `\0`
-    parser().parse(&arena, "> > > foo\nba\0\n");
-}
-
 fn visualize_source_spans(source: &str) -> String {
     let arena = Arena::new();
     source_span_renderer::render(parser().parse(&arena, source), source)
+}
+
+/// Checks the last child of the document, that block's last child, and so on.
+#[track_caller]
+fn assert_nested_spans(input: &str, expected: &[[SourceSpan; 2]]) {
+    let arena = Arena::new();
+    let mut block = parser().parse(&arena, input);
+    for expected in expected {
+        block = block.get_last_child().unwrap();
+        assert_eq!(*block.get_source_spans(), *expected, "{input:?}");
+    }
+    assert!(block.as_paragraph().is_some());
 }
 
 #[track_caller]

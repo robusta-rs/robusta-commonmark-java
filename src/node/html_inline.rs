@@ -4,7 +4,7 @@ use super::{Node, Visitor};
 
 /// Inline HTML element.
 ///
-/// See <http://spec.commonmark.org/0.24/#raw-html>.
+/// See <http://spec.commonmark.org/0.31.2/#raw-html>.
 #[derive(Default)]
 pub struct HtmlInline<'a> {
     literal: Cell<&'a str>,

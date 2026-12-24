@@ -1,11 +1,9 @@
 use crate::{
     node::{Code, Text},
+    parser::beta::{
+        InlineContentParser, InlineContentParserFactory, InlineParserState, ParsedInline,
+    },
     text::Characters,
-};
-
-use super::{
-    inline_content_parser::InlineContentParser, inline_parser_state::InlineParserState,
-    parsed_inline::ParsedInline,
 };
 
 /// Attempt to parse backticks, returning either a backtick code span or a literal sequence of backticks.
@@ -13,7 +11,7 @@ pub struct BackticksInlineParser;
 
 impl InlineContentParser for BackticksInlineParser {
     fn try_parse<'a>(
-        &self,
+        &mut self,
         inline_parser_state: &mut dyn InlineParserState<'a>,
     ) -> Option<ParsedInline<'a>> {
         let arena = inline_parser_state.arena();
@@ -50,5 +48,17 @@ impl InlineContentParser for BackticksInlineParser {
         let source = scanner.get_source(start, after_opening);
         let text = arena.alloc(Text::new(arena.alloc_str(source.get_content())));
         ParsedInline::of(text, after_opening)
+    }
+}
+
+pub struct Factory;
+
+impl InlineContentParserFactory for Factory {
+    fn get_trigger_characters(&self) -> &[char] {
+        &['`']
+    }
+
+    fn create(&self) -> Box<dyn InlineContentParser> {
+        Box::new(BackticksInlineParser)
     }
 }

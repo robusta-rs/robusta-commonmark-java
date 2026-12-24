@@ -1,6 +1,6 @@
 use crate::{
     internal::{list_block_parser::ListBlockParser, paragraph_parser::ParagraphParser},
-    node::{Node, SourceSpan},
+    node::{DefinitionMap, Node, SourceSpan},
     parser::{InlineParser, SourceLine},
 };
 
@@ -30,6 +30,11 @@ pub trait AbstractBlockParser<'a> {
 
     fn add_source_span(&self, source_span: SourceSpan) {
         self.get_block().add_source_span(source_span);
+    }
+
+    /// See [`BlockParser::get_definitions`].
+    fn get_definitions(&self) -> Vec<DefinitionMap<'a>> {
+        Vec::new()
     }
 
     fn close_block(&self) {}
@@ -74,6 +79,10 @@ impl<'a, P: AbstractBlockParser<'a>> BlockParser<'a> for P {
 
     fn add_source_span(&self, source_span: SourceSpan) {
         AbstractBlockParser::add_source_span(self, source_span);
+    }
+
+    fn get_definitions(&self) -> Vec<DefinitionMap<'a>> {
+        AbstractBlockParser::get_definitions(self)
     }
 
     fn close_block(&self) {

@@ -1095,8 +1095,8 @@ example 209
       Text literal="[foo]: /url \"title\" ok" @ 0:0+22
 example 210
   Document
-    LinkReferenceDefinition label="foo" destination="/url" title="title" @ 0:0+11 1:0+10
-    Paragraph
+    LinkReferenceDefinition label="foo" destination="/url" title=null @ 0:0+11
+    Paragraph @ 1:0+10
       Text literal="\"title\" ok" @ 1:0+10
 example 211
   Document
@@ -1380,8 +1380,8 @@ example 249
 example 250
   Document
     BlockQuote @ 0:0+9 1:0+3
-      BlockQuote @ 0:2+7 1:2+1
-        BlockQuote @ 0:4+5 1:4+-1
+      BlockQuote @ 0:2+7 1:0+3
+        BlockQuote @ 0:4+5 1:0+3
           Paragraph @ 0:6+3 1:0+3
             Text literal="foo" @ 0:6+3
             SoftLineBreak
@@ -1722,9 +1722,9 @@ example 291
 example 292
   Document
     BlockQuote @ 0:0+17 1:0+15
-      OrderedList tight=true markerStartNumber=1 markerDelimiter="." @ 0:2+15 1:2+13
-        ListItem markerIndent=0 contentIndent=3 @ 0:2+15 1:2+13
-          BlockQuote @ 0:5+12 1:5+10
+      OrderedList tight=true markerStartNumber=1 markerDelimiter="." @ 0:2+15 1:0+15
+        ListItem markerIndent=0 contentIndent=3 @ 0:2+15 1:0+15
+          BlockQuote @ 0:5+12 1:0+15
             Paragraph @ 0:7+10 1:0+15
               Text literal="Blockquote" @ 0:7+10
               SoftLineBreak
@@ -1734,7 +1734,7 @@ example 293
     BlockQuote @ 0:0+17 1:0+17
       OrderedList tight=true markerStartNumber=1 markerDelimiter="." @ 0:2+15 1:2+15
         ListItem markerIndent=0 contentIndent=3 @ 0:2+15 1:2+15
-          BlockQuote @ 0:5+12 1:5+12
+          BlockQuote @ 0:5+12 1:2+15
             Paragraph @ 0:7+10 1:2+15
               Text literal="Blockquote" @ 0:7+10
               SoftLineBreak

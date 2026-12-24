@@ -1,13 +1,11 @@
 use crate::{
     Arena,
     node::HtmlInline,
-    parser::beta::{Position, Scanner},
+    parser::beta::{
+        InlineContentParser, InlineContentParserFactory, InlineParserState, ParsedInline, Position,
+        Scanner,
+    },
     text::{AsciiMatcher, CharMatcher},
-};
-
-use super::{
-    inline_content_parser::InlineContentParser, inline_parser_state::InlineParserState,
-    parsed_inline::ParsedInline,
 };
 
 const ASCII_LETTER: AsciiMatcher = AsciiMatcher::builder().range('A', 'Z').range('a', 'z').build();
@@ -34,7 +32,7 @@ pub struct HtmlInlineParser;
 
 impl InlineContentParser for HtmlInlineParser {
     fn try_parse<'a>(
-        &self,
+        &mut self,
         inline_parser_state: &mut dyn InlineParserState<'a>,
     ) -> Option<ParsedInline<'a>> {
         let arena = inline_parser_state.arena();
@@ -204,5 +202,17 @@ impl HtmlInlineParser {
             return true;
         }
         false
+    }
+}
+
+pub struct Factory;
+
+impl InlineContentParserFactory for Factory {
+    fn get_trigger_characters(&self) -> &[char] {
+        &['<']
+    }
+
+    fn create(&self) -> Box<dyn InlineContentParser> {
+        Box::new(HtmlInlineParser)
     }
 }

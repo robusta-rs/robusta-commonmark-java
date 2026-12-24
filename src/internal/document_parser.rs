@@ -5,6 +5,7 @@ use crate::{
     node::{Node, SourceSpan},
     parser::{
         IncludeSourceSpans, InlineParserFactory, SourceLine, SourceLines,
+        beta::{InlineContentParserFactory, LinkProcessor},
         block::{BlockParser, BlockParserFactory, MatchedBlockParser, ParserState},
         delimiter::DelimiterProcessor,
     },
@@ -12,11 +13,10 @@ use crate::{
 };
 
 use super::{
-    block_quote_parser, block_start_impl::BlockStartImpl,
+    block_quote_parser, block_start_impl::BlockStartImpl, definitions::Definitions,
     document_block_parser::DocumentBlockParser, fenced_code_block_parser, heading_parser,
     html_block_parser, indented_code_block_parser,
-    inline_parser_context_impl::InlineParserContextImpl,
-    link_reference_definitions::LinkReferenceDefinitions, list_block_parser,
+    inline_parser_context_impl::InlineParserContextImpl, list_block_parser,
     paragraph_parser::ParagraphParser, thematic_break_parser, util::parsing::Parsing,
 };
 
@@ -85,10 +85,13 @@ pub struct DocumentParser<'a, 'p> {
 
     block_parser_factories: &'p [Box<dyn BlockParserFactory>],
     inline_parser_factory: &'p dyn InlineParserFactory,
+    inline_content_parser_factories: &'p [Box<dyn InlineContentParserFactory>],
     delimiter_processors: &'p [Arc<dyn DelimiterProcessor>],
+    link_processors: &'p [Box<dyn LinkProcessor>],
+    link_markers: &'p [char],
     include_source_spans: IncludeSourceSpans,
     document_block_parser: Rc<DocumentBlockParser<'a>>,
-    definitions: LinkReferenceDefinitions<'a>,
+    definitions: Definitions<'a>,
 
     open_block_parsers: Vec<OpenBlockParser<'a>>,
     all_block_parsers: Vec<Rc<dyn BlockParser<'a> + 'a>>,
@@ -98,11 +101,15 @@ pub struct DocumentParser<'a, 'p> {
 }
 
 impl<'a, 'p> DocumentParser<'a, 'p> {
+    #[expect(clippy::too_many_arguments)]
     pub fn new(
         arena: &'a Arena<'a>,
         block_parser_factories: &'p [Box<dyn BlockParserFactory>],
         inline_parser_factory: &'p dyn InlineParserFactory,
+        inline_content_parser_factories: &'p [Box<dyn InlineContentParserFactory>],
         delimiter_processors: &'p [Arc<dyn DelimiterProcessor>],
+        link_processors: &'p [Box<dyn LinkProcessor>],
+        link_markers: &'p [char],
         include_source_spans: IncludeSourceSpans,
     ) -> Self {
         let document_block_parser = Rc::new(DocumentBlockParser::new(arena));
@@ -119,10 +126,13 @@ impl<'a, 'p> DocumentParser<'a, 'p> {
             blank: false,
             block_parser_factories,
             inline_parser_factory,
+            inline_content_parser_factories,
             delimiter_processors,
+            link_processors,
+            link_markers,
             include_source_spans,
             document_block_parser: Rc::clone(&document_block_parser),
-            definitions: LinkReferenceDefinitions::default(),
+            definitions: Definitions::default(),
             open_block_parsers: Vec::new(),
             all_block_parsers: Vec::new(),
             replaced_nulls: Vec::new(),
@@ -261,7 +271,7 @@ impl<'a, 'p> DocumentParser<'a, 'p> {
         // What remains at the offset is a text line. Add the text to the
         // appropriate block.
 
-        // First check for a lazy paragraph continuation:
+        // First check for a lazy continuation line
         if !started_new_block
             && !self.blank
             && self.get_active_block_parser().can_have_lazy_continuation_lines()
@@ -305,7 +315,7 @@ impl<'a, 'p> DocumentParser<'a, 'p> {
 
         let line_content = self.prepare_line(ln);
         let source_span = (self.include_source_spans != IncludeSourceSpans::None)
-            .then(|| SourceSpan::of(self.line_index, 0, line_content.len() as isize));
+            .then(|| SourceSpan::of(self.line_index, 0, line_content.len()));
         self.line = SourceLine::of(line_content, source_span);
     }
 
@@ -393,17 +403,19 @@ impl<'a, 'p> DocumentParser<'a, 'p> {
         // Note that if we're in a partially-consumed tab, the length here corresponds to the content but not to the
         // actual source length. That sounds like a problem, but I haven't found a test case where it matters (yet).
         let source_span = (self.include_source_spans == IncludeSourceSpans::BlocksAndInlines)
-            .then(|| SourceSpan::of(self.line_index, self.index, content.len() as isize));
+            .then(|| SourceSpan::of(self.line_index, self.index, content.len()));
         self.get_active_block_parser().add_line(SourceLine::of(content, source_span));
         self.add_source_spans();
     }
 
     fn add_source_spans(&self) {
         if self.include_source_spans != IncludeSourceSpans::None {
-            // Don't add source spans for Document itself (it would get the whole source text)
+            // Don't add source spans for Document itself (it would get the whole source text), so start at 1, not 0
             for open_block_parser in &self.open_block_parsers[1..] {
-                let block_index = open_block_parser.source_index;
-                let length = self.line.get_content().len() as isize - block_index as isize;
+                // In case of a lazy continuation line, the index is less than where the block parser would expect the
+                // contents to start, so let's use whichever is smaller.
+                let block_index = open_block_parser.source_index.min(self.index);
+                let length = self.line.get_content().len() - block_index;
                 if length != 0 {
                     let source_span = SourceSpan::of(self.line_index, block_index, length);
                     open_block_parser.block_parser.add_source_span(source_span);
@@ -422,29 +434,16 @@ impl<'a, 'p> DocumentParser<'a, 'p> {
             .map(|result| result.0)
     }
 
-    /// Finalize a block. Close it and do any necessary postprocessing, e.g. setting the content of blocks and
-    /// collecting link reference definitions from paragraphs.
-    fn finalize(&mut self, block_parser: &dyn BlockParser<'a>) {
-        if let Some(paragraph_parser) = block_parser.as_paragraph_parser() {
-            self.add_definitions_from(paragraph_parser);
-        }
-
-        block_parser.close_block();
-    }
-
-    fn add_definitions_from(&mut self, paragraph_parser: &ParagraphParser<'a>) {
-        for definition in paragraph_parser.get_definitions() {
-            // Add nodes into document before paragraph.
-            BlockParser::get_block(paragraph_parser).insert_before(definition);
-
-            self.definitions.add(definition);
-        }
-    }
-
     /// Walk through a block & children recursively, parsing string content into inline content where appropriate.
     fn process_inlines(&self) {
-        let context =
-            InlineParserContextImpl::new(self.arena, self.delimiter_processors, &self.definitions);
+        let context = InlineParserContextImpl::new(
+            self.arena,
+            self.inline_content_parser_factories,
+            self.delimiter_processors,
+            self.link_processors,
+            self.link_markers,
+            &self.definitions,
+        );
         let mut inline_parser = self.inline_parser_factory.create(&context);
 
         for block_parser in &self.all_block_parsers {
@@ -480,7 +479,7 @@ impl<'a, 'p> DocumentParser<'a, 'p> {
             // block parser got the current paragraph content using MatchedBlockParser#getContentString. In case the
             // paragraph started with link reference definitions, we parse and strip them before the block parser gets
             // the content. We want to keep them.
-            // If no replacement happens, we collect the definitions as part of finalizing paragraph blocks.
+            // If no replacement happens, we collect the definitions as part of finalizing blocks.
             self.add_definitions_from(paragraph_parser);
         }
 
@@ -511,6 +510,19 @@ impl<'a, 'p> DocumentParser<'a, 'p> {
         }
     }
 
+    /// Finalize a block. Close it and do any necessary postprocessing, e.g. setting the content of blocks and
+    /// collecting link reference definitions from paragraphs.
+    fn finalize(&mut self, block_parser: &dyn BlockParser<'a>) {
+        self.add_definitions_from(block_parser);
+        block_parser.close_block();
+    }
+
+    fn add_definitions_from(&mut self, block_parser: &dyn BlockParser<'a>) {
+        for definition_map in block_parser.get_definitions() {
+            self.definitions.add_definitions(definition_map);
+        }
+    }
+
     /// Prepares the input line replacing `\0`
     fn prepare_line(&mut self, line: &'a str) -> &'a str {
         // Avoid building a new string in the majority of cases (no \0)
@@ -533,9 +545,13 @@ impl<'a, 'p> DocumentParser<'a, 'p> {
         let nulls_before =
             |position: (usize, usize)| self.replaced_nulls.partition_point(|null| *null < position);
         let restore = |line_index: usize, column_index: usize| {
-            let nulls = nulls_before((line_index, column_index)) - nulls_before((line_index, 0));
-            // A block's column on a lazy continuation line is from an earlier line, so it can be inside a replacement
-            column_index.saturating_sub(growth * nulls)
+            let line_start = nulls_before((line_index, 0));
+            let nulls = &self.replaced_nulls[line_start..nulls_before((line_index, column_index))];
+            // In a table cell, a column after an escaped pipe is too small, so it can be inside a replacement
+            let column_index = nulls
+                .last()
+                .map_or(column_index, |(_, null)| column_index.max(null + '\u{FFFD}'.len_utf8()));
+            column_index - growth * nulls.len()
         };
 
         // Not recursive, because the depth of nested blocks has no limit
@@ -545,11 +561,9 @@ impl<'a, 'p> DocumentParser<'a, 'p> {
             for source_span in &mut source_spans {
                 let line_index = source_span.get_line_index();
                 let start = restore(line_index, source_span.get_column_index());
-                let end = restore(
-                    line_index,
-                    source_span.get_column_index().saturating_add_signed(source_span.get_length()),
-                );
-                *source_span = SourceSpan::of(line_index, start, end as isize - start as isize);
+                let end =
+                    restore(line_index, source_span.get_column_index() + source_span.get_length());
+                *source_span = SourceSpan::of(line_index, start, end - start);
             }
             node.set_source_spans(source_spans);
 

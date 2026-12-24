@@ -4,7 +4,7 @@ use super::{Node, Visitor};
 
 /// HTML block
 ///
-/// See <http://spec.commonmark.org/0.18/#html-blocks>.
+/// See <http://spec.commonmark.org/0.31.2/#html-blocks>.
 #[derive(Default)]
 pub struct HtmlBlock<'a> {
     literal: Cell<&'a str>,

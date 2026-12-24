@@ -3,17 +3,19 @@ use std::{io, sync::Arc};
 use crate::{
     Arena, Extension,
     internal::{
+        definitions::Definitions,
         document_parser::{BlockType, DocumentParser},
         inline_parser_context_impl::InlineParserContextImpl,
         inline_parser_impl::InlineParserImpl,
-        link_reference_definitions::LinkReferenceDefinitions,
     },
     node::Node,
 };
 
 use super::{
     IncludeSourceSpans, InlineParser, InlineParserContext, InlineParserFactory, PostProcessor,
-    block::BlockParserFactory, delimiter::DelimiterProcessor,
+    beta::{InlineContentParserFactory, LinkProcessor},
+    block::BlockParserFactory,
+    delimiter::DelimiterProcessor,
 };
 
 /// Parses input text to a tree of nodes.
@@ -29,7 +31,10 @@ use super::{
 /// ```
 pub struct Parser {
     block_parser_factories: Vec<Box<dyn BlockParserFactory>>,
+    inline_content_parser_factories: Vec<Box<dyn InlineContentParserFactory>>,
     delimiter_processors: Vec<Arc<dyn DelimiterProcessor>>,
+    link_processors: Vec<Box<dyn LinkProcessor>>,
+    link_markers: Vec<char>,
     inline_parser_factory: Box<dyn InlineParserFactory>,
     post_processors: Vec<Box<dyn PostProcessor>>,
     include_source_spans: IncludeSourceSpans,
@@ -43,21 +48,28 @@ impl Parser {
                 builder.block_parser_factories,
                 &builder.enabled_block_types,
             ),
-            delimiter_processors: builder.delimiter_processors,
             inline_parser_factory,
             post_processors: builder.post_processors,
+            inline_content_parser_factories: builder.inline_content_parser_factories,
+            delimiter_processors: builder.delimiter_processors,
+            link_processors: builder.link_processors,
+            link_markers: builder.link_markers,
             include_source_spans: builder.include_source_spans,
         };
 
         // Try to construct an inline parser. Invalid configuration might result in a panic, which we want to detect as
         // soon as possible.
         let arena = Arena::new();
-        let definitions = LinkReferenceDefinitions::default();
-        parser.inline_parser_factory.create(&InlineParserContextImpl::new(
+        let definitions = Definitions::default();
+        let context = InlineParserContextImpl::new(
             &arena,
+            &parser.inline_content_parser_factories,
             &parser.delimiter_processors,
+            &parser.link_processors,
+            &parser.link_markers,
             &definitions,
-        ));
+        );
+        parser.inline_parser_factory.create(&context);
 
         parser
     }
@@ -101,7 +113,10 @@ impl Parser {
             arena,
             &self.block_parser_factories,
             &*self.inline_parser_factory,
+            &self.inline_content_parser_factories,
             &self.delimiter_processors,
+            &self.link_processors,
+            &self.link_markers,
             self.include_source_spans,
         )
     }
@@ -116,8 +131,11 @@ impl Parser {
 /// Builder for configuring a [`Parser`].
 pub struct Builder {
     block_parser_factories: Vec<Box<dyn BlockParserFactory>>,
+    inline_content_parser_factories: Vec<Box<dyn InlineContentParserFactory>>,
     delimiter_processors: Vec<Arc<dyn DelimiterProcessor>>,
+    link_processors: Vec<Box<dyn LinkProcessor>>,
     post_processors: Vec<Box<dyn PostProcessor>>,
+    link_markers: Vec<char>,
     enabled_block_types: Vec<BlockType>,
     inline_parser_factory: Option<Box<dyn InlineParserFactory>>,
     include_source_spans: IncludeSourceSpans,
@@ -127,8 +145,11 @@ impl Default for Builder {
     fn default() -> Self {
         Self {
             block_parser_factories: Vec::new(),
+            inline_content_parser_factories: Vec::new(),
             delimiter_processors: Vec::new(),
+            link_processors: Vec::new(),
             post_processors: Vec::new(),
+            link_markers: Vec::new(),
             enabled_block_types: DocumentParser::get_default_block_parser_types().to_vec(),
             inline_parser_factory: None,
             include_source_spans: IncludeSourceSpans::default(),
@@ -186,7 +207,7 @@ impl Builder {
         self
     }
 
-    /// Adds a custom block parser factory.
+    /// Add a custom block parser factory.
     ///
     /// Note that custom factories are applied *before* the built-in factories. This is so that extensions can change how
     /// some syntax is parsed that would otherwise be handled by built-in factories. "With great power comes great
@@ -200,17 +221,58 @@ impl Builder {
         self
     }
 
-    /// Adds a custom delimiter processor.
+    /// Add a factory for a custom inline content parser, for extending inline parsing or overriding built-in parsing.
+    ///
+    /// Note that parsers are triggered based on a special character as specified by
+    /// [`InlineContentParserFactory::get_trigger_characters`]. It is possible to register multiple parsers for the same
+    /// character, or even for some built-in special character such as `` ` ``. The custom parsers are tried first in
+    /// order in which they are registered, and then the built-in ones.
+    #[must_use]
+    pub fn custom_inline_content_parser_factory<F: InlineContentParserFactory + 'static>(
+        mut self,
+        inline_content_parser_factory: F,
+    ) -> Self {
+        self.inline_content_parser_factories.push(Box::new(inline_content_parser_factory));
+        self
+    }
+
+    /// Add a custom delimiter processor for inline parsing.
     ///
     /// Note that multiple delimiter processors with the same characters can be added, as long as they have a different
     /// minimum length. In that case, the processor with the shortest matching length is used. Adding more than one
     /// delimiter processor with the same character and minimum length is invalid.
+    ///
+    /// If you want more control over how parsing is done, you might want to use
+    /// [`Self::custom_inline_content_parser_factory`] instead.
     #[must_use]
     pub fn custom_delimiter_processor<P: DelimiterProcessor>(
         mut self,
         delimiter_processor: P,
     ) -> Self {
         self.delimiter_processors.push(Arc::new(delimiter_processor));
+        self
+    }
+
+    /// Add a custom link/image processor for inline parsing.
+    ///
+    /// Multiple link processors can be added, and will be tried in order in which they were added. If no link processor
+    /// applies, the normal behavior applies. That means these can override built-in link parsing.
+    #[must_use]
+    pub fn link_processor<P: LinkProcessor + 'static>(mut self, link_processor: P) -> Self {
+        self.link_processors.push(Box::new(link_processor));
+        self
+    }
+
+    /// Add a custom link marker for link processing. A link marker is a character like `!` which, if it appears before
+    /// the `[` of a link, changes the meaning of the link.
+    ///
+    /// If a link marker followed by a valid link is parsed, the [`LinkInfo`](super::beta::LinkInfo) that is passed to
+    /// [`LinkProcessor`] will have its [`marker`](super::beta::LinkInfo::marker) set. A link processor should check the
+    /// [`Text::get_literal`](crate::node::Text::get_literal) and then do any processing, and will probably want to use
+    /// [`LinkResult::include_marker`](super::beta::LinkResult::include_marker).
+    #[must_use]
+    pub fn link_marker(mut self, link_marker: char) -> Self {
+        self.link_markers.push(link_marker);
         self
     }
 

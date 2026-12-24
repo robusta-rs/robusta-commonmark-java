@@ -210,6 +210,8 @@ impl<'a> Node<'a> {
         self.prev.set(None);
     }
 
+    /// Inserts the `sibling` node after this node.
+    ///
     /// # Panics
     ///
     /// If this is the last sibling and has no parent.
@@ -227,6 +229,8 @@ impl<'a> Node<'a> {
         }
     }
 
+    /// Inserts the `sibling` node before this node.
+    ///
     /// # Panics
     ///
     /// If this is the first sibling and has no parent.

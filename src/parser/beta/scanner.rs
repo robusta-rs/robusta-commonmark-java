@@ -190,11 +190,7 @@ impl<'a> Scanner<'a> {
             let new_content = &line.get_content()[begin.index..end.index];
             let new_source_span = line.get_source_span().map(|source_span| {
                 let column_index = source_span.get_column_index() + begin.index;
-                SourceSpan::of(
-                    source_span.get_line_index(),
-                    column_index,
-                    new_content.len() as isize,
-                )
+                SourceSpan::of(source_span.get_line_index(), column_index, new_content.len())
             });
             SourceLines::of(SourceLine::of(new_content, new_source_span))
         } else {

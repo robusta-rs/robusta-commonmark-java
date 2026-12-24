@@ -73,7 +73,7 @@ impl<'a> FencedCodeBlock<'a> {
         self.fence_indent.set(fence_indent);
     }
 
-    /// See <http://spec.commonmark.org/0.18/#info-string>.
+    /// See <http://spec.commonmark.org/0.31.2/#info-string>.
     pub fn get_info(&self) -> &'a str {
         self.info.get()
     }
