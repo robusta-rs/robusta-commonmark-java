@@ -15,11 +15,17 @@ fn null_character_entity_should_be_replaced() {
     assert_rendering("foo&#0;bar", "<p>foo\u{FFFD}bar</p>\n");
 }
 
-/// commonmark-java decodes these into unpaired surrogates, which a `str` cannot hold.
 #[test]
-fn surrogate_entity_should_be_replaced() {
-    assert_rendering("foo&#xD800;bar", "<p>foo\u{FFFD}bar</p>\n");
-    assert_rendering("&#xDFFF;&#55357;&#56842;", "<p>\u{FFFD}\u{FFFD}\u{FFFD}</p>\n");
+fn surrogate_character_reference_should_be_replaced() {
+    // The reference is well-formed, but a surrogate is not a valid Unicode code point, so it must be replaced by U+FFFD
+    // (same as cmark and commonmark.js)
+    assert_rendering("&#xD800;", "<p>\u{FFFD}</p>\n");
+    assert_rendering("&#55296;", "<p>\u{FFFD}</p>\n");
+    assert_rendering("&#xDFFF;", "<p>\u{FFFD}</p>\n");
+    assert_rendering("before&#xD800;after", "<p>before\u{FFFD}after</p>\n");
+    // Code points outside the surrogate range are not affected
+    assert_rendering("&#x1F600;", "<p>\u{1F600}</p>\n");
+    assert_rendering("&#x10FFFF;", "<p>\u{10FFFF}</p>\n");
 }
 
 #[test]
