@@ -76,12 +76,12 @@ fn create_text_node<'a>(
     let text = &literal[begin_index..end_index];
     let text_node = arena.alloc(Text::new(text));
     if let Some(source_span) = source_span {
-        let length = end_index - begin_index;
-        text_node.add_source_span(SourceSpan::of(
-            source_span.get_line_index(),
-            begin_index,
-            length,
-        ));
+        // The literal is longer than the span when it has a replaced `\0` or an entity such as `&nGt;`. In Java, it is
+        // not.
+        let length = source_span.get_length();
+        text_node.add_source_span(
+            source_span.sub_span_to(begin_index.min(length), end_index.min(length)),
+        );
     }
     text_node
 }

@@ -41,11 +41,11 @@ impl Escaping {
         // Java's `trim` also removes control characters
         let trimmed = input.trim_matches(|c| c <= ' ');
 
-        // This is necessary to correctly case fold "ẞ" to "SS":
-        // "ẞ".to_lowercase()  -> "ß"
-        // "ß".to_uppercase()  -> "SS"
+        // This is necessary to correctly case fold "\u{1E9E}" (LATIN CAPITAL LETTER SHARP S) to "SS":
+        // "\u{1E9E}".to_lowercase()  -> "\u{DF}" (LATIN SMALL LETTER SHARP S)
+        // "\u{DF}".to_uppercase()  -> "SS"
         // Note that doing upper first (or only upper without lower) wouldn't work because:
-        // "ẞ".to_uppercase()  -> "ẞ"
+        // "\u{1E9E}".to_uppercase()  -> "\u{1E9E}"
         let case_folded = trimmed.to_lowercase().to_uppercase();
 
         let mut sb = String::with_capacity(case_folded.len());

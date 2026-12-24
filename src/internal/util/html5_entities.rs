@@ -4,7 +4,7 @@ use rustc_hash::FxHashMap;
 
 static NAMED_CHARACTER_REFERENCES: LazyLock<FxHashMap<&str, &str>> =
     LazyLock::new(Html5Entities::read_entities);
-const ENTITIES: &str = include_str!("entities.properties");
+const ENTITIES: &str = include_str!("entities.txt");
 
 pub struct Html5Entities;
 

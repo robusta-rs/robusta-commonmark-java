@@ -49,11 +49,11 @@ public class TreeDump {
 
     public static String dump(Node document, String source) {
         var sb = new StringBuilder();
-        dump(document, List.of(source.split("\r\n|\r|\n", -1)), 1, sb);
+        dump(document, source, 1, sb);
         return sb.toString();
     }
 
-    private static void dump(Node node, List<String> lines, int depth, StringBuilder sb) {
+    private static void dump(Node node, String source, int depth, StringBuilder sb) {
         sb.append("  ".repeat(depth)).append(node.getClass().getSimpleName());
         for (String attribute : attributes(node)) {
             sb.append(' ').append(attribute);
@@ -61,12 +61,12 @@ public class TreeDump {
         if (!node.getSourceSpans().isEmpty()) {
             sb.append(" @");
             for (SourceSpan span : node.getSourceSpans()) {
-                sb.append(' ').append(span(span, lines));
+                sb.append(' ').append(span(span, source));
             }
         }
         sb.append('\n');
         for (Node child = node.getFirstChild(); child != null; child = child.getNext()) {
-            dump(child, lines, depth + 1, sb);
+            dump(child, source, depth + 1, sb);
         }
     }
 
@@ -124,18 +124,16 @@ public class TreeDump {
         return attributes;
     }
 
-    /** {@code line:column+length}, with the column and the length in UTF-8 bytes, as the port counts them. */
-    private static String span(SourceSpan span, List<String> lines) {
-        String line = lines.get(span.getLineIndex());
-        int start = utf8Offset(line, span.getColumnIndex());
-        int end = utf8Offset(line, span.getColumnIndex() + span.getLength());
-        return span.getLineIndex() + ":" + start + "+" + (end - start);
+    /** {@code line:column/input+length}, with all but the line in UTF-8 bytes, as the port counts them. */
+    private static String span(SourceSpan span, String source) {
+        int input = span.getInputIndex();
+        int column = utf8Length(source, input - span.getColumnIndex(), input);
+        int length = utf8Length(source, input, input + span.getLength());
+        return span.getLineIndex() + ":" + column + "/" + utf8Length(source, 0, input) + "+" + length;
     }
 
-    private static int utf8Offset(String line, int column) {
-        // commonmark-java replaces a partially consumed tab by spaces, so a span can go past the end of its line
-        int pastEnd = Math.max(0, column - line.length());
-        return line.substring(0, column - pastEnd).getBytes(StandardCharsets.UTF_8).length + pastEnd;
+    private static int utf8Length(String source, int beginIndex, int endIndex) {
+        return source.substring(beginIndex, endIndex).getBytes(StandardCharsets.UTF_8).length;
     }
 
     private static String quote(String s) {

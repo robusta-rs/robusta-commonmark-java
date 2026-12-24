@@ -198,7 +198,7 @@ impl Builder {
         self
     }
 
-    /// Whether to calculate [`SourceSpan`](crate::node::SourceSpan) for [`Node`].
+    /// Whether to calculate source positions for parsed [`Node`]s, see [`Node::get_source_spans`].
     ///
     /// By default, source spans are disabled.
     #[must_use]

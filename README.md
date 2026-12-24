@@ -23,10 +23,10 @@ assert_eq!(text.get_literal(), "This is ");
 ## Versioning
 
 `robusta-commonmark-java` takes its minor version from the commonmark-java release it ports and keeps the patch number for itself.
-The first release for commonmark-java 0.23.0 is `0.23.0`, and each later `0.23.x` fixes the port or picks up a commonmark-java patch release.
+The first release for commonmark-java 0.24.0 is `0.24.0`, and each later `0.24.x` fixes the port or picks up a commonmark-java patch release.
 `Cargo.toml` names the exact commonmark-java release and commit in `[package.metadata.commonmark-java]`.
 
-A breaking change to the crate's own API also bumps only the patch, so depend on an exact version, such as `=0.23.0`, to update by choice.
+A breaking change to the crate's own API also bumps only the patch, so depend on an exact version, such as `=0.24.0`, to update by choice.
 
 ## License
 

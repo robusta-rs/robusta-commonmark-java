@@ -1,7 +1,7 @@
 use robusta_commonmark_java::{
     Arena,
     node::{AbstractVisitor, Node, Text},
-    parser::Parser,
+    parser::{IncludeSourceSpans, Parser},
 };
 
 #[test]
@@ -11,6 +11,23 @@ fn visitor() {
     let mut visitor = WordCountVisitor::default();
     node.accept(&mut visitor);
     assert_eq!(visitor.word_count, 4);
+}
+
+#[test]
+fn source_positions() {
+    let parser =
+        Parser::builder().include_source_spans(IncludeSourceSpans::BlocksAndInlines).build();
+
+    let source = "foo\n\nbar *baz*";
+    let arena = Arena::new();
+    let doc = parser.parse(&arena, source);
+    let emphasis = doc.get_last_child().and_then(Node::get_last_child).unwrap();
+    let s = emphasis.get_source_spans()[0];
+    assert_eq!(s.get_line_index(), 2);
+    assert_eq!(s.get_column_index(), 4);
+    assert_eq!(s.get_input_index(), 9);
+    assert_eq!(s.get_length(), 5);
+    assert_eq!(&source[s.get_input_index()..s.get_input_index() + s.get_length()], "*baz*");
 }
 
 #[derive(Default)]

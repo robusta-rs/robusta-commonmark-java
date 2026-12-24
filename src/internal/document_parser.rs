@@ -13,11 +13,16 @@ use crate::{
 };
 
 use super::{
-    block_quote_parser, block_start_impl::BlockStartImpl, definitions::Definitions,
-    document_block_parser::DocumentBlockParser, fenced_code_block_parser, heading_parser,
-    html_block_parser, indented_code_block_parser,
-    inline_parser_context_impl::InlineParserContextImpl, list_block_parser,
-    paragraph_parser::ParagraphParser, thematic_break_parser, util::parsing::Parsing,
+    block_quote_parser,
+    block_start_impl::BlockStartImpl,
+    definitions::Definitions,
+    document_block_parser::DocumentBlockParser,
+    fenced_code_block_parser, heading_parser, html_block_parser, indented_code_block_parser,
+    inline_parser_context_impl::InlineParserContextImpl,
+    list_block_parser,
+    paragraph_parser::ParagraphParser,
+    thematic_break_parser,
+    util::{line_reader::LineReader, parsing::Parsing},
 };
 
 /// A core block that the parser recognizes.
@@ -60,6 +65,9 @@ fn core_factory(block_type: BlockType) -> Box<dyn BlockParserFactory> {
         BlockType::IndentedCodeBlock => Box::new(indented_code_block_parser::Factory),
     }
 }
+
+/// How much longer the replacement of a `\0` is than the `\0`. In Java, they are equally long.
+const NULL_GROWTH: usize = '\u{FFFD}'.len_utf8() - '\0'.len_utf8();
 
 pub struct DocumentParser<'a, 'p> {
     arena: &'a Arena<'a>,
@@ -159,7 +167,7 @@ impl<'a, 'p> DocumentParser<'a, 'p> {
     pub fn parse(mut self, input: &'a str) -> &'a Node<'a> {
         let mut line_start = 0;
         while let Some(line_break) = Characters::find_line_break(input, line_start) {
-            self.parse_line(&input[line_start..line_break]);
+            self.parse_line(&input[line_start..line_break], line_start);
             line_start = if input[line_break..].starts_with("\r\n") {
                 line_break + 2
             } else {
@@ -167,22 +175,31 @@ impl<'a, 'p> DocumentParser<'a, 'p> {
             };
         }
         if line_start < input.len() {
-            self.parse_line(&input[line_start..]);
+            self.parse_line(&input[line_start..], line_start);
         }
 
         self.finalize_and_process()
     }
 
-    pub fn parse_reader<R: io::Read>(self, input: R) -> io::Result<&'a Node<'a>> {
-        let input = io::read_to_string(input)?;
-        let input = self.arena.alloc_str(input);
-        Ok(self.parse(input))
+    pub fn parse_reader<R: io::Read>(mut self, input: R) -> io::Result<&'a Node<'a>> {
+        let mut line_reader = LineReader::new(input);
+        let mut input_index = 0;
+        while let Some(line) = line_reader.read_line()? {
+            let line = self.arena.alloc_str(line);
+            self.parse_line(line, input_index);
+            input_index += line.len();
+            if let Some(eol) = line_reader.get_line_terminator() {
+                input_index += eol.len();
+            }
+        }
+
+        Ok(self.finalize_and_process())
     }
 
     /// Analyze a line of text and update the document appropriately. We parse markdown text by calling this on each
     /// line of input, then finalizing the document.
-    fn parse_line(&mut self, ln: &'a str) {
-        self.set_line(ln);
+    fn parse_line(&mut self, ln: &'a str, input_index: usize) {
+        self.set_line(ln, input_index);
 
         // For each containing block, try to parse the associated line start.
         // The document will always match, so we can skip the first block parser and start at 1 matches
@@ -307,15 +324,17 @@ impl<'a, 'p> DocumentParser<'a, 'p> {
         }
     }
 
-    fn set_line(&mut self, ln: &'a str) {
+    fn set_line(&mut self, ln: &'a str, input_index: usize) {
         self.line_index = self.line_index.wrapping_add(1);
         self.index = 0;
         self.column = 0;
         self.column_is_in_tab = false;
 
+        // Until `restore_source_spans`, the spans are of the input with each `\0` already replaced
+        let input_index = input_index + NULL_GROWTH * self.replaced_nulls.len();
         let line_content = self.prepare_line(ln);
         let source_span = (self.include_source_spans != IncludeSourceSpans::None)
-            .then(|| SourceSpan::of(self.line_index, 0, line_content.len()));
+            .then(|| SourceSpan::of(self.line_index, 0, input_index, line_content.len()));
         self.line = SourceLine::of(line_content, source_span);
     }
 
@@ -400,16 +419,21 @@ impl<'a, 'p> DocumentParser<'a, 'p> {
         } else {
             &self.line.get_content()[self.index..]
         };
-        // Note that if we're in a partially-consumed tab, the length here corresponds to the content but not to the
-        // actual source length. That sounds like a problem, but I haven't found a test case where it matters (yet).
-        let source_span = (self.include_source_spans == IncludeSourceSpans::BlocksAndInlines)
-            .then(|| SourceSpan::of(self.line_index, self.index, content.len()));
+        // Note that if we're in a partially-consumed tab the length of the source span and the content don't match.
+        let source_span = self
+            .line
+            .get_source_span()
+            .filter(|source_span| {
+                self.include_source_spans == IncludeSourceSpans::BlocksAndInlines
+                    && self.index < source_span.get_length()
+            })
+            .map(|source_span| source_span.sub_span(self.index));
         self.get_active_block_parser().add_line(SourceLine::of(content, source_span));
         self.add_source_spans();
     }
 
     fn add_source_spans(&self) {
-        if self.include_source_spans != IncludeSourceSpans::None {
+        if let Some(source_span) = self.line.get_source_span() {
             // Don't add source spans for Document itself (it would get the whole source text), so start at 1, not 0
             for open_block_parser in &self.open_block_parsers[1..] {
                 // In case of a lazy continuation line, the index is less than where the block parser would expect the
@@ -417,8 +441,9 @@ impl<'a, 'p> DocumentParser<'a, 'p> {
                 let block_index = open_block_parser.source_index.min(self.index);
                 let length = self.line.get_content().len() - block_index;
                 if length != 0 {
-                    let source_span = SourceSpan::of(self.line_index, block_index, length);
-                    open_block_parser.block_parser.add_source_span(source_span);
+                    open_block_parser
+                        .block_parser
+                        .add_source_span(source_span.sub_span(block_index));
                 }
             }
         }
@@ -530,17 +555,14 @@ impl<'a, 'p> DocumentParser<'a, 'p> {
             return line;
         }
 
-        let growth = '\u{FFFD}'.len_utf8() - '\0'.len_utf8();
         for (i, (index, _)) in line.match_indices('\0').enumerate() {
-            self.replaced_nulls.push((self.line_index, index + i * growth));
+            self.replaced_nulls.push((self.line_index, index + i * NULL_GROWTH));
         }
         self.arena.alloc_str(line.replace('\0', "\u{FFFD}"))
     }
 
-    /// Makes the source spans count each replaced `\0` as the one byte it is in the input. In Java, the replacement is
-    /// as long as the `\0`.
+    /// Makes the source spans count each replaced `\0` as the one byte it is in the input.
     fn restore_source_spans(&self, document: &'a Node<'a>) {
-        let growth = '\u{FFFD}'.len_utf8() - '\0'.len_utf8();
         // The list is in document order
         let nulls_before =
             |position: (usize, usize)| self.replaced_nulls.partition_point(|null| *null < position);
@@ -551,7 +573,7 @@ impl<'a, 'p> DocumentParser<'a, 'p> {
             let column_index = nulls
                 .last()
                 .map_or(column_index, |(_, null)| column_index.max(null + '\u{FFFD}'.len_utf8()));
-            column_index - growth * nulls.len()
+            column_index - NULL_GROWTH * nulls.len()
         };
 
         // Not recursive, because the depth of nested blocks has no limit
@@ -560,10 +582,13 @@ impl<'a, 'p> DocumentParser<'a, 'p> {
             let mut source_spans = node.get_source_spans().to_vec();
             for source_span in &mut source_spans {
                 let line_index = source_span.get_line_index();
-                let start = restore(line_index, source_span.get_column_index());
-                let end =
-                    restore(line_index, source_span.get_column_index() + source_span.get_length());
-                *source_span = SourceSpan::of(line_index, start, end - start);
+                let column_index = source_span.get_column_index();
+                let start = restore(line_index, column_index);
+                let end = restore(line_index, column_index + source_span.get_length());
+                let growth = NULL_GROWTH * nulls_before((line_index, 0)) + (column_index - start);
+                // A span that an extension creates can have the input index 0 on any line
+                let input_index = source_span.get_input_index().saturating_sub(growth);
+                *source_span = SourceSpan::of(line_index, start, input_index, end - start);
             }
             node.set_source_spans(source_spans);
 

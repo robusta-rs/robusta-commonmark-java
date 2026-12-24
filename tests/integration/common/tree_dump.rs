@@ -18,9 +18,9 @@ pub fn dump<'a>(node: &'a Node<'a>, depth: usize, sb: &mut String) {
     if !node.get_source_spans().is_empty() {
         sb.push_str(" @");
         for span in node.get_source_spans().iter() {
-            let (line, column, length) =
-                (span.get_line_index(), span.get_column_index(), span.get_length());
-            write!(sb, " {line}:{column}+{length}").unwrap();
+            let (line, column) = (span.get_line_index(), span.get_column_index());
+            let (input, length) = (span.get_input_index(), span.get_length());
+            write!(sb, " {line}:{column}/{input}+{length}").unwrap();
         }
     }
     sb.push('\n');

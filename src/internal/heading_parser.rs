@@ -88,7 +88,7 @@ impl<'a> HeadingParser<'a> {
     }
 
     // spec: An ATX heading consists of a string of characters, parsed as inline content, between an opening sequence of
-    // 1–6 unescaped # characters and an optional closing sequence of any number of unescaped # characters. The opening
+    // 1-6 unescaped # characters and an optional closing sequence of any number of unescaped # characters. The opening
     // sequence of # characters must be followed by a space or by the end of line. The optional closing sequence of #s
     // must be preceded by a space and may be followed by spaces only.
     fn get_atx_heading(arena: &'a Arena<'a>, line: SourceLine<'a>) -> Option<Self> {
@@ -154,8 +154,7 @@ impl<'a> HeadingParser<'a> {
     fn get_setext_heading_level(line: &str, index: usize) -> Option<usize> {
         match line.as_bytes()[index] {
             b'=' if Self::is_setext_heading_rest(line, index + 1, '=') => Some(1),
-            // Java falls through here from `=`, so that `=---` is an underline too
-            b'=' | b'-' if Self::is_setext_heading_rest(line, index + 1, '-') => Some(2),
+            b'-' if Self::is_setext_heading_rest(line, index + 1, '-') => Some(2),
             _ => None,
         }
     }
