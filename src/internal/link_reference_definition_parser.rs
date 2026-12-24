@@ -103,12 +103,12 @@ impl<'a> LinkReferenceDefinitionParser<'a> {
     }
 
     pub fn remove_lines(&mut self, lines: usize) -> Vec<SourceSpan> {
-        let removed_spans =
-            self.source_spans[self.source_spans.len().saturating_sub(lines)..].to_vec();
         let l = self.paragraph_lines.get_lines();
-        self.paragraph_lines = SourceLines::of_lines(l[..l.len().saturating_sub(lines)].to_vec());
-        Self::remove_last(lines, &mut self.source_spans);
-        removed_spans
+        let removed_line_count = lines.min(l.len());
+        let removed_span_count =
+            removed_line_count.min(self.source_spans.len() - self.reference_source_span_count);
+        self.paragraph_lines = SourceLines::of_lines(l[..l.len() - removed_line_count].to_vec());
+        self.source_spans.split_off(self.source_spans.len() - removed_span_count)
     }
 
     fn start_definition(&mut self, scanner: &mut Scanner<'a>) -> bool {
@@ -281,10 +281,6 @@ impl<'a> LinkReferenceDefinitionParser<'a> {
 
         self.reference_valid = false;
         self.destination = "";
-    }
-
-    fn remove_last<T>(n: usize, list: &mut Vec<T>) {
-        list.truncate(list.len().saturating_sub(n));
     }
 }
 
@@ -545,6 +541,49 @@ mod tests {
         assert_eq!(*definitions[0].get_source_spans(), [definition_span]);
         assert_paragraph_lines("\"title\ncontinued\" garbage", &parser);
         assert_eq!(parser.get_paragraph_source_spans(), [title_span, invalid_span]);
+    }
+
+    #[test]
+    fn test_remove_lines_preserves_committed_reference_source_spans() {
+        let arena = Arena::new();
+        let mut parser = LinkReferenceDefinitionParser::new(&arena);
+        let definition_span = SourceSpan::of(0, 0, 0, 11);
+        let title_span = SourceSpan::of(1, 0, 12, 6);
+
+        parse(&mut parser, "[foo]: /url");
+        parser.add_source_span(definition_span);
+        parse(&mut parser, "\"title");
+        parser.add_source_span(title_span);
+
+        let removed = parser.remove_lines(usize::MAX);
+
+        assert_eq!(removed, [title_span]);
+        let definitions = parser.get_definitions();
+        assert_eq!(definitions.len(), 1);
+        assert_def(definitions[0], "foo", "/url", None);
+        assert_eq!(*definitions[0].get_source_spans(), [definition_span]);
+        assert_paragraph_lines("", &parser);
+        assert!(parser.get_paragraph_source_spans().is_empty());
+    }
+
+    #[test]
+    fn test_remove_lines_without_paragraph_lines_preserves_committed_reference_source_spans() {
+        let arena = Arena::new();
+        let mut parser = LinkReferenceDefinitionParser::new(&arena);
+        let definition_span = SourceSpan::of(0, 0, 0, 11);
+
+        parse(&mut parser, "[foo]: /url");
+        parser.add_source_span(definition_span);
+
+        let removed = parser.remove_lines(usize::MAX);
+
+        assert!(removed.is_empty());
+        let definitions = parser.get_definitions();
+        assert_eq!(definitions.len(), 1);
+        assert_def(definitions[0], "foo", "/url", None);
+        assert_eq!(*definitions[0].get_source_spans(), [definition_span]);
+        assert_paragraph_lines("", &parser);
+        assert!(parser.get_paragraph_source_spans().is_empty());
     }
 
     #[test]

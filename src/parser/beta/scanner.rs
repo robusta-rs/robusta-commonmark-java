@@ -265,9 +265,12 @@ impl<'a> Scanner<'a> {
             // Shortcut for common case of text from a single line
             let line = self.lines[begin.line_index];
             let new_content = &line.get_content()[begin.index..end.index];
-            let new_source_span = line
-                .get_source_span()
-                .map(|source_span| source_span.sub_span_to(begin.index, end.index));
+            let new_source_span = line.get_source_span().map(|source_span| {
+                // The content can be longer than the span when it starts with the rest of a tab, expanded to spaces. In
+                // Java, an index past the end of the span throws.
+                let length = source_span.get_length();
+                source_span.sub_span_to(begin.index.min(length), end.index.min(length))
+            });
             SourceLines::of(SourceLine::of(new_content, new_source_span))
         } else {
             let mut source_lines = SourceLines::empty();

@@ -351,6 +351,31 @@ fn source_positions() {
     assert_eq!(*def.get_source_spans(), [SourceSpan::of(2, 0, 13, 12)]);
 }
 
+/// At the limit of open blocks, the last `>` of the second line is taken for the rest of a tab and expanded to spaces,
+/// which makes the line's content longer than its span. commonmark-java throws an exception.
+#[test]
+fn source_positions_end_with_line() {
+    let arena = Arena::new();
+    let parser = Parser::builder()
+        .extensions([&FootnotesExtension::create() as _])
+        .max_open_block_parsers(4)
+        .include_source_spans(IncludeSourceSpans::BlocksAndInlines)
+        .build();
+
+    let doc = parser.parse(&arena, "> > > [^1]: a\n> > >\t  *b*c");
+    let paragraph = find::<FootnoteDefinition>(doc).get_first_child().unwrap();
+    let [a, _, spaces, emphasis, c] = get_children(paragraph)[..] else {
+        panic!("Expected five nodes");
+    };
+    assert_text("a", Some(a));
+    assert_text("    \t  ", Some(spaces));
+    assert_eq!(*spaces.get_source_spans(), [SourceSpan::of(1, 4, 18, 7)]);
+    assert_text("b", emphasis.get_first_child());
+    assert_eq!(*emphasis.get_source_spans(), [SourceSpan::of(1, 11, 25, 1)]);
+    assert_text("c", Some(c));
+    assert_eq!(*c.get_source_spans(), [SourceSpan::of(1, 12, 26, 0)]);
+}
+
 fn parse<'a>(arena: &'a Arena<'a>, source: &'a str) -> &'a Node<'a> {
     let parser = Parser::builder().extensions([&FootnotesExtension::create() as _]).build();
     parser.parse(arena, source)
