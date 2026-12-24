@@ -3,3 +3,5 @@
 semver_check = false
 # Only merging the release pull request publishes, so a version set by hand is released with its changelog.
 release_always = false
+# Only a change to what the crate does leads to a release: a feature, a fix, a speed-up or a breaking change.
+release_commits = '^(feat|fix|perf)[(:]|^\w+(\([^)]+\))?!:|\nBREAKING[ -]CHANGE: '
