@@ -531,16 +531,9 @@ impl<'a> InlineParserImpl<'_, 'a> {
         opener.bracket_node.unlink();
         self.remove_last_bracket();
 
-        // Links within links are not allowed. We found this link, so there can be no other link around it.
+        // Links within links are not allowed. We found this link, so there can be no other links around it.
         if opener.marker_node.is_none() {
-            let mut bracket = self.last_bracket;
-            while let Some(current) = bracket {
-                if current.marker_node.is_none() {
-                    // Disallow link opener. It will still get matched, but will not result in a link.
-                    current.allowed.set(false);
-                }
-                bracket = current.previous;
-            }
+            self.disallow_previous_links();
         }
 
         wrapper_node
@@ -576,6 +569,15 @@ impl<'a> InlineParserImpl<'_, 'a> {
             node.unlink();
             n = next;
         }
+
+        // Links within links are not allowed. We found this link, so there can be no other links around it.
+        // Note that this makes any syntax like `[foo]` behave the same as built-in links, which is probably a good
+        // default (it works for footnotes). It might be useful for a `LinkProcessor` to be able to specify the
+        // behavior; something we could add to `LinkResult` in the future if requested.
+        if opener.marker_node.is_none() || !include_marker {
+            self.disallow_previous_links();
+        }
+
         node
     }
 
@@ -588,6 +590,17 @@ impl<'a> InlineParserImpl<'_, 'a> {
 
     fn remove_last_bracket(&mut self) {
         self.last_bracket = self.last_bracket.and_then(|last_bracket| last_bracket.previous);
+    }
+
+    fn disallow_previous_links(&self) {
+        let mut bracket = self.last_bracket;
+        while let Some(current) = bracket {
+            if current.marker_node.is_none() {
+                // Disallow link opener. It will still get matched, but will not result in a link.
+                current.allowed.set(false);
+            }
+            bracket = current.previous;
+        }
     }
 
     /// Try to parse the destination and an optional title for an inline link/image.
