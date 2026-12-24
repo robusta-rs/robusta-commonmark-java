@@ -13,7 +13,7 @@ be recognizable next to its Java original.
 One Rust file per Java source file, same base name in snake_case (`DocumentParser.java` -> `document_parser.rs`). The
 file holds one function for each of the Java file's methods, in the methods' order, except that the methods of an
 interface are together in its `impl` block. Each function does what its method does. A Java method that only serves the
-renderers is left out, and so is such a parameter, like the title in `AlertsExtension.Builder.addCustomType`.
+renderers is left out, and so is such a parameter, like the titles in `AlertsExtension.Builder`.
 
 | commonmark-java, `commonmark/src/main/java/org/commonmark/` | Port                                                   |
 | ----------------------------------------------------------- | ------------------------------------------------------ |
@@ -61,7 +61,8 @@ Rust has no overloading. The first overload keeps the name, and the others add w
   gets the arena as a parameter or from its state's `arena()`.
 - **Node classes** are the variants of `NodeData`, which holds what the class adds to `Node`. `arena.alloc(Text::new(s))`
   is `new Text(s)`, `node.as_text()` is the cast, and matching on `node.data()` is `instanceof`. The fields of the
-  abstract `ListBlock` are embedded in `BulletList` and `OrderedList`.
+  abstract `ListBlock` are embedded in `BulletList` and `OrderedList`. A method that looks at the node's relatives, like
+  `Alert.hasBody()`, gets the node as a parameter.
 - **`CustomBlock` and `CustomNode`** are traits, so that extensions can add node classes. `downcast_ref` on the node's
   `dyn Any` is the cast.
 - **An abstract class that implements an interface** is a second trait with a blanket implementation of the first:

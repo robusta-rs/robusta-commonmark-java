@@ -10,12 +10,9 @@ use crate::{
     Arena,
     ext::front::matter::{YamlFrontMatterBlock, YamlFrontMatterNode},
     node::{Node, NodeData},
-    parser::{
-        InlineParser, SourceLine,
-        block::{
-            AbstractBlockParser, BlockContinue, BlockParserFactory, BlockStart, MatchedBlockParser,
-            ParserState,
-        },
+    parser::block::{
+        AbstractBlockParser, BlockContinue, BlockParserFactory, BlockStart, MatchedBlockParser,
+        ParserState,
     },
 };
 
@@ -62,8 +59,6 @@ impl<'a> AbstractBlockParser<'a> for YamlFrontMatterBlockParser<'a> {
         self.block
     }
 
-    fn add_line(&self, _line: SourceLine<'a>) {}
-
     fn try_continue(&self, parser_state: &dyn ParserState<'a>) -> Option<BlockContinue> {
         let line = parser_state.get_line().get_content();
 
@@ -100,8 +95,6 @@ impl<'a> AbstractBlockParser<'a> for YamlFrontMatterBlockParser<'a> {
 
         BlockContinue::at_index(parser_state.get_index())
     }
-
-    fn parse_inlines(&self, _inline_parser: &mut dyn InlineParser<'a>) {}
 }
 
 impl YamlFrontMatterBlockParser<'_> {

@@ -1,1 +1,1 @@
-pub mod alert_post_processor;
+pub mod alert_block_parser;
