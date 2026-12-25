@@ -1,6 +1,6 @@
 [package]
 name = "robusta-commonmark-java"
-version = "0.33.0"
+version = "0.33.1"
 authors = ["Thomas Ropke"]
 categories = ["parser-implementations", "text-processing"]
 edition = "2024"
