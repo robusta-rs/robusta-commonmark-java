@@ -95,6 +95,16 @@ pub struct Factory {
     nested_alerts_allowed: bool,
 }
 
+impl Factory {
+    pub fn new(
+        allowed_types: FxHashSet<String>,
+        custom_titles_allowed: bool,
+        nested_alerts_allowed: bool,
+    ) -> Self {
+        Self { allowed_types, custom_titles_allowed, nested_alerts_allowed }
+    }
+}
+
 impl BlockParserFactory for Factory {
     fn try_start<'a>(
         &self,
@@ -130,14 +140,6 @@ impl BlockParserFactory for Factory {
 }
 
 impl Factory {
-    pub fn new(
-        allowed_types: FxHashSet<String>,
-        custom_titles_allowed: bool,
-        nested_alerts_allowed: bool,
-    ) -> Self {
-        Self { allowed_types, custom_titles_allowed, nested_alerts_allowed }
-    }
-
     fn is_at_root<'a>(matched: &'a Node<'a>) -> bool {
         if matched.as_document().is_some() {
             return true;

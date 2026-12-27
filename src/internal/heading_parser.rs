@@ -21,6 +21,14 @@ pub struct HeadingParser<'a> {
     content: SourceLines<'a>,
 }
 
+impl<'a> HeadingParser<'a> {
+    fn new(arena: &'a Arena<'a>, level: usize, content: SourceLines<'a>) -> Self {
+        let block = Heading::default();
+        block.set_level(level);
+        Self { block: arena.alloc(block), content }
+    }
+}
+
 impl<'a> AbstractBlockParser<'a> for HeadingParser<'a> {
     fn get_block(&self) -> &'a Node<'a> {
         self.block
@@ -82,12 +90,6 @@ impl BlockParserFactory for Factory {
 }
 
 impl<'a> HeadingParser<'a> {
-    fn new(arena: &'a Arena<'a>, level: usize, content: SourceLines<'a>) -> Self {
-        let block = Heading::default();
-        block.set_level(level);
-        Self { block: arena.alloc(block), content }
-    }
-
     // spec: An ATX heading consists of a string of characters, parsed as inline content, between an opening sequence of
     // 1-6 unescaped # characters and an optional closing sequence of any number of unescaped # characters. The opening
     // sequence of # characters must be followed by a space or by the end of line. The optional closing sequence of #s
