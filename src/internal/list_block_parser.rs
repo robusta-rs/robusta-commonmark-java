@@ -18,6 +18,12 @@ pub struct ListBlockParser<'a> {
     lines_after_blank: Cell<usize>,
 }
 
+impl<'a> ListBlockParser<'a> {
+    fn new(block: &'a Node<'a>) -> Self {
+        Self { block, had_blank_line: Cell::new(false), lines_after_blank: Cell::new(0) }
+    }
+}
+
 impl<'a> AbstractBlockParser<'a> for ListBlockParser<'a> {
     fn is_container(&self) -> bool {
         true
@@ -65,10 +71,6 @@ fn list_block<'a>(node: &'a Node<'a>) -> &'a ListBlock {
 }
 
 impl<'a> ListBlockParser<'a> {
-    fn new(block: &'a Node<'a>) -> Self {
-        Self { block, had_blank_line: Cell::new(false), lines_after_blank: Cell::new(0) }
-    }
-
     /// Parse a list marker and return data on the marker or `None`.
     fn parse_list(
         arena: &'a Arena<'a>,
